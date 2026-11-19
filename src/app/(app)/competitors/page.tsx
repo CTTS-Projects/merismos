@@ -15,9 +15,9 @@ export default async function CompetitorsPage() {
   return (
     <div className="page research-page">
       <PageHeader
-        eyebrow="Competitor research"
-        title="How rivals position themselves."
-        description="Read from each competitor's own website: what they promise, who they sell to, the proof they use and what they leave unsaid. Competitor ads from Meta's Ad Library arrive in Phase 3."
+        eyebrow="Step 3 of 6"
+        title="Your competitors."
+        description="See how your competitors sell themselves, and where you can stand out."
       />
       <CompetitorTool initial={run?.result ?? null} saved={saved} live={integrationStatus().anthropic} />
     </div>

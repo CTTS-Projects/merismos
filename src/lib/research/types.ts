@@ -58,7 +58,7 @@ export type CompetitorResearch = RunMeta & {
 
 // --- AI-answer visibility ---------------------------------------------------
 
-export type Engine = "claude" | "chatgpt" | "perplexity";
+export type Engine = "claude" | "grok";
 
 export type Citation = { url: string; title: string };
 

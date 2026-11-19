@@ -73,7 +73,7 @@ Phase 2 adds six live screens:
 
 - **Customers:** themes and hooks from reviews, transcripts and tickets.
 - **Competitors:** a comparison with competitors' websites.
-- **AI visibility:** whether ChatGPT, Claude and Perplexity name and cite you.
+- **AI search:** whether Claude (and Grok, if you add an xAI key) mention and link to you.
 - **Test planner:** sample sizes before you start a test.
 - **Tracking:** which tags your site sends, what's missing and what's counted twice.
 - **Reports:** the weekly summary, which can be posted to Slack.
@@ -83,7 +83,7 @@ Phase 2 adds six live screens:
 - Create the new tables. `npm run db:migrate` applies `supabase/migrations/0002_phase2.sql` after 0001. If you use the SQL Editor instead, paste and run 0001, then 0002.
 - The Claude key powers Customers, Competitors, AI visibility and the report headline.
 - Tracking and the Test planner need no AI key.
-- `OPENAI_API_KEY`, `PERPLEXITY_API_KEY` and `SLACK_WEBHOOK_URL` are optional. See `.env.local` for where to get each one.
+- `XAI_API_KEY` and `SLACK_WEBHOOK_URL` are optional. See `.env.local` for where to get each one.
 
 **Costs (estimates):**
 

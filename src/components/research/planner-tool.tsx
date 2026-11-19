@@ -25,8 +25,8 @@ export function PlannerTool() {
   return (
     <>
       <div className="segment-tabs" role="tablist" aria-label="Test type">
-        <button type="button" role="tab" aria-selected={tab === "ab"} className={tab === "ab" ? "active" : ""} onClick={() => setTab("ab")}>A/B test</button>
-        <button type="button" role="tab" aria-selected={tab === "geo"} className={tab === "geo" ? "active" : ""} onClick={() => setTab("geo")}>Regional holdout</button>
+        <button type="button" role="tab" aria-selected={tab === "ab"} className={tab === "ab" ? "active" : ""} onClick={() => setTab("ab")}>Compare two versions</button>
+        <button type="button" role="tab" aria-selected={tab === "geo"} className={tab === "geo" ? "active" : ""} onClick={() => setTab("geo")}>Do my ads really work?</button>
       </div>
       {tab === "ab" ? <AbPlanner /> : <GeoPlanner />}
     </>
@@ -54,15 +54,15 @@ function AbPlanner() {
   return (
     <div className="planner-grid">
       <section className="card">
-        <div className="card-header"><div><h2>Your numbers</h2><p>Landing page, ad or email: anything with visitors and conversions.</p></div></div>
+        <div className="card-header"><div><h2>Your numbers</h2><p>For testing two versions of a page, ad or email against each other.</p></div></div>
         <div className="tool-body">
           <div className="field-row">
-            <NumberField label="Current conversion rate" value={baseline} onChange={setBaseline} suffix="%" />
-            <NumberField label="Smallest lift worth finding" value={lift} onChange={setLift} suffix="%" />
+            <NumberField label="How many visitors sign up or buy today" value={baseline} onChange={setBaseline} suffix="%" />
+            <NumberField label="Improvement you hope for" value={lift} onChange={setLift} suffix="%" />
           </div>
           <div className="field-row">
-            <NumberField label="Visitors per day (all versions)" value={traffic} onChange={setTraffic} step="1" />
-            <NumberField label="Versions, including the current one" value={variants} onChange={setVariants} step="1" />
+            <NumberField label="Visitors per day" value={traffic} onChange={setTraffic} step="1" />
+            <NumberField label="Number of versions" value={variants} onChange={setVariants} step="1" />
           </div>
           <div className="field-row">
             <NumberField label="Cost per visitor (optional)" value={cpc} onChange={setCpc} suffix="$" />
@@ -78,7 +78,7 @@ function AbPlanner() {
         </div>
       </section>
       <section className="card planner-output">
-        <div className="card-header"><div><h2>What the test needs</h2></div><StatusPill label={VERDICT[plan.verdict].label} tone={VERDICT[plan.verdict].tone} /></div>
+        <div className="card-header"><div><h2>Answer</h2></div><StatusPill label={VERDICT[plan.verdict].label} tone={VERDICT[plan.verdict].tone} /></div>
         <div className="tool-body">
           <dl className="planner-stats">
             <div><dt>Visitors per version</dt><dd>{Number.isFinite(plan.perVariant) ? number.format(plan.perVariant) : "–"}</dd></div>
@@ -106,20 +106,20 @@ function GeoPlanner() {
   return (
     <div className="planner-grid">
       <section className="card">
-        <div className="card-header"><div><h2>Your numbers</h2><p>Switch ads off in some regions and compare. This is how you find out how many sales ads really add.</p></div></div>
+        <div className="card-header"><div><h2>Your numbers</h2><p>Turn ads off in a few regions for a while and compare. This shows how many sales your ads really bring in.</p></div></div>
         <div className="tool-body">
           <div className="field-row">
-            <NumberField label="Conversions per week, all regions" value={weekly} onChange={setWeekly} step="1" />
-            <NumberField label="Share of conversions in held-out regions" value={share} onChange={setShare} suffix="%" />
+            <NumberField label="Sales or sign-ups per week" value={weekly} onChange={setWeekly} step="1" />
+            <NumberField label="Share of them in the regions you pause" value={share} onChange={setShare} suffix="%" />
           </div>
           <div className="field-row">
-            <NumberField label="Weeks the test runs" value={weeks} onChange={setWeeks} step="1" />
-            <NumberField label="Normal week-to-week swing" value={variation} onChange={setVariation} suffix="%" />
+            <NumberField label="Weeks to run it" value={weeks} onChange={setWeeks} step="1" />
+            <NumberField label="How much a normal week varies" value={variation} onChange={setVariation} suffix="%" />
           </div>
         </div>
       </section>
       <section className="card planner-output">
-        <div className="card-header"><div><h2>What it can detect</h2></div><StatusPill label={VERDICT[plan.verdict].label} tone={VERDICT[plan.verdict].tone} /></div>
+        <div className="card-header"><div><h2>Answer</h2></div><StatusPill label={VERDICT[plan.verdict].label} tone={VERDICT[plan.verdict].tone} /></div>
         <div className="tool-body">
           <dl className="planner-stats">
             <div><dt>Smallest effect it can see</dt><dd>{Number.isFinite(plan.detectableLift) ? `${Math.round(plan.detectableLift * 100)}%` : "–"}</dd></div>

@@ -9,19 +9,28 @@ export const pct = (value: number) => `${Math.round(value * 100)}%`;
 
 const dateTime = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-/** One line under every result: live or sample, saved or not, and what it cost. */
+/** One short line under every result: example or real, when, cost, saved. */
 export function RunMetaLine({ meta, extra }: { meta: RunMeta; extra?: string }) {
-  const parts = [
-    meta.mode === "live" ? `Run ${dateTime.format(new Date(meta.createdAt))}` : "Sample output: add a Claude API key for real results",
-    extra,
-    meta.usage ? `${(meta.usage.inputTokens + meta.usage.outputTokens).toLocaleString("en-GB")} tokens${meta.usage.searches ? `, ${meta.usage.searches} searches` : ""} · $${meta.usage.costUsd.toFixed(2)}` : null,
-    meta.saved ? "Saved to your workspace" : meta.saveNote ?? null,
-  ].filter(Boolean);
+  const parts =
+    meta.mode === "live"
+      ? [`Done ${dateTime.format(new Date(meta.createdAt))}`, extra, meta.usage ? `cost $${meta.usage.costUsd.toFixed(2)}` : null, meta.saved ? "saved" : meta.saveNote ?? null]
+      : ["Example results. Add your Claude key to see your own."];
   return (
     <p className="run-meta">
-      <StatusPill label={meta.mode === "live" ? "Live" : "Sample"} tone={meta.mode === "live" ? "accent" : "neutral"} />
-      <span>{parts.join(" · ")}</span>
+      {meta.mode === "live" ? null : <StatusPill label="Example" tone="neutral" />}
+      <span>{parts.filter(Boolean).join(" · ")}</span>
     </p>
+  );
+}
+
+/** "Show all" toggle for long lists: shows the first few, the rest on request. */
+export function ShowAllButton({ total, shown, open, onToggle }: { total: number; shown: number; open: boolean; onToggle: () => void }) {
+  if (total <= shown) return null;
+  return (
+    <button type="button" className="show-all" onClick={onToggle}>
+      {open ? "Show fewer" : `Show all ${total}`}
+      <Icon name="chevronDown" size={14} />
+    </button>
   );
 }
 
@@ -36,9 +45,9 @@ export function Progress({ message }: { message: string }) {
 
 export function QuoteMark({ verified }: { verified: boolean }) {
   return verified ? (
-    <span className="quote-status ok" title="Found word for word in the source"><Icon name="check" size={13} />Quote found</span>
+    <span className="quote-status ok" title="Found word for word in the source"><Icon name="check" size={13} />Checked</span>
   ) : (
-    <span className="quote-status" title="Not found word for word in the source, so it can't be used as evidence"><Icon name="alert" size={13} />Not found</span>
+    <span className="quote-status" title="These exact words weren't found in the source, so they won't be used"><Icon name="alert" size={13} />Couldn&rsquo;t check</span>
   );
 }
 

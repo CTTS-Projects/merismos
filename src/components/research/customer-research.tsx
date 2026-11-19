@@ -5,9 +5,10 @@ import { Icon } from "@/components/icon";
 import { EmptyState } from "@/components/primitives";
 import { runStream } from "@/lib/ndjson";
 import type { CustomerResearch, CustomerTheme } from "@/lib/research/types";
-import { Bar, CopyButton, Progress, QuoteMark, RunMetaLine, pct } from "./shared";
+import { CopyButton, Progress, QuoteMark, RunMetaLine, ShowAllButton, pct } from "./shared";
 
 const MAX_FILE_BYTES = 3_000_000;
+const SHOWN = 3;
 
 type Picked = { name: string; size: number; text: string };
 
@@ -25,11 +26,11 @@ export function CustomerResearchTool({ initial, live }: { initial: CustomerResea
     const next: Picked[] = [];
     for (const file of Array.from(list)) {
       if (/\.pdf$/i.test(file.name)) {
-        setError(`${file.name}: PDFs aren't supported yet. Export it as CSV or text.`);
+        setError(`${file.name}: PDFs don't work yet. Save it as a CSV or text file instead.`);
         continue;
       }
       if (file.size > MAX_FILE_BYTES) {
-        setError(`${file.name} is over 3 MB. Split it or export fewer rows.`);
+        setError(`${file.name} is too big (over 3 MB). Split it into smaller files.`);
         continue;
       }
       next.push({ name: file.name, size: file.size, text: await file.text() });
@@ -49,7 +50,7 @@ export function CustomerResearchTool({ initial, live }: { initial: CustomerResea
     try {
       setResult(await runStream<CustomerResearch>("/api/research/customers", { files: payload }, setProgress));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "The research failed.");
+      setError(caught instanceof Error ? caught.message : "Something went wrong. Try again.");
     } finally {
       setProgress(null);
     }
@@ -60,16 +61,16 @@ export function CustomerResearchTool({ initial, live }: { initial: CustomerResea
       <section className="card tool-input">
         <div className="card-header">
           <div>
-            <h2>Customer evidence</h2>
-            <p>Review exports (G2, Capterra, Trustpilot), call transcripts, support tickets or win/loss notes. CSV or text.</p>
+            <h2>Add what customers have said</h2>
+            <p>Reviews, emails, call notes or support messages. The more, the better: 50 or more works well.</p>
           </div>
         </div>
         <div className="tool-body">
           <label className="file-drop">
             <input ref={input} type="file" multiple accept=".csv,.tsv,.txt,.md,text/csv,text/plain" onChange={(event) => void addFiles(event.target.files)} />
             <Icon name="upload" size={18} />
-            <span><strong>Choose files</strong> or drop them here</span>
-            <small>Up to 20 files, 3 MB each. Read in your browser and sent once for this run.</small>
+            <span><strong>Choose files</strong> (CSV or text)</span>
+            <small>Tip: most review sites (G2, Capterra, Trustpilot) let you download your reviews as a CSV.</small>
           </label>
           {files.length ? (
             <ul className="file-list">
@@ -86,16 +87,16 @@ export function CustomerResearchTool({ initial, live }: { initial: CustomerResea
             </ul>
           ) : null}
           <label className="field">
-            <span>Or paste text</span>
-            <textarea rows={5} value={pasted} onChange={(event) => setPasted(event.target.value)} placeholder="Paste reviews or notes. Leave a blank line between each one." />
+            <span>Or paste text here</span>
+            <textarea rows={4} value={pasted} onChange={(event) => setPasted(event.target.value)} placeholder="Paste reviews or notes. Leave an empty line between each one." />
           </label>
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <div className="tool-actions">
             <button className="button button-primary" type="button" onClick={() => void run()} disabled={progress !== null}>
-              {progress ? "Working…" : "Find themes"}
+              {progress ? "Working…" : "Find what customers say"}
               {progress ? null : <Icon name="arrowRight" size={16} />}
             </button>
-            <span className="muted">{live ? "About $0.10–0.50 per run, depending on how much you add." : "No Claude key: you'll see sample output."}</span>
+            <span className="muted">{live ? "Takes about a minute. Costs about $0.10–0.50." : "You'll see an example until your Claude key is added."}</span>
           </div>
           {progress ? <Progress message={progress} /> : null}
         </div>
@@ -103,7 +104,7 @@ export function CustomerResearchTool({ initial, live }: { initial: CustomerResea
 
       {result ? <CustomerResults result={result} /> : (
         <section className="card">
-          <EmptyState icon="quote" title="No customer research yet" body="Add what customers have written. Merismos finds the ten most common complaints and reasons to buy, and writes hooks in their own words. Every quote is checked against the original." />
+          <EmptyState icon="quote" title="Nothing here yet" body="Add what customers have said above. You'll see what they complain about, why they buy, and ready-made lines for your ads." />
         </section>
       )}
     </>
@@ -111,69 +112,65 @@ export function CustomerResearchTool({ initial, live }: { initial: CustomerResea
 }
 
 function CustomerResults({ result }: { result: CustomerResearch }) {
+  const [allHooks, setAllHooks] = useState(false);
+  const hooks = allHooks ? result.hooks : result.hooks.slice(0, 8);
   return (
     <>
-      <div className="result-head">
-        <RunMetaLine meta={result} extra={`${result.itemsRead}${result.itemsRead < result.itemsTotal ? ` of ${result.itemsTotal} (evenly sampled)` : ""} items from ${result.sources.length} source${result.sources.length === 1 ? "" : "s"}`} />
-      </div>
+      <div className="result-head"><RunMetaLine meta={result} extra={`${result.itemsRead} comments read`} /></div>
       <div className="theme-columns">
-        <ThemeList title="Top complaints" themes={result.complaints} total={result.itemsRead} />
-        <ThemeList title="Top reasons to buy" themes={result.reasonsToBuy} total={result.itemsRead} />
+        <ThemeList title="What customers complain about" themes={result.complaints} total={result.itemsRead} />
+        <ThemeList title="Why customers buy" themes={result.reasonsToBuy} total={result.itemsRead} />
       </div>
+      <section className="card">
+        <div className="card-header">
+          <div><h2>Lines you can use in ads and emails</h2><p>Written in your customers&rsquo; own words.</p></div>
+          <CopyButton text={result.hooks.map((hook) => hook.text).join("\n")} label="Copy all" />
+        </div>
+        <ul className="hook-list">
+          {hooks.map((hook, index) => (
+            <li key={`${hook.text}-${index}`}>
+              <strong>{hook.text}</strong>
+              {hook.quote ? <small>Based on: &ldquo;{hook.quote.quote}&rdquo;</small> : null}
+            </li>
+          ))}
+        </ul>
+        <ShowAllButton total={result.hooks.length} shown={8} open={allHooks} onToggle={() => setAllHooks((value) => !value)} />
+      </section>
       {result.phrases.length ? (
         <section className="card">
-          <div className="card-header"><div><h2>Phrases customers repeat</h2><p>Use these words in ads, pages and emails.</p></div></div>
+          <div className="card-header"><div><h2>Words customers use a lot</h2></div></div>
           <div className="tool-body"><ul className="chip-list">{result.phrases.map((phrase) => <li key={phrase} className="chip">&ldquo;{phrase}&rdquo;</li>)}</ul></div>
         </section>
       ) : null}
-      <section className="card">
-        <div className="card-header">
-          <div><h2>Hooks in customers&rsquo; words</h2><p>{result.hooks.length} opening lines for ads and emails. Each one keeps the quote it came from.</p></div>
-          <CopyButton text={result.hooks.map((hook) => hook.text).join("\n")} label="Copy all" />
-        </div>
-        <div className="table-scroll">
-          <table className="data-table">
-            <thead><tr><th>Hook</th><th>Theme</th><th>From</th></tr></thead>
-            <tbody>
-              {result.hooks.map((hook, index) => (
-                <tr key={`${hook.text}-${index}`}>
-                  <td className="table-primary">{hook.text}</td>
-                  <td className="muted">{hook.theme}</td>
-                  <td>{hook.quote ? <div className="claim-cell"><span className="quote-text">&ldquo;{hook.quote.quote}&rdquo;</span><QuoteMark verified={hook.quote.verified} /></div> : <span className="muted">No quote</span>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
     </>
   );
 }
 
 function ThemeList({ title, themes, total }: { title: string; themes: CustomerTheme[]; total: number }) {
+  const [open, setOpen] = useState(false);
+  const shown = open ? themes : themes.slice(0, SHOWN);
   return (
     <section className="card">
-      <div className="card-header"><div><h2>{title}</h2><p>Counted from the items Claude linked to each theme.</p></div></div>
+      <div className="card-header"><div><h2>{title}</h2></div></div>
       <ol className="theme-list">
-        {themes.map((theme) => (
+        {shown.map((theme, index) => (
           <li key={theme.title} className="theme">
             <div className="theme-top">
-              <strong>{theme.title}</strong>
-              <span className="muted nowrap">at least {theme.mentions} of {total} · {pct(theme.share)}</span>
+              <strong>{index + 1}. {theme.title}</strong>
+              <span className="muted nowrap">{theme.mentions} of {total} ({pct(theme.share)})</span>
             </div>
-            <Bar value={theme.share} />
             <p>{theme.summary}</p>
-            {theme.quotes.map((quote, index) => (
-              <blockquote key={index} className="quote-line">
-                <span>&ldquo;{quote.quote}&rdquo;</span>
-                <small>{quote.source} · {quote.itemId}</small>
-                <QuoteMark verified={quote.verified} />
+            {theme.quotes[0] ? (
+              <blockquote className="quote-line">
+                <span>&ldquo;{theme.quotes[0].quote}&rdquo;</span>
+                <QuoteMark verified={theme.quotes[0].verified} />
               </blockquote>
-            ))}
+            ) : null}
           </li>
         ))}
-        {themes.length === 0 ? <li className="theme muted">No clear themes found.</li> : null}
+        {themes.length === 0 ? <li className="theme muted">Nothing clear came up.</li> : null}
       </ol>
+      <ShowAllButton total={themes.length} shown={SHOWN} open={open} onToggle={() => setOpen((value) => !value)} />
     </section>
   );
 }

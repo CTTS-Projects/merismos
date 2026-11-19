@@ -209,11 +209,11 @@ export function assessTracking(detection: Detection): { checks: { label: string;
   }
 
   const checks = [
-    { label: "Analytics installed", ok: analytics.length > 0, detail: analytics.map((tag) => tag.label).join(", ") || "None found" },
-    { label: "Ad platforms can see conversions", ok: adTags.length > 0, detail: adTags.map((tag) => tag.label).join(", ") || "No ad tags in the page" },
-    { label: "Consent before tracking", ok: consent.length > 0, detail: consent.map((tag) => tag.label).join(", ") || "No consent tool detected" },
-    { label: "Each tag loads once", ok: detection.duplicates.length === 0, detail: detection.duplicates.length ? `${detection.duplicates.length} duplicate${detection.duplicates.length === 1 ? "" : "s"}` : "No duplicates" },
-    { label: "Server-side sending", ok: detection.serverSide, detail: detection.serverSide ? "Tag Manager served from your own domain" : "Browser only" },
+    { label: "Visitor tracking is installed", ok: analytics.length > 0, detail: analytics.map((tag) => tag.label).join(", ") || "None found" },
+    { label: "Ad platforms can see your sign-ups", ok: adTags.length > 0, detail: adTags.map((tag) => tag.label).join(", ") || "No ad tags in the page" },
+    { label: "Cookie consent banner", ok: consent.length > 0, detail: consent.map((tag) => tag.label).join(", ") || "No consent tool detected" },
+    { label: "Nothing is counted twice", ok: detection.duplicates.length === 0, detail: detection.duplicates.length ? `${detection.duplicates.length} duplicate${detection.duplicates.length === 1 ? "" : "s"}` : "No duplicates" },
+    { label: "Backup tracking from your server (optional)", ok: detection.serverSide, detail: detection.serverSide ? "Set up" : "Not set up yet" },
   ];
 
   const order = { high: 0, medium: 1, low: 2 } as const;

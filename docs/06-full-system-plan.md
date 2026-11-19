@@ -59,7 +59,7 @@ Verdicts:
 | Thread 3 | Video ads | Product demos, screen recordings with an AI voiceover, and motion-text ads, in 9:16 and 4:5, made in batches under a spending cap. Uses Veo, Kling or Seedance for video and ElevenLabs for voice. Merismos suggests how many variants your budget can actually test; B2B accounts rarely have the volume for 100. | **With access**, Adapted |
 | Thread 7 | Landing pages that match the ad | Merismos hosts the pages on its own Vercel deployment under your subdomain (e.g. `go.yourcompany.com`). The headline and first section match the ad that was clicked. A/B tests start with a sample size set in advance. | **With access** (your DNS) |
 | Thread 2 | Programmatic SEO | One page per spreadsheet row, built with real data and checked copy. A quality gate blocks any row without its own unique data. Pages publish to the same subdomain or your CMS. Search Console is watched for 60 days, and pages Google drops are flagged. | **With access** (Search Console) |
-| Thread 5 | Visibility in AI answers | Every week, asks ChatGPT, Claude and Perplexity your real buyer questions through their APIs, with web search turned on. Logs which brands and links are cited and finds the gaps. Suggests rewrites for your 10 most important pages: a direct answer first, original numbers, a named author. Also generates `llms.txt` and schema markup. | **Now** (Claude); OpenAI and Perplexity keys optional |
+| Thread 5 | Visibility in AI answers | Every week, asks Claude and Grok (xAI) your real buyer questions through their APIs, with web search turned on. Logs which brands and links are cited and finds the gaps. Suggests rewrites for your 10 most important pages: a direct answer first, original numbers, a named author. Also generates `llms.txt` and schema markup. | **Now** (Claude); xAI key optional. ChatGPT and Perplexity were swapped for Grok on 19 Nov 2026 |
 
 ### Launch
 
@@ -93,7 +93,7 @@ The ads agent's rules, as examples you can change:
 | An agent raising budgets every hour with nobody watching | One bad data day can burn the budget. | Rules start as proposals. Each can run on its own once trusted, under caps, with a stop button. |
 | Judging ads after 50 conversions each | Most B2B accounts never reach 50 per ad. | Rules work at campaign level on qualified leads, and Merismos says when there's too little data to judge. |
 | Hundreds of pages from a thin spreadsheet | Google indexes thin pages slowly and later removes them. | A quality gate: every page needs its own real data. |
-| Tracking AI Overviews in Google | Google offers no API for it. | ChatGPT, Claude and Perplexity through their APIs. Note that answers through an API can differ from what people see in the apps. |
+| Tracking AI Overviews in Google | Google offers no API for it. | Claude and Grok through their APIs. Note that answers through an API can differ from what people see in the apps. |
 
 ## 4. Build order
 
@@ -102,7 +102,7 @@ The order follows two rules. Build what needs no new accounts while the platform
 | Phase | What you get | What you need to get |
 |---|---|---|
 | **1 — Twin** (done) | Sign-in; website → Business Twin with checked quotes; approvals; audit log | Claude key, Supabase |
-| **2 — Better inputs** (built 19 Nov 2026) | Customer research, AI-answer visibility, competitor research (sites), tracking check, test planner, weekly report, and an Ads screen showing all six platforms | Nothing new. A Slack webhook is optional, and OpenAI and Perplexity keys are optional. |
+| **2 — Better inputs** (built 19 Nov 2026) | Customer research, AI-answer visibility, competitor research (sites), tracking check, test planner, weekly report, and an Ads screen showing all six platforms | Nothing new. A Slack webhook and an xAI key are optional. |
 | **3 — Ads, read-only** | Google and Meta connected; one view across platforms; a daily audit; ad drafts from claims and patterns; HubSpot for true cost per customer; competitor ads from Meta's Ad Library | Google Cloud project (Explorer, then Basic access), Meta developer app, HubSpot service key |
 | **4 — Act with approval** | The ads agent applies approved changes and runs its rules; LinkedIn, TikTok and X connected; landing pages; server-side conversions; cold email with replies and booking | A subdomain, Apollo, Instantly and Cal.com keys, Meta business verification, LinkedIn, TikTok and X API approvals |
 | **5 — Scale** | Programmatic SEO with Search Console; video ads; lifecycle email; Microsoft Ads; incrementality tests; marketing mix modelling once there's enough data | Search Console, a video API and ElevenLabs keys, Klaviyo or Customer.io, a Microsoft Ads developer token |

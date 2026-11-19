@@ -7,10 +7,10 @@ import type { ReportLabel, WeeklyReport } from "@/lib/research/types";
 import { RunMetaLine } from "./shared";
 
 const LABEL: Record<ReportLabel, { text: string; tone: "accent" | "neutral" | "strong" }> = {
-  observed: { text: "Observed", tone: "neutral" },
-  attributed: { text: "Attributed", tone: "neutral" },
-  causal: { text: "Causal", tone: "strong" },
-  suggestion: { text: "Suggestion", tone: "accent" },
+  observed: { text: "Measured", tone: "neutral" },
+  attributed: { text: "Platform says", tone: "neutral" },
+  causal: { text: "Proven", tone: "strong" },
+  suggestion: { text: "Idea", tone: "accent" },
 };
 
 export function ReportsTool({ initial, slackReady }: { initial: WeeklyReport | null; slackReady: boolean }) {
@@ -36,15 +36,15 @@ export function ReportsTool({ initial, slackReady }: { initial: WeeklyReport | n
   return (
     <>
       <section className="card tool-input">
-        <div className="card-header"><div><h2>This week&rsquo;s report</h2><p>Built from your newest research runs. Every line says whether it&rsquo;s observed, attributed or causal, so a correlation is never presented as a result.</p></div></div>
+        <div className="card-header"><div><h2>This week&rsquo;s summary</h2><p>Pulls together everything from steps 1 to 5 into one short page, with one thing to try next.</p></div></div>
         <div className="tool-body">
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <div className="tool-actions">
-            <button className="button button-primary" type="button" onClick={() => void build(false)} disabled={busy !== null}>{busy === "build" ? "Building…" : "Build the report"}</button>
+            <button className="button button-primary" type="button" onClick={() => void build(false)} disabled={busy !== null}>{busy === "build" ? "Writing…" : "Write this week’s summary"}</button>
             <button className="button" type="button" onClick={() => void build(true)} disabled={busy !== null || !slackReady} title={slackReady ? undefined : "Add SLACK_WEBHOOK_URL first"}>
-              <Icon name="send" size={15} />{busy === "send" ? "Sending…" : "Build and send to Slack"}
+              <Icon name="send" size={15} />{busy === "send" ? "Sending…" : "Write it and send to Slack"}
             </button>
-            {!slackReady ? <span className="muted">Add <code>SLACK_WEBHOOK_URL</code> to post to Slack.</span> : null}
+            {!slackReady ? <span className="muted">To send it to Slack, add a Slack link to <code>.env.local</code> (SLACK_WEBHOOK_URL).</span> : null}
           </div>
         </div>
       </section>
@@ -68,7 +68,7 @@ export function ReportsTool({ initial, slackReady }: { initial: WeeklyReport | n
               </div>
             ))}
             <div className="report-next">
-              <p className="eyebrow">Next test</p>
+              <p className="eyebrow">Try this next</p>
               <strong>{report.nextTest.title}</strong>
               <p>{report.nextTest.why}</p>
             </div>
@@ -76,7 +76,7 @@ export function ReportsTool({ initial, slackReady }: { initial: WeeklyReport | n
           </div>
         </section>
       ) : (
-        <section className="card"><EmptyState icon="fileText" title="No report yet" body="Run some research first (customers, competitors, AI visibility or tracking), then build the report. The automatic Monday send arrives with background jobs in Phase 3." /></section>
+        <section className="card"><EmptyState icon="fileText" title="No summary yet" body="Do steps 1 to 5 first, then press the button above. Soon this will arrive automatically every Monday." /></section>
       )}
     </>
   );

@@ -33,22 +33,22 @@ export function TrackingTool({ initial, defaultUrl }: { initial: TrackingResult 
   return (
     <>
       <section className="card tool-input">
-        <div className="card-header"><div><h2>Check a website</h2><p>Loads your home page and up to two conversion pages (pricing, demo, sign-up) and lists every tag it finds. No AI involved, and nothing is sent anywhere.</p></div></div>
+        <div className="card-header"><div><h2>Check your website</h2><p>We look at your home page and sign-up or pricing pages to see what tracking is installed. Free, and nothing is changed.</p></div></div>
         <form className="tool-body" onSubmit={(event) => void run(event)}>
           <div className="field-row">
-            <label className="field"><span>Website</span><input value={url} onChange={(event) => setUrl(event.target.value)} placeholder="acme.com" required /></label>
+            <label className="field"><span>Your website</span><input value={url} onChange={(event) => setUrl(event.target.value)} placeholder="acme.com" required /></label>
           </div>
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <div className="tool-actions">
-            <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Checking…" : "Check tracking"}{busy ? null : <Icon name="arrowRight" size={16} />}</button>
-            <span className="muted">Free. Takes about 10–30 seconds.</span>
+            <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Checking…" : "Check my website"}{busy ? null : <Icon name="arrowRight" size={16} />}</button>
+            <span className="muted">Takes about 30 seconds.</span>
           </div>
-          {busy ? <Progress message="Loading pages and looking for tags" /> : null}
+          {busy ? <Progress message="Looking at your pages" /> : null}
         </form>
       </section>
 
       {result ? <TrackingResults result={result} /> : (
-        <section className="card"><EmptyState icon="activity" title="No check yet" body="Agents should never optimise against numbers you can't trust. Start here: see which tags your site sends, what's missing, and what's counted twice." /></section>
+        <section className="card"><EmptyState icon="activity" title="No check yet" body="Before you spend money on ads, make sure your website counts visits and sign-ups correctly. This takes 30 seconds." /></section>
       )}
     </>
   );
@@ -57,9 +57,9 @@ export function TrackingTool({ initial, defaultUrl }: { initial: TrackingResult 
 function TrackingResults({ result }: { result: TrackingResult }) {
   return (
     <>
-      <div className="result-head"><RunMetaLine meta={result} extra={`${result.pagesChecked.filter((page) => page.ok).length} pages · ${result.reader === "firecrawl" ? "rendered with Firecrawl" : "raw HTML"}`} /></div>
+      <div className="result-head"><RunMetaLine meta={result} extra={`${result.pagesChecked.filter((page) => page.ok).length} pages checked`} /></div>
       <section className="card">
-        <div className="card-header"><div><h2>Checks</h2><p>{result.url}</p></div></div>
+        <div className="card-header"><div><h2>Results for {result.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</h2></div></div>
         <ul className="check-list">
           {result.checks.map((check) => (
             <li key={check.label} className={check.ok ? "ok" : ""}>
@@ -72,19 +72,19 @@ function TrackingResults({ result }: { result: TrackingResult }) {
       </section>
       {result.issues.length ? (
         <section className="card">
-          <div className="card-header"><div><h2>What to fix</h2><p>Most important first.</p></div></div>
+          <div className="card-header"><div><h2>What to fix</h2><p>Most important first. Send this list to whoever runs your website.</p></div></div>
           <ul className="issue-list">
             {result.issues.map((issue) => (
               <li key={issue.title} className={`issue ${issue.severity}`}>
-                <StatusPill label={issue.severity === "high" ? "Fix now" : issue.severity === "medium" ? "Fix soon" : "Note"} tone={issue.severity === "high" ? "strong" : issue.severity === "medium" ? "accent" : "neutral"} />
+                <StatusPill label={issue.severity === "high" ? "Fix first" : issue.severity === "medium" ? "Fix soon" : "Good to know"} tone={issue.severity === "high" ? "strong" : issue.severity === "medium" ? "accent" : "neutral"} />
                 <div><strong>{issue.title}</strong><p>{issue.detail}</p></div>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
-      <section className="card">
-        <div className="card-header"><div><h2>Tags found</h2><p>{result.tags.length} on the pages checked.</p></div></div>
+      <details className="card more-detail">
+        <summary><span>Technical details: {result.tags.length} tracking tags found</span><Icon name="chevronDown" size={16} /></summary>
         <div className="table-scroll">
           <table className="data-table">
             <thead><tr><th>Tag</th><th>Type</th><th>IDs</th><th>Loads per page</th></tr></thead>
@@ -101,7 +101,7 @@ function TrackingResults({ result }: { result: TrackingResult }) {
             </tbody>
           </table>
         </div>
-      </section>
+      </details>
     </>
   );
 }

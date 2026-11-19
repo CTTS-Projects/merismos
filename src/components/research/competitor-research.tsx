@@ -36,7 +36,7 @@ export function CompetitorTool({ initial, saved, live }: { initial: CompetitorRe
 
   async function run() {
     if (filled.length === 0) {
-      setError("Add at least one competitor website.");
+      setError("Add at least one competitor’s website first.");
       return;
     }
     setError(null);
@@ -54,9 +54,9 @@ export function CompetitorTool({ initial, saved, live }: { initial: CompetitorRe
     <>
       <section className="card tool-input">
         <div className="card-header">
-          <div><h2>Competitors to compare</h2><p>Up to {MAX} websites. Merismos reads up to four pages of each and compares them with your Business Twin.</p></div>
+          <div><h2>Your competitors&rsquo; websites</h2><p>Add up to {MAX}. Not sure who they are? Press &ldquo;Find competitors for me&rdquo;.</p></div>
           <button type="button" className="button" onClick={() => void suggest()} disabled={suggesting || progress !== null}>
-            <Icon name="search" size={15} />{suggesting ? "Searching…" : "Suggest competitors"}
+            <Icon name="search" size={15} />{suggesting ? "Searching…" : "Find competitors for me"}
           </button>
         </div>
         <div className="tool-body">
@@ -79,10 +79,10 @@ export function CompetitorTool({ initial, saved, live }: { initial: CompetitorRe
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <div className="tool-actions">
             <button className="button button-primary" type="button" onClick={() => void run()} disabled={progress !== null}>
-              {progress ? "Working…" : "Compare"}
+              {progress ? "Working…" : "Compare with my business"}
               {progress ? null : <Icon name="arrowRight" size={16} />}
             </button>
-            <span className="muted">{live ? "About $0.20–0.40 per run. Suggestions use web search." : "No Claude key: you'll see sample output."}</span>
+            <span className="muted">{live ? "Takes about 2 minutes. Costs about $0.20–0.40." : "You'll see an example until your Claude key is added."}</span>
           </div>
           {progress ? <Progress message={progress} /> : null}
         </div>
@@ -90,7 +90,7 @@ export function CompetitorTool({ initial, saved, live }: { initial: CompetitorRe
 
       {result ? <CompetitorResults result={result} /> : (
         <section className="card">
-          <EmptyState icon="crosshair" title="No comparison yet" body="Add the competitors your buyers also look at. You'll see how each one positions itself, the proof it uses, what it leaves unsaid, and the angles you can own." />
+          <EmptyState icon="crosshair" title="Nothing here yet" body="Add the competitors your buyers also look at. You'll see how each one sells itself, and where you can stand out." />
         </section>
       )}
     </>
@@ -100,57 +100,53 @@ export function CompetitorTool({ initial, saved, live }: { initial: CompetitorRe
 function CompetitorResults({ result }: { result: CompetitorResearch }) {
   return (
     <>
-      <div className="result-head"><RunMetaLine meta={result} extra={`${result.competitors.length} competitor${result.competitors.length === 1 ? "" : "s"}`} /></div>
+      <div className="result-head"><RunMetaLine meta={result} extra={`${result.competitors.length} competitor${result.competitors.length === 1 ? "" : "s"} compared`} /></div>
+      <section className="card highlight-card">
+        <div className="card-header"><div><h2>How you can stand out</h2><p>Based on what your competitors don&rsquo;t say, and what you can prove.</p></div></div>
+        <ol className="theme-list">
+          {result.anglesToOwn.map((angle, index) => (
+            <li key={angle.angle} className="theme"><strong>{index + 1}. {angle.angle}</strong><p>{angle.why}</p></li>
+          ))}
+        </ol>
+      </section>
       <div className="competitor-grid">
         {result.competitors.map((competitor) => (
           <article key={competitor.domain} className="card competitor-card">
-            <div className="card-header">
-              <div><h3>{competitor.name}</h3><p>{competitor.domain} · {competitor.pagesRead} pages read</p></div>
-            </div>
+            <div className="card-header"><div><h3>{competitor.name}</h3><p>{competitor.domain}</p></div></div>
             {competitor.error && !competitor.positioning ? (
-              <p className="tool-body muted">{competitor.error}</p>
+              <p className="card-note">{competitor.error}</p>
             ) : (
               <dl className="competitor-facts">
-                <div><dt>Positioning</dt><dd>{competitor.positioning}</dd></div>
-                <div><dt>Buyer</dt><dd>{competitor.primaryBuyer}</dd></div>
+                <div><dt>How they describe themselves</dt><dd>{competitor.positioning}</dd></div>
+                <div><dt>Who they sell to</dt><dd>{competitor.primaryBuyer}</dd></div>
                 <div><dt>Pricing</dt><dd>{competitor.pricingModel}</dd></div>
-                <div>
-                  <dt>Proof they use</dt>
-                  <dd>
-                    {competitor.proof.length ? competitor.proof.map((proof, index) => (
-                      <div key={index} className="claim-cell">
-                        <span>{proof.statement}</span>
-                        <span className="quote-text">&ldquo;{proof.quote}&rdquo;</span>
-                        <QuoteMark verified={proof.verified} />
-                      </div>
-                    )) : <span className="muted">None shown</span>}
-                  </dd>
-                </div>
-                <div><dt>Does well</dt><dd><ul>{competitor.strengths.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
-                <div><dt>Leaves unsaid</dt><dd><ul>{competitor.gaps.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
+                <div><dt>What they do well</dt><dd><ul>{competitor.strengths.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
+                <div><dt>What they don&rsquo;t say</dt><dd><ul>{competitor.gaps.map((item) => <li key={item}>{item}</li>)}</ul></dd></div>
               </dl>
             )}
+            {competitor.proof.length ? (
+              <details className="inline-details">
+                <summary>Proof they show ({competitor.proof.length})</summary>
+                {competitor.proof.map((proof, index) => (
+                  <div key={index} className="claim-cell">
+                    <span>{proof.statement}</span>
+                    <span className="quote-text">&ldquo;{proof.quote}&rdquo;</span>
+                    <QuoteMark verified={proof.verified} />
+                  </div>
+                ))}
+              </details>
+            ) : null}
           </article>
         ))}
       </div>
-      <div className="theme-columns">
-        <section className="card">
-          <div className="card-header"><div><h2>Angles you can own</h2><p>Built on your approved claims, not theirs.</p></div></div>
-          <ol className="theme-list">
-            {result.anglesToOwn.map((angle) => (
-              <li key={angle.angle} className="theme"><strong>{angle.angle}</strong><p>{angle.why}</p></li>
-            ))}
-          </ol>
-        </section>
-        <section className="card">
-          <div className="card-header"><div><h2>Where you differ, and what not to copy</h2></div></div>
-          <div className="tool-body">
-            <ul className="plain-list">{result.differences.map((item) => <li key={item}>{item}</li>)}</ul>
-            <p className="eyebrow">Don&rsquo;t copy</p>
-            <ul className="plain-list">{result.avoid.map((item) => <li key={item}>{item}</li>)}</ul>
-          </div>
-        </section>
-      </div>
+      <details className="card more-detail">
+        <summary><span>Other differences, and what not to copy</span><Icon name="chevronDown" size={16} /></summary>
+        <div className="tool-body">
+          <ul className="plain-list">{result.differences.map((item) => <li key={item}>{item}</li>)}</ul>
+          <p className="eyebrow">Don&rsquo;t copy</p>
+          <ul className="plain-list">{result.avoid.map((item) => <li key={item}>{item}</li>)}</ul>
+        </div>
+      </details>
     </>
   );
 }

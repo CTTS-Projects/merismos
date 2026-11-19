@@ -1,79 +1,92 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icon";
-import { MetricCard, PageHeader, StatusPill } from "@/components/primitives";
-import { OperatorConsole } from "@/components/operator-console";
-import { conversations, experiments } from "@/lib/demo-data";
-import { experimentTone } from "@/lib/tone";
+import { PageHeader } from "@/components/primitives";
+import { getProgress } from "@/lib/data/progress";
+import { getViewer } from "@/lib/data/viewer";
+import { integrationStatus } from "@/lib/env";
+import { nextStep, STEPS, type Step, type StepState } from "@/lib/steps";
 
-export const metadata: Metadata = { title: "Operator" };
+export const metadata: Metadata = { title: "Home" };
 
-export default function OperatorPage() {
+/** Where a step's button goes: step 1 starts on the website reader until a profile exists. */
+function startHref(step: Step, state: StepState): string {
+  return step.key === "business" && state === "todo" ? "/onboarding" : step.href;
+}
+
+function buttonLabel(step: Step, state: StepState): string {
+  if (state === "done") return "Open";
+  if (step.key === "business" && state === "started") return "Review and approve";
+  return "Start";
+}
+
+export default async function HomePage() {
+  const viewer = await getViewer();
+  const workspace = viewer.mode === "live" ? viewer.workspace : null;
+  const progress = await getProgress(workspace?.id ?? null);
+  const next = nextStep(progress);
+  const done = STEPS.filter((step) => progress[step.key] === "done").length;
+  const claudeReady = integrationStatus().anthropic;
+
   return (
-    <div className="page operator-page">
+    <div className="page home-page">
       <PageHeader
-        eyebrow="Workspace briefing"
-        title="Good morning."
-        description="Merismos has one decision for you. Everything else is operating inside policy."
-        actions={
-          <>
-            <button className="button"><Icon name="bell" size={15} />2 updates</button>
-            <Link href="/onboarding" className="button button-primary"><Icon name="plus" size={15} />New workspace</Link>
-          </>
-        }
+        eyebrow="Home"
+        title={done === 0 ? "Let’s get you set up." : next ? "Welcome back." : "You’re all set."}
+        description={next ? "Six short steps, in order. Each one takes a few minutes, and nothing is ever sent to anyone without your OK." : "Every step is done. Run any of them again whenever something changes; your weekly summary keeps track."}
       />
 
-      <section className="metric-grid" aria-label="Workspace metrics">
-        <MetricCard label="Qualified pipeline" value="$48.6k" change="24.8%" note="vs prior 30 days" icon="trend" />
-        <MetricCard label="Qualified replies" value="31" change="8.2%" note="3.4% of contacts" icon="message" />
-        <MetricCard label="Held meetings" value="12" change="2 more" note="81% show rate" icon="calendar" />
-        <MetricCard label="All-in experiment cost" value="$624" change="11.3%" direction="down" note="$20.12 / qualified reply" icon="dollar" />
+      {!claudeReady ? (
+        <div className="inline-notice" role="status">
+          <Icon name="alert" size={15} />
+          <span><strong>You&rsquo;re seeing examples.</strong> Add your Claude API key to <code>.env.local</code> and restart to get real results about your business.</span>
+        </div>
+      ) : null}
+
+      {next ? (
+        <section className="next-step card">
+          <div>
+            <p className="eyebrow">Next: step {next.number} of {STEPS.length}</p>
+            <h2>{next.key === "business" && progress.business === "started" ? "Check your business profile and approve it" : next.title}</h2>
+            <p>{next.why}</p>
+            <span className="next-step-time"><Icon name="clock" size={14} />{next.time}</span>
+          </div>
+          <Link className="button button-primary button-large" href={startHref(next, progress[next.key])}>
+            {buttonLabel(next, progress[next.key])}
+            <Icon name="arrowRight" size={16} />
+          </Link>
+        </section>
+      ) : null}
+
+      <section className="card">
+        <div className="card-header"><div><h2>Your steps</h2><p>{done} of {STEPS.length} done</p></div></div>
+        <ol className="step-list">
+          {STEPS.map((step) => {
+            const state = progress[step.key];
+            return (
+              <li key={step.key} className={state === "done" ? "done" : next?.key === step.key ? "current" : ""}>
+                <span className="step-mark" aria-hidden="true">{state === "done" ? <Icon name="check" size={14} strokeWidth={2.4} /> : step.number}</span>
+                <div>
+                  <strong>{step.title}</strong>
+                  <p>{step.why}</p>
+                </div>
+                <span className="step-status">{state === "done" ? "Done" : state === "started" ? "Waiting for you" : step.time}</span>
+                <Link className={next?.key === step.key ? "button button-primary button-small" : "button button-small"} href={startHref(step, state)}>
+                  {buttonLabel(step, state)}
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
       </section>
 
-      <OperatorConsole />
-
-      <div className="operator-bottom-grid">
-        <section className="card">
-          <div className="card-header">
-            <div><h2>Experiments in motion</h2><p>Measured against declared decision rules</p></div>
-            <Link href="/experiments" className="text-link">View all <Icon name="arrowRight" size={14} /></Link>
-          </div>
-          <div className="experiment-mini-list">
-            {experiments.slice(0, 3).map((experiment) => (
-              <Link href="/experiments" className="experiment-mini" key={experiment.id}>
-                <div className="experiment-mini-mark"><span style={{ height: `${Math.max(experiment.progress, 18)}%` }} /></div>
-                <div className="experiment-mini-copy">
-                  <strong>{experiment.name}</strong>
-                  <span>{experiment.segment} · {experiment.channel}</span>
-                </div>
-                <div className="experiment-mini-result">
-                  <StatusPill label={experiment.status} tone={experimentTone(experiment.status)} pulse={experiment.status === "running"} />
-                  <small>{experiment.result}</small>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        <section className="card">
-          <div className="card-header">
-            <div><h2>Conversations with signal</h2><p>Replies ranked by commercial intent</p></div>
-            <Link href="/outreach" className="text-link">Open inbox <Icon name="arrowRight" size={14} /></Link>
-          </div>
-          <div className="conversation-mini-list">
-            {conversations.map((conversation) => (
-              <Link href="/outreach" className="conversation-mini" key={conversation.id}>
-                <span className="person-glyph">{conversation.person.split(" ").map((part) => part[0]).join("")}</span>
-                <span className="conversation-mini-copy">
-                  <strong>{conversation.person}<small>{conversation.company}</small></strong>
-                  <span>“{conversation.preview}”</span>
-                </span>
-                {conversation.needsHuman ? <span className="human-flag"><Icon name="user" size={13} />Needs you</span> : <Icon name="chevronRight" size={16} />}
-              </Link>
-            ))}
-          </div>
-        </section>
-      </div>
+      <section className="card soon-card">
+        <div>
+          <h2>Coming next: ads and email</h2>
+          <p>Merismos will connect to Google, Meta, LinkedIn, TikTok, X and Microsoft ads, and run email outreach. It will always ask before changing or sending anything.</p>
+        </div>
+        <Link className="button" href="/ads">See what&rsquo;s coming</Link>
+      </section>
     </div>
   );
 }

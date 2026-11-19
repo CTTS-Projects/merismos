@@ -52,7 +52,7 @@ test("tracking: finds tags, IDs, duplicates, consent and server-side tagging", (
   assert.equal(issues[0].severity, "high");
   assert.match(issues[0].title, /Meta Pixel loads 2 times/);
   assert.ok(issues.some((issue) => /consent/i.test(issue.title)));
-  assert.equal(checks.find((check) => check.label === "Server-side sending")?.ok, false);
+  assert.equal(checks.find((check) => check.label.startsWith("Backup tracking"))?.ok, false);
 
   const firstParty = detectTags([{ url: "https://www.acme.com/", html: `<script src="https://sst.acme.com/gtm.js?id=GTM-ABCD12"></script><script>gtag('consent','default',{})</script>` }]);
   assert.equal(firstParty.serverSide, true);
@@ -89,7 +89,7 @@ test("visibility: brand mentions, citations, gaps and rates", () => {
   const answers = [
     scoreAnswer({ question: "q1", engine: "claude", answer: "Acme is good.", citations: [{ url: "https://acme.io/", title: "Acme" }] }, you, competitors),
     scoreAnswer({ question: "q2", engine: "claude", answer: "Use Rival One.", citations: [{ url: "https://rival.one/", title: "R" }, { url: "https://rival.one/", title: "R" }] }, you, competitors),
-    scoreAnswer({ question: "q3", engine: "chatgpt", answer: "", citations: [], error: "failed" }, you, competitors),
+    scoreAnswer({ question: "q3", engine: "grok", answer: "", citations: [], error: "failed" }, you, competitors),
   ];
   assert.equal(answers[1].citations.length, 1);
   const summary = summarise(answers, you, competitors);

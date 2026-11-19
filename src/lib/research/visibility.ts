@@ -2,15 +2,16 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import * as z from "zod/v4";
 import { describeApiError } from "@/lib/analysis/extract";
-import { openaiConfig, perplexityConfig } from "@/lib/env";
+import { xaiConfig } from "@/lib/env";
 import { RESEARCH_MODEL, ResearchError, usageOf } from "./claude.ts";
 import type { Citation, Engine, Usage } from "./types.ts";
 
 /**
  * AI-answer visibility: asks AI assistants the questions your buyers ask,
  * with web search on, and records what they say and which sites they cite.
- * Answers through an API can differ from what people see in the apps, so
- * the screen labels these as a sample, not a ranking.
+ * Claude always; Grok (xAI) too when XAI_API_KEY is set. Answers through an
+ * API can differ from what people see in the apps, so the screen labels
+ * these as a sample, not a ranking.
  */
 
 export const MAX_QUESTIONS = 30;
@@ -22,16 +23,14 @@ export type RawAnswer = { question: string; engine: Engine; answer: string; cita
 
 export function availableEngines(): Engine[] {
   const engines: Engine[] = ["claude"];
-  if (openaiConfig()) engines.push("chatgpt");
-  if (perplexityConfig()) engines.push("perplexity");
+  if (xaiConfig()) engines.push("grok");
   return engines;
 }
 
 export async function ask(engine: Engine, question: string): Promise<RawAnswer> {
   try {
     if (engine === "claude") return await askClaude(question);
-    if (engine === "chatgpt") return await askChatGpt(question);
-    return await askPerplexity(question);
+    return await askGrok(question);
   } catch (error) {
     const message = error instanceof ResearchError ? error.message : `${engineName(engine)} didn't answer.`;
     return { question, engine, answer: "", citations: [], error: message };
@@ -39,7 +38,7 @@ export async function ask(engine: Engine, question: string): Promise<RawAnswer> 
 }
 
 export function engineName(engine: Engine): string {
-  return engine === "claude" ? "Claude" : engine === "chatgpt" ? "ChatGPT" : "Perplexity";
+  return engine === "claude" ? "Claude" : "Grok";
 }
 
 async function askClaude(question: string): Promise<RawAnswer> {
@@ -80,22 +79,31 @@ async function askClaude(question: string): Promise<RawAnswer> {
   return { question, engine: "claude", answer: textParts.join("").trim(), citations, usage };
 }
 
-async function askChatGpt(question: string): Promise<RawAnswer> {
-  const config = openaiConfig();
-  if (!config) throw new ResearchError("Add OPENAI_API_KEY to ask ChatGPT.");
-  const response = await fetch("https://api.openai.com/v1/responses", {
+async function askGrok(question: string): Promise<RawAnswer> {
+  const config = xaiConfig();
+  if (!config) throw new ResearchError("Add XAI_API_KEY to ask Grok.");
+  const response = await fetch("https://api.x.ai/v1/responses", {
     method: "POST",
     headers: { Authorization: `Bearer ${config.key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: config.model, instructions: ASSISTANT_PROMPT, input: question, tools: [{ type: "web_search" }] }),
-    signal: AbortSignal.timeout(90_000),
+    body: JSON.stringify({
+      model: config.model,
+      input: [
+        { role: "system", content: ASSISTANT_PROMPT },
+        { role: "user", content: question },
+      ],
+      tools: [{ type: "web_search" }],
+      include: ["no_inline_citations"],
+    }),
+    signal: AbortSignal.timeout(120_000),
     cache: "no-store",
   });
-  if (response.status === 401) throw new ResearchError("OpenAI rejected the API key. Check OPENAI_API_KEY.");
-  if (response.status === 404) throw new ResearchError(`OpenAI doesn't recognise the model "${config.model}". Set OPENAI_MODEL to a current model.`);
-  if (response.status === 429) throw new ResearchError("OpenAI's rate limit or credit was reached.");
-  if (!response.ok) throw new ResearchError(`OpenAI returned an error (${response.status}).`);
+  if (response.status === 401 || response.status === 403) throw new ResearchError("xAI rejected the API key. Check XAI_API_KEY.");
+  if (response.status === 404) throw new ResearchError(`xAI doesn't recognise the model "${config.model}". Set XAI_MODEL to a current model.`);
+  if (response.status === 429) throw new ResearchError("xAI's rate limit or credit was reached.");
+  if (!response.ok) throw new ResearchError(`xAI returned an error (${response.status}).`);
   const data = (await response.json()) as {
     output?: { type: string; content?: { type: string; text?: string; annotations?: { type: string; url?: string; title?: string }[] }[] }[];
+    usage?: { cost_in_usd_ticks?: number };
   };
   const texts: string[] = [];
   const citations: Citation[] = [];
@@ -105,34 +113,19 @@ async function askChatGpt(question: string): Promise<RawAnswer> {
       if (part.type !== "output_text") continue;
       texts.push(part.text ?? "");
       for (const note of part.annotations ?? []) {
-        if (note.type === "url_citation" && note.url) citations.push({ url: note.url, title: note.title ?? note.url });
+        // xAI's annotation titles are just citation numbers, so show the address instead.
+        if (note.type === "url_citation" && note.url) citations.push({ url: note.url, title: note.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") });
       }
     }
   }
-  return { question, engine: "chatgpt", answer: texts.join("\n").trim(), citations };
-}
-
-async function askPerplexity(question: string): Promise<RawAnswer> {
-  const config = perplexityConfig();
-  if (!config) throw new ResearchError("Add PERPLEXITY_API_KEY to ask Perplexity.");
-  const response = await fetch("https://api.perplexity.ai/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${config.key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: config.model, messages: [{ role: "system", content: ASSISTANT_PROMPT }, { role: "user", content: question }] }),
-    signal: AbortSignal.timeout(90_000),
-    cache: "no-store",
-  });
-  if (response.status === 401) throw new ResearchError("Perplexity rejected the API key. Check PERPLEXITY_API_KEY.");
-  if (response.status === 429) throw new ResearchError("Perplexity's rate limit or credit was reached.");
-  if (!response.ok) throw new ResearchError(`Perplexity returned an error (${response.status}).`);
-  const data = (await response.json()) as {
-    choices?: { message?: { content?: string } }[];
-    citations?: string[];
-    search_results?: { url: string; title?: string }[];
+  const costUsd = data.usage?.cost_in_usd_ticks ? data.usage.cost_in_usd_ticks / 10_000_000_000 : 0;
+  return {
+    question,
+    engine: "grok",
+    answer: texts.join("\n").trim(),
+    citations,
+    usage: costUsd ? { model: config.model, inputTokens: 0, outputTokens: 0, searches: 0, costUsd: Math.round(costUsd * 10_000) / 10_000 } : undefined,
   };
-  const fromResults = (data.search_results ?? []).map((result) => ({ url: result.url, title: result.title ?? result.url }));
-  const citations = fromResults.length ? fromResults : (data.citations ?? []).map((url) => ({ url, title: url }));
-  return { question, engine: "perplexity", answer: (data.choices?.[0]?.message?.content ?? "").trim(), citations };
 }
 
 /** Runs every question on every engine, a few at a time, reporting progress. */
@@ -172,7 +165,7 @@ export async function draftQuestions(context: { company: string; summary: string
       messages: [
         {
           role: "user",
-          content: `Write 25 questions that ${context.buyer || "buyers"} would type into ChatGPT, Claude or Perplexity while looking for what ${context.company} sells.
+          content: `Write 25 questions that ${context.buyer || "buyers"} would type into AI assistants such as ChatGPT, Claude or Grok while looking for what ${context.company} sells.
 
 About the company: ${context.summary}
 Target segments: ${context.segments.join("; ") || "not set"}

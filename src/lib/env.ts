@@ -31,8 +31,7 @@ export function integrationStatus() {
     apollo: value("APOLLO_API_KEY") !== undefined,
     instantly: value("INSTANTLY_API_KEY") !== undefined,
     cal: value("CAL_API_KEY") !== undefined,
-    openai: value("OPENAI_API_KEY") !== undefined,
-    perplexity: value("PERPLEXITY_API_KEY") !== undefined,
+    xai: value("XAI_API_KEY") !== undefined,
     slack: value("SLACK_WEBHOOK_URL") !== undefined,
   };
 }
@@ -51,14 +50,10 @@ export function adPlatformStatus() {
 
 export type AdPlatform = keyof ReturnType<typeof adPlatformStatus>;
 
-export function openaiConfig(): { key: string; model: string } | null {
-  const key = value("OPENAI_API_KEY");
-  return key ? { key, model: value("OPENAI_MODEL") ?? "gpt-5.5" } : null;
-}
-
-export function perplexityConfig(): { key: string; model: string } | null {
-  const key = value("PERPLEXITY_API_KEY");
-  return key ? { key, model: value("PERPLEXITY_MODEL") ?? "sonar" } : null;
+/** xAI (Grok): the second assistant asked in AI search checks. */
+export function xaiConfig(): { key: string; model: string } | null {
+  const key = value("XAI_API_KEY");
+  return key ? { key, model: value("XAI_MODEL") ?? "grok-4.7" } : null;
 }
 
 export function slackWebhookUrl(): string | undefined {

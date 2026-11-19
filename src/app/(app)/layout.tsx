@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
+import { getProgress } from "@/lib/data/progress";
 import { getViewer } from "@/lib/data/viewer";
 import { integrationStatus } from "@/lib/env";
 
@@ -8,7 +9,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (viewer.mode === "signed-out") redirect("/login");
 
   const integrations = integrationStatus();
-  const connected = Object.values(integrations).filter(Boolean).length;
+  const workspaceId = viewer.mode === "live" ? viewer.workspace?.id ?? null : null;
+  const progress = await getProgress(workspaceId);
 
   return (
     <AppShell
@@ -17,9 +19,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           ? { email: viewer.user.email, workspaceName: viewer.workspace?.name ?? null, setupNeeded: viewer.setupNeeded }
           : null
       }
-      connected={connected}
-      totalConnections={Object.keys(integrations).length}
-      liveAnalysis={integrations.anthropic}
+      claudeReady={integrations.anthropic}
+      progress={progress}
     >
       {children}
     </AppShell>

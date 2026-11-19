@@ -7,10 +7,10 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { signOut } from "@/app/actions/auth";
 import { Icon, type IconName } from "@/components/icon";
 import { Logo } from "@/components/logo";
-import { navGroups, navItems } from "@/lib/demo-data";
+import { STEPS, type Progress } from "@/lib/steps";
 
-/** Screens that already run on real data once you're signed in. */
-const LIVE_SCREENS = ["/onboarding", "/knowledge", "/customers", "/competitors", "/visibility", "/planner", "/tracking", "/reports", "/guide"];
+/** Screens that are part of the guided path or its tools. Anything else is an older example screen. */
+const LIVE_SCREENS = ["/", "/onboarding", "/planner", "/ads", "/guide", ...STEPS.map((step) => step.href)];
 
 export type ShellAccount = { email: string; workspaceName: string | null; setupNeeded: boolean };
 
@@ -22,78 +22,87 @@ function initials(text: string): string {
 export function AppShell({
   children,
   account,
-  connected,
-  totalConnections,
-  liveAnalysis,
+  claudeReady,
+  progress,
 }: {
   children: React.ReactNode;
   account: ShellAccount | null;
-  connected: number;
-  totalConnections: number;
-  liveAnalysis: boolean;
+  claudeReady: boolean;
+  progress: Progress;
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const reduceMotion = useReducedMotion();
   const close = () => setMobileOpen(false);
 
-  const workspaceName = account ? account.workspaceName ?? "New workspace" : "Merismos launch";
-  const showSampleNotice = account !== null && !LIVE_SCREENS.includes(pathname);
+  const workspaceName = account ? account.workspaceName ?? "Your workspace" : "Example workspace";
+  const showSampleNotice = !LIVE_SCREENS.includes(pathname);
+  const done = STEPS.filter((step) => progress[step.key] === "done").length;
 
   const nav = (
     <>
       <div className="sidebar-head">
         <Logo />
-        <button className="icon-button mobile-close" onClick={close} aria-label="Close navigation">
+        <button className="icon-button mobile-close" onClick={close} aria-label="Close menu">
           <Icon name="x" />
         </button>
       </div>
-      <button className="workspace-switcher" type="button">
+      <div className="workspace-name">
         <span className="workspace-monogram">{initials(workspaceName)}</span>
         <span className="workspace-copy">
           <strong>{workspaceName}</strong>
-          <small>{account ? "Growth workspace" : "Sample workspace"}</small>
+          <small>{done} of {STEPS.length} steps done</small>
         </span>
-        <Icon name="chevronDown" size={16} />
-      </button>
-      <nav className="main-nav" aria-label="Primary navigation">
-        {navGroups.map((group) => (
-          <div className="nav-group" key={group}>
-            <p className="nav-label">{group}</p>
-            {navItems
-              .filter((item) => item.group === group)
-              .map((item) => (
-                <NavItem key={item.href} href={item.href} label={item.label} icon={item.icon} active={pathname === item.href} close={close} />
-              ))}
-          </div>
-        ))}
+      </div>
+      <nav className="main-nav" aria-label="Main menu">
+        <NavLink href="/" label="Home" icon="gauge" active={pathname === "/"} close={close} />
+        <p className="nav-label">Your steps</p>
+        {STEPS.map((step) => {
+          const state = progress[step.key];
+          const active = pathname === step.href || (step.key === "business" && pathname === "/onboarding");
+          return (
+            <Link
+              key={step.key}
+              href={step.href}
+              className={`nav-item nav-step${active ? " active" : ""}${state === "done" ? " done" : ""}`}
+              onClick={close}
+              aria-current={active ? "page" : undefined}
+            >
+              <span className="step-mark" aria-hidden="true">{state === "done" ? <Icon name="check" size={13} strokeWidth={2.4} /> : step.number}</span>
+              <span>{step.label}</span>
+              {state === "done" ? <span className="sr-only">(done)</span> : null}
+            </Link>
+          );
+        })}
+        <p className="nav-label">Coming soon</p>
+        <NavLink href="/ads" label="Ads" icon="megaphone" active={pathname === "/ads"} close={close} soon />
+        <span className="nav-item nav-disabled" aria-disabled="true">
+          <Icon name="send" size={18} />
+          <span>Email outreach</span>
+          <span className="nav-soon">Soon</span>
+        </span>
+        <p className="nav-label">More</p>
+        <NavLink href="/planner" label="Test calculator" icon="calculator" active={pathname === "/planner"} close={close} />
+        <NavLink href="/guide" label="Help" icon="book" active={pathname === "/guide"} close={close} />
       </nav>
       <div className="sidebar-foot">
-        <div className={account?.setupNeeded ? "system-health attention" : "system-health"}>
-          <span className={account ? "health-mark" : "health-mark idle"} aria-hidden="true" />
-          <div>
-            {account?.setupNeeded ? (
-              <><strong>Database not set up</strong><small>Run npm run db:migrate</small></>
-            ) : account ? (
-              <><strong>Live workspace</strong><small>{connected} of {totalConnections} connections</small></>
-            ) : (
-              <><strong>Demo mode</strong><small>{liveAnalysis ? "Live analysis · no sign-in" : "Sample data · add keys to go live"}</small></>
-            )}
-          </div>
-        </div>
+        {account?.setupNeeded ? (
+          <p className="sidebar-alert"><Icon name="alert" size={15} /><span>The database isn&rsquo;t set up yet.</span></p>
+        ) : !claudeReady ? (
+          <p className="sidebar-alert"><Icon name="alert" size={15} /><span>Showing examples. Add your Claude key to see real results.</span></p>
+        ) : null}
         {account ? (
           <div className="sidebar-user">
             <span className="avatar">{initials(account.email)}</span>
-            <span><strong title={account.email}>{account.email}</strong><small>Owner</small></span>
+            <span><strong title={account.email}>{account.email}</strong><small>Signed in</small></span>
             <form action={signOut}>
               <button className="icon-button" type="submit" aria-label="Sign out" title="Sign out"><Icon name="logOut" size={17} /></button>
             </form>
           </div>
         ) : (
           <div className="sidebar-user">
-            <span className="avatar">ML</span>
-            <span><strong>Workspace owner</strong><small>Sample account</small></span>
-            <button className="icon-button" aria-label="Workspace settings"><Icon name="more" /></button>
+            <span className="avatar">EX</span>
+            <span><strong>Example account</strong><small>Not signed in</small></span>
           </div>
         )}
       </div>
@@ -112,7 +121,7 @@ export function AppShell({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={close}
-              aria-label="Close navigation"
+              aria-label="Close menu"
             />
             <motion.aside
               className="mobile-sidebar"
@@ -128,19 +137,19 @@ export function AppShell({
       </AnimatePresence>
       <main className="app-main">
         <div className="mobile-topbar">
-          <button className="icon-button" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Icon name="menu" /></button>
+          <button className="icon-button" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Icon name="menu" /></button>
           <Logo />
-          <button className="icon-button" aria-label="Notifications"><Icon name="bell" /></button>
+          <span className="mobile-progress">{done}/{STEPS.length}</span>
         </div>
         {account?.setupNeeded ? (
           <div className="shell-notice strong" role="status">
             <Icon name="alert" size={15} />
-            <span><strong>The database isn&rsquo;t set up yet.</strong> Run <code>npm run db:migrate</code>, or paste each file in <code>supabase/migrations/</code> into the Supabase SQL editor.</span>
+            <span><strong>The database isn&rsquo;t set up yet.</strong> In Supabase, open SQL Editor and run each file in <code>supabase/migrations/</code>, in order.</span>
           </div>
         ) : showSampleNotice ? (
           <div className="shell-notice" role="status">
             <Icon name="layers" size={15} />
-            <span><strong>Sample data.</strong> This screen connects to your real data in a later phase. New workspace, Knowledge, the Understand tools and Test planner, Tracking and Reports are live.</span>
+            <span><strong>Example screen.</strong> This part of Merismos isn&rsquo;t connected yet. <Link href="/">Back to your steps</Link></span>
           </div>
         ) : null}
         {children}
@@ -149,12 +158,12 @@ export function AppShell({
   );
 }
 
-function NavItem({ href, label, icon, active, close }: { href: string; label: string; icon: IconName; active: boolean; close: () => void }) {
+function NavLink({ href, label, icon, active, close, soon = false }: { href: string; label: string; icon: IconName; active: boolean; close: () => void; soon?: boolean }) {
   return (
     <Link href={href} className={active ? "nav-item active" : "nav-item"} onClick={close} aria-current={active ? "page" : undefined}>
-      <Icon name={icon} size={17} />
+      <Icon name={icon} size={18} />
       <span>{label}</span>
-      {label === "Outreach" ? <span className="nav-count">3</span> : null}
+      {soon ? <span className="nav-soon">Soon</span> : null}
     </Link>
   );
 }

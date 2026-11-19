@@ -188,23 +188,3 @@ export const conversations: Conversation[] = [
   },
 ];
 
-export const navGroups = ["Operate", "Understand", "Grow", "Learn", "Control"] as const;
-
-export const navItems = [
-  { href: "/", label: "Operator", icon: "gauge", group: "Operate" },
-  { href: "/onboarding", label: "New workspace", icon: "plus", group: "Operate" },
-  { href: "/knowledge", label: "Knowledge", icon: "book", group: "Understand" },
-  { href: "/customers", label: "Customers", icon: "quote", group: "Understand" },
-  { href: "/competitors", label: "Competitors", icon: "crosshair", group: "Understand" },
-  { href: "/visibility", label: "AI visibility", icon: "eye", group: "Understand" },
-  { href: "/markets", label: "Markets", icon: "network", group: "Grow" },
-  { href: "/outreach", label: "Outreach", icon: "send", group: "Grow" },
-  { href: "/ads", label: "Ads", icon: "megaphone", group: "Grow" },
-  { href: "/experiments", label: "Experiments", icon: "flask", group: "Learn" },
-  { href: "/planner", label: "Test planner", icon: "calculator", group: "Learn" },
-  { href: "/tracking", label: "Tracking", icon: "activity", group: "Learn" },
-  { href: "/measurement", label: "Measurement", icon: "barChart", group: "Learn" },
-  { href: "/reports", label: "Reports", icon: "fileText", group: "Learn" },
-  { href: "/governance", label: "Governance", icon: "shield", group: "Control" },
-  { href: "/guide", label: "Product guide", icon: "book", group: "Control" },
-] as const;

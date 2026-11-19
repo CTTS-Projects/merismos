@@ -5,7 +5,7 @@ import { latestRun } from "@/lib/data/research-store";
 import { getViewer } from "@/lib/data/viewer";
 import type { TrackingResult } from "@/lib/research/types";
 
-export const metadata: Metadata = { title: "Tracking" };
+export const metadata: Metadata = { title: "Website check" };
 
 export default async function TrackingPage() {
   const viewer = await getViewer();
@@ -14,9 +14,9 @@ export default async function TrackingPage() {
   return (
     <div className="page research-page">
       <PageHeader
-        eyebrow="Conversion tracking"
-        title="Can you trust your numbers?"
-        description="Most accounts send duplicate conversions or miss some entirely, so ad platforms learn from wrong data. This finds the tags on your site, what's missing and what's counted twice."
+        eyebrow="Step 5 of 6"
+        title="Is your website tracking set up right?"
+        description="Checks that your website records visits and sign-ups correctly, so the numbers you see later can be trusted."
       />
       <TrackingTool initial={run?.result ?? null} defaultUrl={run?.result.url ?? workspace?.domain ?? ""} />
     </div>

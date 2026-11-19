@@ -21,7 +21,7 @@ export function ApproveTwinButton({ twinId }: { twinId: string }) {
           })
         }
       >
-        {pending ? "Approving…" : <><Icon name="check" size={15} />{error ? "Try again" : "Approve this version"}</>}
+        {pending ? "Approving…" : <><Icon name="check" size={15} />{error ? "Try again" : "Yes, this is right"}</>}
       </button>
       {error ? <span className="sr-only" role="alert">{error}</span> : null}
     </>

@@ -14,9 +14,9 @@ export default async function CustomersPage() {
   return (
     <div className="page research-page">
       <PageHeader
-        eyebrow="Customer research"
-        title="What customers actually say."
-        description="Copywriters guess why people buy. This reads what customers wrote and finds the complaints and reasons they mention most, in their own words. The hooks feed every ad and email Merismos drafts."
+        eyebrow="Step 2 of 6"
+        title="What your customers say."
+        description="Find out why people buy from you and what annoys them, in their own words."
       />
       <CustomerResearchTool initial={run?.result ?? null} live={integrationStatus().anthropic} />
     </div>

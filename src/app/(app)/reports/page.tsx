@@ -6,7 +6,7 @@ import { getViewer } from "@/lib/data/viewer";
 import { integrationStatus } from "@/lib/env";
 import type { WeeklyReport } from "@/lib/research/types";
 
-export const metadata: Metadata = { title: "Reports" };
+export const metadata: Metadata = { title: "Weekly summary" };
 
 export default async function ReportsPage() {
   const viewer = await getViewer();
@@ -15,9 +15,9 @@ export default async function ReportsPage() {
   return (
     <div className="page research-page">
       <PageHeader
-        eyebrow="Weekly report"
-        title="What changed, and what to test next."
-        description="A Monday summary of last week against the week before, posted to Slack, with one recommended next test."
+        eyebrow="Step 6 of 6"
+        title="Your weekly summary."
+        description="What changed this week, and one thing to try next."
       />
       <ReportsTool initial={run?.result ?? null} slackReady={integrationStatus().slack} />
     </div>

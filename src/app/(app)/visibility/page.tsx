@@ -9,7 +9,7 @@ import { buildLlmsTxt } from "@/lib/research/llms-txt";
 import { SAMPLE_QUESTIONS } from "@/lib/research/samples";
 import type { CompetitorResearch, VisibilityResult } from "@/lib/research/types";
 
-export const metadata: Metadata = { title: "AI visibility" };
+export const metadata: Metadata = { title: "AI search" };
 
 export default async function VisibilityPage() {
   const viewer = await getViewer();
@@ -35,14 +35,14 @@ export default async function VisibilityPage() {
   return (
     <div className="page research-page">
       <PageHeader
-        eyebrow="AI-answer visibility"
-        title="Do AI assistants recommend you?"
-        description="Buyers now ask ChatGPT, Claude and Perplexity what to buy. This asks them your buyers' real questions every week and records who gets named and which sites get cited."
+        eyebrow="Step 4 of 6"
+        title="Does AI recommend you?"
+        description="More and more buyers ask AI assistants what to buy. This checks whether they mention your business."
       />
       <VisibilityTool
         initial={run?.result ?? null}
         defaults={defaults}
-        engines={{ claude: integrations.anthropic, chatgpt: integrations.openai, perplexity: integrations.perplexity }}
+        engines={{ claude: integrations.anthropic, grok: integrations.xai }}
         live={integrations.anthropic}
         llmsTxt={knowledge ? buildLlmsTxt(knowledge, workspace?.domain ?? null) : null}
       />
