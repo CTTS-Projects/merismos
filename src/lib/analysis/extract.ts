@@ -167,7 +167,7 @@ export function finalizeDraft(domain: string, draft: Draft, pages: ReadPage[]): 
   };
 }
 
-function describeApiError(error: unknown): string {
+export function describeApiError(error: unknown): string {
   if (error instanceof Anthropic.AuthenticationError) return "Claude rejected the API key. Check ANTHROPIC_API_KEY.";
   if (error instanceof Anthropic.PermissionDeniedError) return "This Claude API key doesn't have access to the model.";
   if (error instanceof Anthropic.RateLimitError) return "Claude's rate limit was reached. Try again in a minute.";

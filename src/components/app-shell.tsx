@@ -7,22 +7,10 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { signOut } from "@/app/actions/auth";
 import { Icon, type IconName } from "@/components/icon";
 import { Logo } from "@/components/logo";
-import { navItems } from "@/lib/demo-data";
-
-const iconMap: Record<(typeof navItems)[number]["icon"], IconName> = {
-  gauge: "gauge",
-  plus: "plus",
-  book: "book",
-  network: "network",
-  flask: "flask",
-  send: "send",
-  chart: "barChart",
-  shield: "shield",
-  guide: "book",
-};
+import { navGroups, navItems } from "@/lib/demo-data";
 
 /** Screens that already run on real data once you're signed in. */
-const LIVE_SCREENS = ["/onboarding", "/knowledge", "/guide"];
+const LIVE_SCREENS = ["/onboarding", "/knowledge", "/customers", "/competitors", "/visibility", "/planner", "/tracking", "/reports", "/guide"];
 
 export type ShellAccount = { email: string; workspaceName: string | null; setupNeeded: boolean };
 
@@ -35,11 +23,13 @@ export function AppShell({
   children,
   account,
   connected,
+  totalConnections,
   liveAnalysis,
 }: {
   children: React.ReactNode;
   account: ShellAccount | null;
   connected: number;
+  totalConnections: number;
   liveAnalysis: boolean;
 }) {
   const pathname = usePathname();
@@ -67,17 +57,15 @@ export function AppShell({
         <Icon name="chevronDown" size={16} />
       </button>
       <nav className="main-nav" aria-label="Primary navigation">
-        <p className="nav-label">Operate</p>
-        {navItems.slice(0, 1).map((item) => (
-          <NavItem key={item.href} {...item} icon={iconMap[item.icon]} active={pathname === item.href} close={close} />
-        ))}
-        <p className="nav-label">Build</p>
-        {navItems.slice(1, 6).map((item) => (
-          <NavItem key={item.href} {...item} icon={iconMap[item.icon]} active={pathname === item.href} close={close} />
-        ))}
-        <p className="nav-label">Control</p>
-        {navItems.slice(6).map((item) => (
-          <NavItem key={item.href} {...item} icon={iconMap[item.icon]} active={pathname === item.href} close={close} />
+        {navGroups.map((group) => (
+          <div className="nav-group" key={group}>
+            <p className="nav-label">{group}</p>
+            {navItems
+              .filter((item) => item.group === group)
+              .map((item) => (
+                <NavItem key={item.href} href={item.href} label={item.label} icon={item.icon} active={pathname === item.href} close={close} />
+              ))}
+          </div>
         ))}
       </nav>
       <div className="sidebar-foot">
@@ -87,7 +75,7 @@ export function AppShell({
             {account?.setupNeeded ? (
               <><strong>Database not set up</strong><small>Run npm run db:migrate</small></>
             ) : account ? (
-              <><strong>Live workspace</strong><small>{connected} of 7 connections</small></>
+              <><strong>Live workspace</strong><small>{connected} of {totalConnections} connections</small></>
             ) : (
               <><strong>Demo mode</strong><small>{liveAnalysis ? "Live analysis · no sign-in" : "Sample data · add keys to go live"}</small></>
             )}
@@ -147,12 +135,12 @@ export function AppShell({
         {account?.setupNeeded ? (
           <div className="shell-notice strong" role="status">
             <Icon name="alert" size={15} />
-            <span><strong>The database isn&rsquo;t set up yet.</strong> Run <code>npm run db:migrate</code>, or paste <code>supabase/migrations/0001_phase1.sql</code> into the Supabase SQL editor.</span>
+            <span><strong>The database isn&rsquo;t set up yet.</strong> Run <code>npm run db:migrate</code>, or paste each file in <code>supabase/migrations/</code> into the Supabase SQL editor.</span>
           </div>
         ) : showSampleNotice ? (
           <div className="shell-notice" role="status">
             <Icon name="layers" size={15} />
-            <span><strong>Sample data.</strong> This screen connects to your real data in a later phase. New workspace and Knowledge are live.</span>
+            <span><strong>Sample data.</strong> This screen connects to your real data in a later phase. New workspace, Knowledge, the Understand tools and Test planner, Tracking and Reports are live.</span>
           </div>
         ) : null}
         {children}

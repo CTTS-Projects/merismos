@@ -110,6 +110,8 @@ This registry is how the product avoids becoming a collection of disconnected au
 
 ### 3.4 Activation surfaces
 
+> **Superseded (19 Nov 2026):** the channel order is now set by [the full system plan](06-full-system-plan.md), which adds every feasible workflow from the thread.
+
 The order matters.
 
 1. **Outbound email:** first-party/imported or licensed prospect data, generated copy, sequences, replies, booking.
@@ -415,6 +417,8 @@ Target a contribution margin above 70% at steady state, but optimize only after 
 - paid usage concentrated in experiments with verified downstream outcomes.
 
 ## 10. Phased product roadmap
+
+> **Superseded (19 Nov 2026):** see [the full system plan](06-full-system-plan.md) §4 for the current build order.
 
 ### Phase 0 — Truth and safety foundation (weeks 1–3)
 

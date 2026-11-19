@@ -18,9 +18,9 @@ export class ReaderError extends Error {}
 const MAX_PAGES = 7;
 const MAX_PAGE_CHARS = 12_000;
 const MAX_TOTAL_CHARS = 60_000;
-const USER_AGENT = "Mozilla/5.0 (compatible; MerismosBot/0.1; business website analysis)";
+export const USER_AGENT = "Mozilla/5.0 (compatible; MerismosBot/0.1; business website analysis)";
 
-export async function readWebsite(home: URL, onProgress?: (message: string) => void): Promise<ReadResult> {
+export async function readWebsite(home: URL, onProgress?: (message: string) => void, maxPages = MAX_PAGES): Promise<ReadResult> {
   await assertPublicHost(home.hostname).catch(() => {
     throw new ReaderError("That address doesn't resolve to a public website. Check the spelling.");
   });
@@ -28,17 +28,17 @@ export async function readWebsite(home: URL, onProgress?: (message: string) => v
   const key = firecrawlKey();
   if (key) {
     try {
-      const pages = await readWithFirecrawl(home, key, onProgress);
+      const pages = await readWithFirecrawl(home, key, onProgress, maxPages);
       if (pages.length > 0) return { reader: "firecrawl", pages: budget(pages) };
     } catch (error) {
       if (error instanceof ReaderError && !error.message.startsWith("Firecrawl")) throw error;
       const reason = error instanceof Error ? error.message : "Firecrawl failed";
       onProgress?.("Firecrawl unavailable, using the built-in reader");
-      const basic = await readBasic(home, onProgress);
+      const basic = await readBasic(home, onProgress, maxPages);
       return { ...basic, note: reason };
     }
   }
-  return readBasic(home, onProgress);
+  return readBasic(home, onProgress, maxPages);
 }
 
 // --------------------------------------------------------------------------
@@ -66,7 +66,7 @@ type ScrapeResponse = {
   data?: { markdown?: string; metadata?: { title?: string | string[]; url?: string; sourceURL?: string; statusCode?: number } };
 };
 
-async function readWithFirecrawl(home: URL, key: string, onProgress?: (message: string) => void): Promise<ReadPage[]> {
+async function readWithFirecrawl(home: URL, key: string, onProgress: ((message: string) => void) | undefined, maxPages: number): Promise<ReadPage[]> {
   onProgress?.("Mapping the site");
   let candidates: string[] = [];
   try {
@@ -77,7 +77,7 @@ async function readWithFirecrawl(home: URL, key: string, onProgress?: (message: 
     // A failed map isn't fatal: read the home page alone.
   }
 
-  const targets = selectPages(home, candidates, MAX_PAGES);
+  const targets = selectPages(home, candidates, maxPages);
   onProgress?.(`Reading ${targets.length} page${targets.length === 1 ? "" : "s"}`);
 
   const pages = await mapLimit(targets, 4, async (url): Promise<ReadPage | null> => {
@@ -107,7 +107,7 @@ async function readWithFirecrawl(home: URL, key: string, onProgress?: (message: 
 // Built-in reader
 // --------------------------------------------------------------------------
 
-async function readBasic(home: URL, onProgress?: (message: string) => void): Promise<ReadResult> {
+async function readBasic(home: URL, onProgress: ((message: string) => void) | undefined, maxPages: number): Promise<ReadResult> {
   const robots = await loadRobots(home);
   if (!isPathAllowed(home.pathname || "/", robots)) {
     throw new ReaderError("This site's robots.txt asks crawlers not to read it, so Merismos won't.");
@@ -125,7 +125,7 @@ async function readBasic(home: URL, onProgress?: (message: string) => void): Pro
     );
   }
 
-  const targets = selectPages(finalHome, extractLinks(homePage.html), MAX_PAGES)
+  const targets = selectPages(finalHome, extractLinks(homePage.html), maxPages)
     .slice(1)
     .filter((url) => isPathAllowed(new URL(url).pathname, robots));
   onProgress?.(`Reading ${targets.length + 1} pages`);
@@ -165,7 +165,7 @@ async function fetchPage(url: URL): Promise<{ url: string; html: string } | null
 }
 
 /** Follows up to four redirects by hand, checking every hop is a public host. */
-async function safeFetch(start: URL, accept: string): Promise<Response | null> {
+export async function safeFetch(start: URL, accept: string): Promise<Response | null> {
   let url = start;
   for (let hop = 0; hop < 5; hop += 1) {
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;

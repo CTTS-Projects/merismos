@@ -18,6 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           : null
       }
       connected={connected}
+      totalConnections={Object.keys(integrations).length}
       liveAnalysis={integrations.anthropic}
     >
       {children}

@@ -31,7 +31,39 @@ export function integrationStatus() {
     apollo: value("APOLLO_API_KEY") !== undefined,
     instantly: value("INSTANTLY_API_KEY") !== undefined,
     cal: value("CAL_API_KEY") !== undefined,
+    openai: value("OPENAI_API_KEY") !== undefined,
+    perplexity: value("PERPLEXITY_API_KEY") !== undefined,
+    slack: value("SLACK_WEBHOOK_URL") !== undefined,
   };
+}
+
+/** Ad platforms: an app is "ready" once its client ID and secret are present. */
+export function adPlatformStatus() {
+  return {
+    google: Boolean(value("GOOGLE_ADS_CLIENT_ID") && value("GOOGLE_ADS_CLIENT_SECRET")),
+    meta: Boolean(value("META_APP_ID") && value("META_APP_SECRET")),
+    linkedin: Boolean(value("LINKEDIN_CLIENT_ID") && value("LINKEDIN_CLIENT_SECRET")),
+    tiktok: Boolean(value("TIKTOK_APP_ID") && value("TIKTOK_APP_SECRET")),
+    x: Boolean(value("X_ADS_CONSUMER_KEY") && value("X_ADS_CONSUMER_SECRET")),
+    microsoft: Boolean(value("MICROSOFT_ADS_CLIENT_ID") && value("MICROSOFT_ADS_DEVELOPER_TOKEN")),
+  };
+}
+
+export type AdPlatform = keyof ReturnType<typeof adPlatformStatus>;
+
+export function openaiConfig(): { key: string; model: string } | null {
+  const key = value("OPENAI_API_KEY");
+  return key ? { key, model: value("OPENAI_MODEL") ?? "gpt-5.5" } : null;
+}
+
+export function perplexityConfig(): { key: string; model: string } | null {
+  const key = value("PERPLEXITY_API_KEY");
+  return key ? { key, model: value("PERPLEXITY_MODEL") ?? "sonar" } : null;
+}
+
+export function slackWebhookUrl(): string | undefined {
+  const url = value("SLACK_WEBHOOK_URL");
+  return url && url.startsWith("https://hooks.slack.com/") ? url : undefined;
 }
 
 export type IntegrationStatus = ReturnType<typeof integrationStatus>;

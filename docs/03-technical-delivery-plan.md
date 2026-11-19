@@ -260,6 +260,8 @@ Each connector implements only the relevant capabilities:
 
 ### 7.2 Connector order
 
+> **Superseded (19 Nov 2026):** connectors now follow the phases in [the full system plan](06-full-system-plan.md) §4.
+
 1. Website crawler and file import.
 2. HubSpot CRM.
 3. Google/Microsoft calendar.

@@ -48,6 +48,16 @@ import {
   LogOut,
   ExternalLink,
   AlertTriangle,
+  MessageSquareQuote,
+  Crosshair,
+  Eye,
+  Megaphone,
+  Calculator,
+  FileText,
+  Upload,
+  Copy,
+  Trash2,
+  RefreshCw,
 } from "lucide-react";
 
 export const icons = {
@@ -100,6 +110,16 @@ export const icons = {
   logOut: LogOut,
   external: ExternalLink,
   alert: AlertTriangle,
+  quote: MessageSquareQuote,
+  crosshair: Crosshair,
+  eye: Eye,
+  megaphone: Megaphone,
+  calculator: Calculator,
+  fileText: FileText,
+  upload: Upload,
+  copy: Copy,
+  trash: Trash2,
+  refresh: RefreshCw,
 } as const;
 
 export type IconName = keyof typeof icons;

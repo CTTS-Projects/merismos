@@ -66,3 +66,30 @@ Each workspace can run 25 analyses a day, to protect your API credit.
 - The audit log is append-only. Nobody, including the owner, can edit or delete entries through the app.
 - Live analysis requires sign-in whenever Supabase is configured, and is refused in production without it.
 - Keys stay server-side. Only the Supabase URL and publishable key reach the browser, and they're designed for that.
+
+## Phase 2: research tools
+
+Phase 2 adds six live screens:
+
+- **Customers:** themes and hooks from reviews, transcripts and tickets.
+- **Competitors:** a comparison with competitors' websites.
+- **AI visibility:** whether ChatGPT, Claude and Perplexity name and cite you.
+- **Test planner:** sample sizes before you start a test.
+- **Tracking:** which tags your site sends, what's missing and what's counted twice.
+- **Reports:** the weekly summary, which can be posted to Slack.
+
+**Setup:**
+
+- Create the new tables. `npm run db:migrate` applies `supabase/migrations/0002_phase2.sql` after 0001. If you use the SQL Editor instead, paste and run 0001, then 0002.
+- The Claude key powers Customers, Competitors, AI visibility and the report headline.
+- Tracking and the Test planner need no AI key.
+- `OPENAI_API_KEY`, `PERPLEXITY_API_KEY` and `SLACK_WEBHOOK_URL` are optional. See `.env.local` for where to get each one.
+
+**Costs (estimates):**
+
+- **Customer research:** $0.10–0.50 a run.
+- **Competitor comparison:** $0.20–0.40.
+- **AI visibility:** about $0.10–0.15 per question per assistant.
+- **Tracking check:** free, apart from Firecrawl credits if that key is set (about 3 per check).
+
+Each workspace can run 40 research runs a day.

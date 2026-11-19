@@ -15,6 +15,8 @@ That wedge borrows Explee's excellent one-input onboarding and autonomous outbou
 - [Technical delivery plan](docs/03-technical-delivery-plan.md) — system architecture, domain model, agent runtime, build-versus-buy choices, testing, operations, and delivery milestones.
 - [Plain-language operator handbook](docs/04-operator-handbook.md) — installation, first-run journey, every product area, metrics, routines, safety controls, troubleshooting, and glossary.
 - [Phase 1 setup](docs/05-phase-1-setup.md) — keys, Supabase (via Vercel or directly), database migration, and how the live website analysis works.
+- [Full system plan](docs/06-full-system-plan.md) — every feasible workflow from the thread merged with the Explee loop, what Merismos won't do as written, and the build order.
+- [Ads access checklist](docs/07-ads-access-checklist.md) — step-by-step setup for Google, Meta, LinkedIn, TikTok, X and Microsoft Ads, and exactly what to send back from each.
 
 ## Executive recommendation
 

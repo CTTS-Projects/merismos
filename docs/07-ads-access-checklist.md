@@ -1,0 +1,271 @@
+# Ad platform access checklist
+
+This document has four parts:
+
+- what to set up once, before any platform
+- the steps for each ad platform: Google, Meta, LinkedIn, TikTok, X and Microsoft
+- exactly what to send back when each one is done
+- how long each approval takes
+
+Approvals take days to weeks and need no code, so start them now. Facts were checked on 19 Nov 2026. Platforms rename buttons often, so if a label differs slightly, look for the nearest match.
+
+**Where the values go:** put each value in Vercel (Project → Settings → Environment Variables) and in `.env.local` under the name shown. Never paste values into a chat. When this document says "send me", it means the IDs and statuses marked *not secret*. Secrets only go in the env files.
+
+## 0. Before any platform (once)
+
+| You need | Why | How |
+|---|---|---|
+| **A live address for Merismos** | Every platform asks for your app's website and a "redirect URL" to send people back to after they connect. | Your Vercel address works (e.g. `merismos.vercel.app`). A custom domain looks more trustworthy in reviews. |
+| **Privacy policy and terms pages** | Google brand verification and Meta's app settings refuse to proceed without them. | I'll add `/privacy` and `/terms` pages. Send me your company's legal name and a contact email to put on them. |
+| **Your domain verified with Google** | Google brand verification only accepts domains you've proven you own. | [search.google.com/search-console](https://search.google.com/search-console) → Add property → follow the DNS steps. |
+| **`CONNECTOR_ENCRYPTION_KEY`** | Login tokens from ad platforms are encrypted before they're stored. | In Terminal: `openssl rand -base64 32`. Paste the output into Vercel and `.env.local`. |
+
+**Redirect URLs**: register these exactly wherever a platform asks for them. Replace `<platform>` with `google`, `meta`, `linkedin`, `tiktok`, `x` or `microsoft`.
+
+```
+https://<your-vercel-domain>/api/connect/<platform>/callback
+http://127.0.0.1:3000/api/connect/<platform>/callback
+```
+
+If a platform rejects the `http://127.0.0.1` address, register only the https one. We'll test that platform on the deployed site.
+
+---
+
+## 1. Google Ads (Phase 3)
+
+**What changed this year:** Google retired developer tokens on 9 Sept 2026. Access now belongs to your Google Cloud project.
+
+**Steps**
+
+1. Go to [console.cloud.google.com](https://console.cloud.google.com) → project picker → **New project**. Name it "Merismos".
+2. **APIs & Services → Library** → search "Google Ads API" → **Enable**. This gives Test access automatically.
+3. **Google Auth Platform → Get started** (this used to be called the OAuth consent screen):
+   - App name "Merismos" and your support email.
+   - Audience: **External**.
+   - Contact email.
+4. **Google Auth Platform → Data access → Add or remove scopes.** Add `https://www.googleapis.com/auth/adwords`.
+5. **Google Auth Platform → Audience → Test users.** Add the Google account that can see your Google Ads account.
+   - While the app is in "Testing", only test users can connect.
+   - Their connection expires every 7 days and needs reconnecting. That's normal for a pilot.
+6. **Google Auth Platform → Clients → Create client:**
+   - Type: **Web application**, name "Merismos web".
+   - Under **Authorized redirect URIs**, add both redirect URLs, with `google` as the platform.
+   - Click Create and copy the **Client ID** and **Client secret**.
+7. **Google Ads API → Overview** (in the same project) → **Apply for Explorer access**. It's usually approved automatically within minutes. Explorer can read live accounts (2,880 operations a day), which is enough to build and test.
+8. **Brand verification**, which unlocks Basic:
+   - Google Auth Platform → **Branding**: add logo, home page, privacy policy and terms URLs, and your authorized domain (it must be verified in Search Console). Then **Submit for verification**.
+   - Once that's approved, go back to Google Ads API → Overview → **Apply for Basic**. That gives 15,000 operations a day, and Google says it's reviewed within minutes.
+9. *Later, before outside customers connect:* the adwords scope needs Google's OAuth app verification (from a few days to several weeks). Standard access needs a manual review of about 10 business days and Google's required minimum features.
+
+**Send back**
+
+| Item | Where it goes | Secret? |
+|---|---|---|
+| Client ID | `GOOGLE_ADS_CLIENT_ID` | No, but keep it in env |
+| Client secret | `GOOGLE_ADS_CLIENT_SECRET` | **Yes** |
+| Manager (MCC) account ID, if you use one: 10 digits, no dashes | `GOOGLE_ADS_LOGIN_CUSTOMER_ID` | No |
+| Access level granted (Explorer or Basic) | Tell me | No |
+| The Google Ads customer ID(s) to test with (top right of Google Ads, `123-456-7890`) | Tell me | No |
+
+---
+
+## 2. Meta: Facebook and Instagram (Phase 3)
+
+**Steps**
+
+1. **Business portfolio.** Go to [business.facebook.com](https://business.facebook.com). Create a portfolio if you don't have one, and make sure your ad account sits inside it (Settings → Accounts → Ad accounts).
+2. **Business verification.** It's the slowest step, so start now.
+   - Go to Settings → **Security Center** → **Start verification**.
+   - You'll need your legal company name, address, phone, website and a document such as a registration certificate or utility bill.
+   - A verified domain helps: Settings → Brand safety → Domains.
+3. **Create the app:**
+   - Go to [developers.facebook.com](https://developers.facebook.com) → **My Apps → Create app**.
+   - For the use case, choose **"Create & manage ads with Marketing API"**. Also add **"Create and manage ads with ads MCP server"** if it's offered.
+   - App type: **Business**. Connect it to your business portfolio.
+4. **App settings → Basic.** Add app domains, the privacy policy URL, the terms URL, an icon and a category. Save. Copy the **App ID** and **App secret** (click Show).
+5. **Add product → Facebook Login for Business → Configurations → Create configuration:**
+   - Login variation: General.
+   - Token type: **User access token** for the pilot.
+   - Assets: **Ad accounts** (and Pages if you run page ads).
+   - Permissions: `ads_read`, `ads_management`, `business_management`.
+   - Save, then copy the **Configuration ID**.
+6. **Facebook Login for Business → Settings → Valid OAuth Redirect URIs.** Add the https redirect URL with `meta`. Localhost is allowed automatically while the app is in development mode.
+7. **App roles.** Make sure your personal Facebook account is an admin of the app. In development mode, only people with a role on the app can connect, which is exactly right for your own accounts.
+8. **Ad Library API** (competitor ads, Phase 3):
+   - Confirm your identity at [facebook.com/ID](https://facebook.com/ID).
+   - Then open [facebook.com/ads/library/api](https://www.facebook.com/ads/library/api) and accept the terms.
+   - It returns ads that reached the EU or UK, without spend figures.
+9. *Later, before outside customers connect:*
+   - App Review for advanced access to `ads_read` and `ads_management`, which needs a screencast of Merismos connecting an account.
+   - The **Full Access** tier needs 500+ Marketing API calls in 15 days with under 15% errors, which normal use reaches.
+
+**Send back**
+
+| Item | Where it goes | Secret? |
+|---|---|---|
+| App ID | `META_APP_ID` | No |
+| App secret | `META_APP_SECRET` | **Yes** |
+| Facebook Login for Business configuration ID | `META_LOGIN_CONFIG_ID` | No |
+| Business portfolio ID (Settings → Business info) | Tell me | No |
+| Ad account ID(s) to test with (`act_` followed by digits) | Tell me | No |
+| Business verification status | Tell me | No |
+
+---
+
+## 3. LinkedIn (Phase 4)
+
+**Steps**
+
+1. You need a **LinkedIn Company Page** you're an admin of.
+2. Go to [linkedin.com/developers/apps](https://www.linkedin.com/developers/apps) → **Create app**:
+   - Name "Merismos" and your Company Page.
+   - Privacy policy URL and logo.
+   - Agree to the terms.
+3. **Settings tab → Verify.** LinkedIn gives you a link. Open it as the Page admin and approve.
+4. **Products tab → Advertising API → Request access.** Fill in the form:
+   - Use case: managing and reporting on your own company's campaigns with Merismos.
+   - Describe what Merismos does.
+   - Approval takes days to a few weeks, and gives the **Development tier**: read any number of ad accounts and edit up to 5.
+   - LinkedIn refuses requests that are for reporting only, so say Merismos also creates and edits campaigns.
+5. Also request **Conversions API** if it's listed separately. It's used for sending qualified leads back in Phase 4.
+6. **Auth tab:**
+   - Copy the **Client ID** and **Primary Client Secret**.
+   - Under **Authorized redirect URLs**, add the redirect URLs with `linkedin`.
+7. In **Campaign Manager**, make sure your LinkedIn account has the Account Manager or Campaign Manager role on the ad account.
+8. *Later, for more than 5 accounts:* the Standard tier needs an application with a demo video.
+
+**Send back**
+
+| Item | Where it goes | Secret? |
+|---|---|---|
+| Client ID | `LINKEDIN_CLIENT_ID` | No |
+| Primary Client Secret | `LINKEDIN_CLIENT_SECRET` | **Yes** |
+| Ad account ID(s) (Campaign Manager, the number under the account name) | Tell me | No |
+| Advertising API approved? (Development tier) | Tell me | No |
+
+---
+
+## 4. TikTok (Phase 4)
+
+**Steps**
+
+1. **Ad account.** You need a TikTok Ads Manager account at [ads.tiktok.com](https://ads.tiktok.com) with an advertiser account. A Business Center is recommended if you have more than one.
+2. **Become a developer:**
+   - Go to [business-api.tiktok.com/portal](https://business-api.tiktok.com/portal) and sign in with the same TikTok for Business login → **Become a Developer**.
+   - Fill in your company details, website and how you'll use the API.
+   - Approval usually takes a few business days.
+3. **My Apps → Create new app:**
+   - App name "Merismos", description.
+   - **Advertiser redirect URL:** the https redirect URL with `tiktok`. TikTok requires https.
+   - **Scope of permission:** Ad Account Management, Ad Management, Reporting, Audience Management and Pixel/Events Management.
+   - Submit for review. Expect 2–7 business days; some reviews stall for weeks.
+4. **Build while you wait.** In the portal, create a **Sandbox** ad account. It lets us build and test the connection before approval.
+5. After approval, open the app and copy the **App ID** and **Secret**.
+6. *Phase 4, server-side conversions:* in Ads Manager go to Tools → **Events** → your pixel → Settings → **Generate access token**. That token is separate from the app.
+
+**Send back**
+
+| Item | Where it goes | Secret? |
+|---|---|---|
+| App ID | `TIKTOK_APP_ID` | No |
+| Secret | `TIKTOK_APP_SECRET` | **Yes** |
+| Advertiser ID(s) (Ads Manager, top right account menu) | Tell me | No |
+| Sandbox advertiser ID (while waiting) | Tell me | No |
+| Approval status | Tell me | No |
+
+---
+
+## 5. X (Phase 4)
+
+**Steps**
+
+1. **Ads account.** Go to [ads.x.com](https://ads.x.com) and set up an ads account with a payment method. X only grants Ads API access to accounts in good standing.
+2. **Developer account.** Sign up at [console.x.com](https://console.x.com).
+   - The general X API moved to pay-per-use in February 2026.
+   - The Ads API is approved separately for each app.
+3. **Create a Project and an App** inside it.
+4. **App → User authentication settings → Set up:**
+   - Type: **OAuth 1.0a**. The Ads API uses it.
+   - App permissions: **Read and write**.
+   - Callback URI: the https redirect URL with `x`. Website URL: your Merismos address.
+   - Save.
+5. **App → Keys and tokens.** Generate the **API Key and Secret** (also called consumer key and secret) and copy both.
+6. **Apply for Ads API access** using the Ads API access form linked from [docs.x.com/x-ads-api/getting-started](https://docs.x.com/x-ads-api/getting-started):
+   - Give your App ID.
+   - Choose **read and write** access for your own ads accounts.
+   - Describe Merismos.
+   - Approval can take weeks, and X decides case by case.
+7. *Phase 4:* X's Conversions API, for sending conversions server-side, uses the same app.
+
+**Send back**
+
+| Item | Where it goes | Secret? |
+|---|---|---|
+| API Key (consumer key) | `X_ADS_CONSUMER_KEY` | No |
+| API Key Secret (consumer secret) | `X_ADS_CONSUMER_SECRET` | **Yes** |
+| App ID (number on the app page) | Tell me | No |
+| Ads account ID(s) (the ID in the ads.x.com URL) | Tell me | No |
+| Ads API approval status | Tell me | No |
+
+---
+
+## 6. Microsoft Ads (Phase 5)
+
+**Steps**
+
+1. **Ads account.** Set one up at [ads.microsoft.com](https://ads.microsoft.com). You can import your Google campaigns in a few clicks.
+2. **Developer token.** Go to [developers.ads.microsoft.com](https://developers.ads.microsoft.com) → sign in with the same login → **Account → Request token**. It's issued immediately.
+3. **App registration:**
+   - Go to [portal.azure.com](https://portal.azure.com) → **Microsoft Entra ID → App registrations → New registration**.
+   - Supported account types: "Accounts in any organizational directory and personal Microsoft accounts".
+   - Redirect URI: Web, with `microsoft`. Register.
+   - Copy the **Application (client) ID**.
+   - Then go to **Certificates & secrets → New client secret** and copy the **Value**. It's only shown once.
+
+**Send back**
+
+| Item | Where it goes | Secret? |
+|---|---|---|
+| Developer token | `MICROSOFT_ADS_DEVELOPER_TOKEN` | **Yes** |
+| Application (client) ID | `MICROSOFT_ADS_CLIENT_ID` | No |
+| Client secret value | `MICROSOFT_ADS_CLIENT_SECRET` | **Yes** |
+| Customer ID and Account ID (Microsoft Ads, Settings → Accounts & billing) | Tell me | No |
+
+---
+
+## 7. HubSpot (Phase 3)
+
+You've already set `HUBSPOT_SERVICE_KEY`. Check that it has these read scopes, so Merismos can work out true cost per customer:
+
+- `crm.objects.contacts.read`
+- `crm.objects.companies.read`
+- `crm.objects.deals.read`
+- `crm.schemas.deals.read`
+
+Phase 4 adds write scopes, so it can record outcomes and the lists of people to exclude.
+
+**Send back:** which deal stage counts as "qualified" in your pipeline, and which counts as "won".
+
+---
+
+## How long each one takes (realistic)
+
+| Platform | Pilot on your own accounts | Before outside customers |
+|---|---|---|
+| Google Ads | Minutes (Explorer); Basic after brand verification | OAuth verification (days to weeks) and Standard (about 10 business days) |
+| Meta | Same day (development mode) | Business verification (days) and App Review (days to weeks) |
+| LinkedIn | Advertising API approval (days to weeks) | Standard tier application with video |
+| TikTok | Developer approval and app review (about 1–2 weeks); sandbox right away | Same app |
+| X | Ads API approval (weeks, case by case) | Partner-level access is a separate request |
+| Microsoft | Same day | Same |
+
+Sources:
+
+- [Google: new onboarding for the Ads API](https://developers.google.com/ads/blog/posts/2026/09/new-onboarding-experience-for-google-ads-api)
+- [Google Ads API access levels](https://developers.google.com/google-ads/api/docs/access-levels?hl=en)
+- [Meta access-tier update](https://developers.meta.com/blog/updates-to-ads-management-standard-access-feature/)
+- [Meta Marketing API authorization](https://developers.facebook.com/docs/marketing-api/get-started/authorization)
+- [LinkedIn Marketing API tiers](https://learn.microsoft.com/en-us/linkedin/marketing/integrations/marketing-tiers)
+- [X Ads API getting started](https://docs.x.com/x-ads-api/getting-started)
+- [Microsoft Advertising API get started](https://learn.microsoft.com/en-us/advertising/guides/get-started)
+- [TikTok API approval guide](https://bundle.social/blog/tiktok-api-approval) (third-party)
