@@ -44,6 +44,10 @@ import {
   UsersRound,
   X,
   Zap,
+  Mail,
+  LogOut,
+  ExternalLink,
+  AlertTriangle,
 } from "lucide-react";
 
 export const icons = {
@@ -92,6 +96,10 @@ export const icons = {
   users: UsersRound,
   x: X,
   zap: Zap,
+  mail: Mail,
+  logOut: LogOut,
+  external: ExternalLink,
+  alert: AlertTriangle,
 } as const;
 
 export type IconName = keyof typeof icons;

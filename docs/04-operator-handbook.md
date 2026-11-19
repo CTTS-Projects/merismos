@@ -13,7 +13,7 @@ Merismos helps a business answer four questions:
 
 It does this by keeping one approved description of the business, proposing focused experiments, operating approved work, and recording what happened.
 
-The current repository is a polished, functional product foundation. It contains complete interactive product flows and a local analysis API. External CRM, prospect-data, sending, calendar, and live website-crawling providers still need credentials and production adapters before real outreach should be enabled.
+The current repository is a polished, functional product foundation. Sign-in, live website analysis and the Knowledge screen run on real data once their keys are added (see [Phase 1 setup](05-phase-1-setup.md)); every other screen shows sample data and says so. CRM, prospect-data, sending and calendar providers still need credentials and production adapters before real outreach should be enabled.
 
 ## 2. Start the product
 
@@ -60,7 +60,7 @@ What happens:
 - It drafts one example message.
 - It does not contact anyone.
 
-Current development behavior: the analysis endpoint uses a local adapter so the entire interaction works without external credentials. It produces a realistic result from the domain. The next production step is to replace that adapter with live crawl and evidence-extraction connectors.
+With a Claude API key, the analysis is live. Merismos reads up to seven pages of the site (with Firecrawl if configured, otherwise a built-in reader that respects robots.txt). Claude drafts the twin, and every quoted claim is checked against the page text before it's shown. Without a key, the screen shows clearly labelled sample output.
 
 ### Step 2 — Inspect the preview
 
@@ -320,8 +320,7 @@ Implemented:
 
 Provider integration work remaining before production outreach:
 
-- authenticated accounts, organizations, and durable persistence;
-- live website crawler and source snapshots;
+- team invitations and roles beyond a single owner;
 - licensed company/contact data;
 - HubSpot and calendar OAuth;
 - approved sending infrastructure;
@@ -332,9 +331,13 @@ Provider integration work remaining before production outreach:
 
 ## 9. Troubleshooting
 
-### The website preview says “Development adapter”
+### The website preview says “Sample output”
 
-That is expected. It means the user flow is functional but the current response is generated locally rather than from a production crawling provider.
+No Claude API key is configured, so the result is generated locally. Add `ANTHROPIC_API_KEY` to `.env.local` (or Vercel) and restart.
+
+### A claim says “Not found”
+
+Claude quoted text that isn't on the page it cited. The claim stays *Inferred* and can't be approved automatically. Approve it yourself only if you know it's true.
 
 ### A campaign is paused
 
@@ -378,8 +381,8 @@ Merismos respects the operating system's **Reduce motion** accessibility prefere
 
 ## 11. Recommended next implementation sequence
 
-1. Add PostgreSQL persistence, authentication, and organization/workspace tenancy.
-2. Replace the development analyzer with a crawler plus evidence snapshots.
+1. ~~Add PostgreSQL persistence, authentication, and workspace tenancy.~~ Done in Phase 1.
+2. ~~Replace the development analyzer with a crawler plus evidence snapshots.~~ Done in Phase 1.
 3. Integrate HubSpot read-only for customers, opportunities, and suppressions.
 4. Add a licensed data partner behind the company/contact abstraction.
 5. Integrate a contractually suitable sending provider in shadow/draft mode.

@@ -14,6 +14,7 @@ That wedge borrows Explee's excellent one-input onboarding and autonomous outbou
 - [Product blueprint](docs/02-product-blueprint.md) — positioning, users, product surfaces, autonomy model, business model, metrics, compliance, and phased roadmap.
 - [Technical delivery plan](docs/03-technical-delivery-plan.md) — system architecture, domain model, agent runtime, build-versus-buy choices, testing, operations, and delivery milestones.
 - [Plain-language operator handbook](docs/04-operator-handbook.md) — installation, first-run journey, every product area, metrics, routines, safety controls, troubleshooting, and glossary.
+- [Phase 1 setup](docs/05-phase-1-setup.md) — keys, Supabase (via Vercel or directly), database migration, and how the live website analysis works.
 
 ## Executive recommendation
 

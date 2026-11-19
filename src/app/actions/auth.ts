@@ -1,0 +1,67 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { isEmailAllowed } from "@/lib/env";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export type AuthState = { error?: string; message?: string; email?: string };
+
+const credentials = z.object({
+  email: z.email("Enter a valid email address.").transform((value) => value.trim().toLowerCase()),
+  password: z.string().min(8, "Use at least 8 characters for the password."),
+});
+
+/** Only same-site paths, so the sign-in redirect can't send people elsewhere. */
+function safeNext(value: FormDataEntryValue | null): string {
+  const next = typeof value === "string" ? value : "";
+  return next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/";
+}
+
+export async function signIn(_: AuthState, formData: FormData): Promise<AuthState> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { error: "Sign-in isn't configured yet. Add your Supabase keys." };
+
+  const parsed = credentials.safeParse({ email: formData.get("email"), password: formData.get("password") });
+  const email = String(formData.get("email") ?? "");
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message, email };
+
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error) {
+    if (!error.status || error.status >= 500) return { error: "Couldn't reach the sign-in service. Check your Supabase URL and try again.", email };
+    if (/not confirmed/i.test(error.message)) return { error: "Confirm your email first: check your inbox for the link.", email };
+    return { error: "That email and password don't match.", email };
+  }
+  redirect(safeNext(formData.get("next")));
+}
+
+export async function signUp(_: AuthState, formData: FormData): Promise<AuthState> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { error: "Sign-in isn't configured yet. Add your Supabase keys." };
+
+  const parsed = credentials.safeParse({ email: formData.get("email"), password: formData.get("password") });
+  const email = String(formData.get("email") ?? "");
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message, email };
+  if (!isEmailAllowed(parsed.data.email)) return { error: "This email isn't on the access list for this workspace.", email };
+
+  const headerList = await headers();
+  const origin = headerList.get("origin") ?? `${headerList.get("x-forwarded-proto") ?? "https"}://${headerList.get("host")}`;
+  const { data, error } = await supabase.auth.signUp({
+    ...parsed.data,
+    options: { emailRedirectTo: `${origin}/auth/callback?next=/onboarding` },
+  });
+  if (error) {
+    if (!error.status || error.status >= 500) return { error: "Couldn't reach the sign-in service. Check your Supabase URL and try again.", email };
+    return { error: error.message, email };
+  }
+
+  if (data.session) redirect("/onboarding");
+  return { message: "Check your inbox and open the confirmation link, then sign in.", email };
+}
+
+export async function signOut() {
+  const supabase = await createSupabaseServerClient();
+  await supabase?.auth.signOut();
+  redirect("/login");
+}

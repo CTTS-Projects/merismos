@@ -1,0 +1,68 @@
+# Phase 1 setup: real website analysis, sign-in and saving
+
+Phase 1 makes three screens real: **sign-in**, **New workspace** (live website analysis) and **Knowledge** (your saved, approvable Business Twin). Every other screen keeps showing sample data and says so in a notice at the top.
+
+Nothing in Phase 1 contacts anyone. It reads your public website, asks Claude to draft the twin, and stores the result in your own database.
+
+## What each key unlocks
+
+| Key | Without it | With it |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | New workspace returns sample output | Real analysis of any website (about $0.10–0.20 each) |
+| `FIRECRAWL_API_KEY` | Built-in reader (respects robots.txt; can't see JavaScript-only sites) | Firecrawl reads any site, including JavaScript-heavy ones |
+| Supabase URL + publishable key | Demo mode: no sign-in, nothing saved | Sign-in, saved analyses, approvals, audit log |
+| `ALLOWED_EMAILS` | Anyone who reaches the site can create an account | Only listed emails can create accounts |
+
+## Option A: Supabase through Vercel (recommended)
+
+1. **Vercel → your project → Storage → Create Database → Supabase.** Pick the region closest to your customers. Vercel creates the Supabase project, bills it with your Vercel plan, and adds its environment variables to the project automatically.
+2. **Add your other keys in Vercel**: Project → Settings → Environment Variables. Add `ANTHROPIC_API_KEY`, `FIRECRAWL_API_KEY` and `ALLOWED_EMAILS` (your email).
+3. **Pull everything to your machine**:
+   ```bash
+   npx vercel link        # once, connects this folder to the Vercel project
+   npx vercel env pull .env.local
+   ```
+   This **replaces** `.env.local`. That's why the keys go into Vercel first: Vercel stays the single place they live.
+4. **Create the tables**: `npm run db:migrate`. The Vercel integration supplies the connection string.
+5. **Restart** `npm run dev`, open http://127.0.0.1:3000 and create your account.
+
+## Option B: Supabase directly
+
+1. Create a project at supabase.com.
+2. Copy its keys from **Project Settings → API keys** into `.env.local`:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+3. Create the tables, either way works:
+   - Copy the **Session pooler** string from **Connect** into `POSTGRES_URL_NON_POOLING`, then run `npm run db:migrate`.
+   - Or paste `supabase/migrations/0001_phase1.sql` into **SQL Editor** and run it.
+
+## Supabase settings to change (both options)
+
+In **Authentication**:
+
+- **URL Configuration** → set *Site URL* to your Vercel address. Add `http://127.0.0.1:3000/**` and `https://<your-vercel-domain>/**` to *Redirect URLs*.
+- **Sign In / Providers → Email**: for a single-owner pilot you can switch **Confirm email** off. Otherwise Supabase's built-in mailer sends the confirmation link. It's heavily rate-limited until you add your own SMTP.
+- After creating your own account, switch **Allow new users to sign up** off, or keep `ALLOWED_EMAILS` set.
+
+## How the analysis works
+
+1. The URL is checked: public websites only, no internal addresses.
+2. Up to 7 pages are read: home, pricing, customers, product, about and similar.
+3. Claude (`claude-opus-5-5`) drafts the twin as structured data:
+   - facts
+   - claims, each with a verbatim quote and page
+   - never-claim list
+   - three segments
+   - a first-touch email
+4. **Every quote is checked in code** against the page text. Claims whose quote isn't on the page are marked *Not found*.
+5. The pages, a new draft twin version, claims and segments are saved, with an audit entry and the cost.
+6. **Use this as the starting point** approves the version. Claims with verified quotes become *Approved*; the rest stay *Inferred* until you approve or dispute them in Knowledge.
+
+Each workspace can run 25 analyses a day, to protect your API credit.
+
+## Security model
+
+- Row-level security on every table: people only see rows from workspaces they belong to.
+- The audit log is append-only. Nobody, including the owner, can edit or delete entries through the app.
+- Live analysis requires sign-in whenever Supabase is configured, and is refused in production without it.
+- Keys stay server-side. Only the Supabase URL and publishable key reach the browser, and they're designed for that.
