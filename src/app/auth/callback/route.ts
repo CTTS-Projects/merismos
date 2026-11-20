@@ -1,5 +1,6 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
+import { requestOrigin } from "@/lib/connect/oauth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -7,7 +8,10 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  * Supabase can send: a PKCE `code`, or a `token_hash` + `type`.
  */
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
+  // The address the browser used (another computer on the network, say), not
+  // the dev server's own idea of it, which is always localhost.
+  const origin = requestOrigin(request);
   const rawNext = searchParams.get("next") ?? "/";
   const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
 
