@@ -14,7 +14,7 @@ export default async function ReportsPage() {
   const run = workspace ? await latestRun<WeeklyReport>(workspace.id, "report") : null;
   return (
     <div className="page research-page">
-      <PageHeader
+      <PageHeader icon="fileText"
         eyebrow="Step 6 of 6"
         title="Your weekly summary."
         description="What changed this week, and one thing to try next."

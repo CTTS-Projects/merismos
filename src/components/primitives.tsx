@@ -2,12 +2,19 @@ import type { IconName } from "@/components/icon";
 import { Icon } from "@/components/icon";
 import type { Tone } from "@/lib/types";
 
-export function PageHeader({ eyebrow, title, description, actions }: { eyebrow: string; title: string; description: string; actions?: React.ReactNode }) {
+export function PageHeader({ eyebrow, title, description, actions, icon }: { eyebrow: string; title: string; description: string; actions?: React.ReactNode; icon?: IconName }) {
   return (
     <header className="page-header">
       <div>
         <p className="eyebrow">{eyebrow}</p>
-        <h1>{title}</h1>
+        {icon ? (
+          <div className="header-title">
+            <span className="header-tile" aria-hidden="true"><Icon name={icon} size={26} /></span>
+            <h1>{title}</h1>
+          </div>
+        ) : (
+          <h1>{title}</h1>
+        )}
         <p className="page-description">{description}</p>
       </div>
       {actions ? <div className="page-actions">{actions}</div> : null}

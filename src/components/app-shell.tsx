@@ -54,6 +54,7 @@ export function AppShell({
           <small>{done} of {STEPS.length} steps done</small>
         </span>
       </div>
+      <span className="workspace-progress" aria-hidden="true"><span style={{ width: `${(done / STEPS.length) * 100}%` }} /></span>
       <nav className="main-nav" aria-label="Main menu">
         <NavLink href="/" label="Home" icon="gauge" active={pathname === "/"} close={close} />
         <p className="nav-label">Your steps</p>
@@ -79,8 +80,8 @@ export function AppShell({
             </Link>
           );
         })}
-        <p className="nav-label">Coming soon</p>
-        <NavLink href="/ads" label="Ads" icon="megaphone" active={pathname === "/ads"} close={close} soon />
+        <p className="nav-label">Grow</p>
+        <NavLink href="/ads" label="Ads" icon="megaphone" active={pathname === "/ads"} close={close} />
         <span className="nav-item nav-disabled" aria-disabled="true">
           <Icon name="send" size={18} />
           <span>Email outreach</span>

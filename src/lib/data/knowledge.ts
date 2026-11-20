@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { ClaimCategory } from "@/lib/analysis/types";
 
@@ -39,8 +40,8 @@ export type KnowledgeData = {
 };
 
 /** The newest Business Twin version (draft or approved) with its claims, so you review what you approve. */
-export async function getKnowledge(workspaceId: string): Promise<KnowledgeData | null> {
-  const supabase = await createSupabaseServerClient();
+export async function getKnowledge(workspaceId: string, client?: SupabaseClient): Promise<KnowledgeData | null> {
+  const supabase = client ?? (await createSupabaseServerClient());
   if (!supabase) return null;
 
   const { data: twins } = await supabase

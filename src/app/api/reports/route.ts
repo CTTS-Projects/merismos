@@ -1,12 +1,12 @@
 import { z } from "zod";
 import { StoreError } from "@/lib/data/analysis-store";
-import { getKnowledge } from "@/lib/data/knowledge";
-import { completeRun, latestRun, recentRuns, startRun } from "@/lib/data/research-store";
+import { completeRun, startRun } from "@/lib/data/research-store";
 import { integrationStatus, slackWebhookUrl } from "@/lib/env";
 import { composeReport, postToSlack, weekOf, writeHeadline, type ReportInputs } from "@/lib/research/report";
+import { gatherReportInputs } from "@/lib/research/report-inputs";
 import { routeContext } from "@/lib/research/route-context";
 import { sampleCompetitors, sampleCustomers, sampleVisibility } from "@/lib/research/samples";
-import type { CompetitorResearch, CustomerResearch, TrackingResult, VisibilityResult, WeeklyReport } from "@/lib/research/types";
+import type { WeeklyReport } from "@/lib/research/types";
 
 export const maxDuration = 60;
 
@@ -21,22 +21,7 @@ export async function POST(request: Request) {
 
   let inputs: ReportInputs;
   if (context.saved) {
-    const workspaceId = context.workspace.id;
-    const [knowledge, visibilityRuns, customers, competitors, tracking] = await Promise.all([
-      getKnowledge(workspaceId),
-      recentRuns<VisibilityResult>(workspaceId, "visibility", 2),
-      latestRun<CustomerResearch>(workspaceId, "customers"),
-      latestRun<CompetitorResearch>(workspaceId, "competitors"),
-      latestRun<TrackingResult>(workspaceId, "tracking"),
-    ]);
-    inputs = {
-      knowledge,
-      visibility: visibilityRuns?.[0]?.result ?? null,
-      previousVisibility: visibilityRuns?.[1]?.result ?? null,
-      customers: customers?.result ?? null,
-      competitors: competitors?.result ?? null,
-      tracking: tracking?.result ?? null,
-    };
+    inputs = await gatherReportInputs(context.workspace.id, context.supabase);
   } else {
     inputs = { knowledge: null, visibility: sampleVisibility(), previousVisibility: null, customers: sampleCustomers(), competitors: sampleCompetitors(), tracking: null };
   }

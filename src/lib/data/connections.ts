@@ -1,0 +1,117 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { decrypt, encrypt } from "@/lib/crypto";
+import type { AdPlatformId } from "@/lib/ads/types";
+import { isMissingSchema } from "@/lib/data/viewer";
+
+/** Saved platform connections. Tokens are encrypted before they're stored. */
+
+export type Connection = {
+  id: string;
+  platform: AdPlatformId;
+  status: "active" | "expired";
+  accountId: string | null;
+  accountName: string | null;
+  currency: string | null;
+  accounts: { id: string; name: string; currency: string; active: boolean }[];
+  tokenExpiresAt: string | null;
+  updatedAt: string;
+};
+
+type Row = {
+  id: string;
+  platform: AdPlatformId;
+  status: "active" | "expired";
+  account_id: string | null;
+  account_name: string | null;
+  currency: string | null;
+  accounts: Connection["accounts"];
+  token_ciphertext: string;
+  token_expires_at: string | null;
+  updated_at: string;
+};
+
+export class ConnectionError extends Error {}
+
+function toConnection(row: Row): Connection {
+  return {
+    id: row.id,
+    platform: row.platform,
+    status: row.status,
+    accountId: row.account_id,
+    accountName: row.account_name,
+    currency: row.currency,
+    accounts: row.accounts ?? [],
+    tokenExpiresAt: row.token_expires_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+/** The connection plus its decrypted token, or null. setupNeeded means migration 0003 hasn't run. */
+export async function getConnection(supabase: SupabaseClient, workspaceId: string, platform: AdPlatformId): Promise<{ connection: Connection; token: string } | { connection: null; setupNeeded: boolean }> {
+  const { data, error } = await supabase.from("connections").select("*").eq("workspace_id", workspaceId).eq("platform", platform).maybeSingle();
+  if (error) return { connection: null, setupNeeded: isMissingSchema(error) };
+  if (!data) return { connection: null, setupNeeded: false };
+  const row = data as Row;
+  return { connection: toConnection(row), token: decrypt(row.token_ciphertext) };
+}
+
+export async function saveConnection(
+  supabase: SupabaseClient,
+  workspaceId: string,
+  platform: AdPlatformId,
+  values: { token: string; expiresAt: string | null; accounts: Connection["accounts"] },
+): Promise<Connection> {
+  // One usable account is picked automatically; with several, the person chooses.
+  const usable = values.accounts.filter((account) => account.active);
+  const chosen = usable.length === 1 ? usable[0] : values.accounts.length === 1 ? values.accounts[0] : null;
+  const { data, error } = await supabase
+    .from("connections")
+    .upsert(
+      {
+        workspace_id: workspaceId,
+        platform,
+        status: "active",
+        token_ciphertext: encrypt(values.token),
+        token_expires_at: values.expiresAt,
+        accounts: values.accounts,
+        account_id: chosen?.id ?? null,
+        account_name: chosen?.name ?? null,
+        currency: chosen?.currency ?? null,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "workspace_id,platform" },
+    )
+    .select("*")
+    .single();
+  if (error) {
+    if (isMissingSchema(error)) throw new ConnectionError("Run supabase/migrations/0003_phase3.sql in Supabase first (SQL Editor → paste → Run).");
+    throw new ConnectionError(`Couldn't save the connection: ${error.message}`);
+  }
+  return toConnection(data as Row);
+}
+
+export async function chooseAccount(supabase: SupabaseClient, workspaceId: string, platform: AdPlatformId, accountId: string): Promise<void> {
+  const found = await getConnection(supabase, workspaceId, platform);
+  if (!found.connection) throw new ConnectionError("Connect first.");
+  const account = found.connection.accounts.find((item) => item.id === accountId);
+  if (!account) throw new ConnectionError("That ad account isn't part of this connection.");
+  const { error } = await supabase
+    .from("connections")
+    .update({ account_id: account.id, account_name: account.name, currency: account.currency, updated_at: new Date().toISOString() })
+    .eq("workspace_id", workspaceId)
+    .eq("platform", platform);
+  if (error) throw new ConnectionError(`Couldn't save your choice: ${error.message}`);
+}
+
+export async function markExpired(supabase: SupabaseClient, workspaceId: string, platform: AdPlatformId): Promise<void> {
+  await supabase.from("connections").update({ status: "expired", updated_at: new Date().toISOString() }).eq("workspace_id", workspaceId).eq("platform", platform);
+}
+
+export async function removeConnection(supabase: SupabaseClient, workspaceId: string, platform: AdPlatformId): Promise<void> {
+  const { error } = await supabase.from("connections").delete().eq("workspace_id", workspaceId).eq("platform", platform);
+  if (error) throw new ConnectionError(`Couldn't disconnect: ${error.message}`);
+}
+
+export async function audit(supabase: SupabaseClient, workspaceId: string, action: string, detail: object): Promise<void> {
+  await supabase.from("audit_events").insert({ workspace_id: workspaceId, action, detail });
+}

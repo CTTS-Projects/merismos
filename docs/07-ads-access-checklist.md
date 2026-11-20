@@ -90,7 +90,9 @@ If a platform rejects the `http://127.0.0.1` address, register only the https on
    - Assets: **Ad accounts** (and Pages if you run page ads).
    - Permissions: `ads_read`, `ads_management`, `business_management`.
    - Save, then copy the **Configuration ID**.
-6. **Facebook Login for Business → Settings → Valid OAuth Redirect URIs.** Add the https redirect URL with `meta`. Localhost is allowed automatically while the app is in development mode.
+6. **Facebook Login for Business → Settings → Valid OAuth Redirect URIs.** Add both:
+   - `http://localhost:3000/api/connect/meta/callback` (for your computer; when you open the app at 127.0.0.1, Merismos sends Facebook to localhost and back automatically),
+   - `https://<your-vercel-domain>/api/connect/meta/callback` (once deployed; also set `APP_URL` to that address).
 7. **App roles.** Make sure your personal Facebook account is an admin of the app. In development mode, only people with a role on the app can connect, which is exactly right for your own accounts.
 8. **Ad Library API** (competitor ads, Phase 3):
    - Confirm your identity at [facebook.com/ID](https://facebook.com/ID).

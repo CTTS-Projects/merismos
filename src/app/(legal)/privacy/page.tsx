@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { legalDetails } from "@/lib/legal";
+
+export const metadata: Metadata = { title: "Privacy policy" };
+
+export default async function PrivacyPage() {
+  await connection();
+  const { company, email, complete, updated } = legalDetails();
+  return (
+    <article>
+      {!complete ? <p className="legal-draft">Draft: set COMPANY_LEGAL_NAME and CONTACT_EMAIL to fill in the details below.</p> : null}
+      <p className="eyebrow">Last updated {updated}</p>
+      <h1>Privacy policy</h1>
+      <p>Merismos is run by {company} (&ldquo;we&rdquo;). This page explains what we collect when you use Merismos, why, and the choices you have. Questions: <a href={`mailto:${email}`}>{email}</a>.</p>
+
+      <h2>What we collect</h2>
+      <ul>
+        <li><strong>Your account:</strong> your email address and sign-in details.</li>
+        <li><strong>Your business information:</strong> the public pages of the website you ask us to read, and the profile, facts and research we produce from them.</li>
+        <li><strong>Files and text you add:</strong> such as customer reviews, call notes or support messages you upload for research.</li>
+        <li><strong>Ad account data, if you connect it:</strong> when you connect Facebook and Instagram ads, we read your ad accounts, campaigns, budgets and results (spend, clicks, leads) using the permissions you grant. We only change a campaign when you press &ldquo;Yes&rdquo; on a suggestion.</li>
+        <li><strong>CRM data, if you connect it:</strong> counts of new contacts and won deals from HubSpot, to work out what a customer costs.</li>
+        <li><strong>Basic technical data:</strong> logs our hosting provider keeps to run the service securely.</li>
+      </ul>
+
+      <h2>How we use it</h2>
+      <p>Only to provide Merismos to you: to analyse your business, show your results, suggest changes and write drafts for you to approve. We don&rsquo;t sell your data, we don&rsquo;t use it for advertising, and we don&rsquo;t use your data to train AI models.</p>
+
+      <h2>Who processes it for us</h2>
+      <p>We use these providers to run the service. Each only receives what it needs:</p>
+      <ul>
+        <li>Supabase (database and sign-in) and Vercel (hosting).</li>
+        <li>xAI or Anthropic (AI analysis of the material you provide). Requests to xAI are sent with storage turned off.</li>
+        <li>Firecrawl (reading public web pages), when enabled.</li>
+        <li>Meta and HubSpot, only when you connect them, to read the data described above.</li>
+        <li>Slack, only if you choose to send your weekly summary there.</li>
+      </ul>
+
+      <h2>How we protect it</h2>
+      <p>Access to your workspace is limited to its members by the database itself. Connection tokens for Facebook and other platforms are encrypted before they are stored. All traffic is encrypted in transit.</p>
+
+      <h2>How long we keep it</h2>
+      <p>For as long as your account is open. When you disconnect a platform, we delete its stored access token straight away. When you ask us to delete your account, we delete your workspace and everything in it within 30 days.</p>
+
+      <h2>Your choices</h2>
+      <ul>
+        <li>Disconnect Facebook at any time from the Ads screen, or remove Merismos in your Facebook settings under Business Integrations.</li>
+        <li>Ask for a copy of your data, a correction, or deletion by emailing <a href={`mailto:${email}`}>{email}</a>. See <a href="/data-deletion">how to delete your data</a>.</li>
+      </ul>
+
+      <h2>Changes</h2>
+      <p>If we change this policy we&rsquo;ll update the date above, and tell you in the app if the change matters.</p>
+    </article>
+  );
+}

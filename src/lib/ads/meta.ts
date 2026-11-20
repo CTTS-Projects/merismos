@@ -1,0 +1,127 @@
+import { hmacHex } from "@/lib/crypto";
+import { toCampaigns, type MetaCampaignRow, type MetaInsightRow } from "./audit.ts";
+import type { Campaign } from "./types.ts";
+
+/**
+ * Meta Marketing API through Facebook Login for Business. Every call sends
+ * appsecret_proof, so a leaked token alone can't be used from elsewhere.
+ */
+
+const VERSION = "v27.0";
+const GRAPH = `https://graph.facebook.com/${VERSION}`;
+
+export class MetaError extends Error {
+  constructor(message: string, readonly expired = false) {
+    super(message);
+  }
+}
+
+export function metaApp(): { id: string; secret: string; configId: string } | null {
+  const id = process.env.META_APP_ID?.trim();
+  const secret = process.env.META_APP_SECRET?.trim();
+  const configId = process.env.META_LOGIN_CONFIG_ID?.trim();
+  return id && secret && configId ? { id, secret, configId } : null;
+}
+
+export function metaLoginUrl(redirectUri: string, state: string): string {
+  const app = metaApp();
+  if (!app) throw new MetaError("Add META_APP_ID, META_APP_SECRET and META_LOGIN_CONFIG_ID to .env.local.");
+  const params = new URLSearchParams({
+    client_id: app.id,
+    redirect_uri: redirectUri,
+    state,
+    config_id: app.configId,
+    response_type: "code",
+    override_default_response_type: "true",
+  });
+  return `https://www.facebook.com/${VERSION}/dialog/oauth?${params}`;
+}
+
+type GraphError = { error?: { message?: string; code?: number; error_subcode?: number; type?: string } };
+
+async function graph<T>(path: string, token: string | null, init: { method?: "GET" | "POST"; params?: Record<string, string> } = {}): Promise<T> {
+  const app = metaApp();
+  if (!app) throw new MetaError("Meta isn't set up in .env.local.");
+  const params = new URLSearchParams(init.params ?? {});
+  if (token) {
+    params.set("access_token", token);
+    params.set("appsecret_proof", hmacHex(app.secret, token));
+  }
+  const method = init.method ?? "GET";
+  const url = `${GRAPH}/${path}${method === "GET" ? `?${params}` : ""}`;
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      ...(method === "POST" ? { body: params, headers: { "Content-Type": "application/x-www-form-urlencoded" } } : {}),
+      signal: AbortSignal.timeout(30_000),
+      cache: "no-store",
+    });
+  } catch {
+    throw new MetaError("Couldn't reach Facebook. Try again in a minute.");
+  }
+  const data = (await response.json().catch(() => ({}))) as T & GraphError;
+  if (!response.ok || data.error) {
+    const error = data.error;
+    // 190 = the token expired or was revoked (password change, app removed, 60 days passed).
+    if (error?.code === 190 || error?.code === 102) throw new MetaError("Your Facebook connection has expired. Reconnect Facebook to continue.", true);
+    if (error?.code === 200 || error?.code === 10) throw new MetaError("Facebook says this account hasn't given Merismos permission for that. Reconnect and tick the ad account.");
+    if (error?.code === 17 || error?.code === 4 || error?.code === 80004) throw new MetaError("Facebook's rate limit was reached. Try again in a few minutes.");
+    throw new MetaError(`Facebook returned an error: ${(error?.message ?? `HTTP ${response.status}`).slice(0, 200)}`);
+  }
+  return data;
+}
+
+/** Swaps the login code for a token, then for a long-lived one (about 60 days). */
+export async function exchangeCode(code: string, redirectUri: string): Promise<{ token: string; expiresAt: string | null }> {
+  const app = metaApp();
+  if (!app) throw new MetaError("Meta isn't set up in .env.local.");
+  const first = await graph<{ access_token: string; expires_in?: number }>("oauth/access_token", null, {
+    params: { client_id: app.id, client_secret: app.secret, redirect_uri: redirectUri, code },
+  });
+  let token = first.access_token;
+  let expiresIn = first.expires_in;
+  try {
+    const long = await graph<{ access_token: string; expires_in?: number }>("oauth/access_token", null, {
+      params: { grant_type: "fb_exchange_token", client_id: app.id, client_secret: app.secret, fb_exchange_token: token },
+    });
+    token = long.access_token;
+    expiresIn = long.expires_in;
+  } catch {
+    // Some Login for Business tokens are already long-lived; keep the first one.
+  }
+  return { token, expiresAt: expiresIn ? new Date(Date.now() + expiresIn * 1000).toISOString() : null };
+}
+
+export type MetaAdAccount = { id: string; name: string; currency: string; active: boolean };
+
+export async function listAdAccounts(token: string): Promise<MetaAdAccount[]> {
+  const data = await graph<{ data: { id: string; name: string; currency: string; account_status: number }[] }>("me/adaccounts", token, {
+    params: { fields: "id,name,currency,account_status", limit: "100" },
+  });
+  // account_status 1 = active; others are disabled, closed or unsettled.
+  return data.data.map((account) => ({ id: account.id, name: account.name, currency: account.currency, active: account.account_status === 1 }));
+}
+
+/** Every campaign in the account with its last-N-days numbers. */
+export async function campaignsWithStats(token: string, accountId: string, currency: string, days = 30): Promise<Campaign[]> {
+  const preset = days <= 7 ? "last_7d" : days <= 14 ? "last_14d" : "last_30d";
+  const [campaigns, insights] = await Promise.all([
+    graph<{ data: MetaCampaignRow[] }>(`${accountId}/campaigns`, token, {
+      params: { fields: "id,name,status,effective_status,objective,daily_budget", limit: "200", effective_status: JSON.stringify(["ACTIVE", "PAUSED"]) },
+    }),
+    graph<{ data: MetaInsightRow[] }>(`${accountId}/insights`, token, {
+      params: { level: "campaign", date_preset: preset, fields: "campaign_id,spend,impressions,clicks,frequency,actions", limit: "200" },
+    }),
+  ]);
+  return toCampaigns(campaigns.data, insights.data, currency);
+}
+
+export async function setCampaignStatus(token: string, campaignId: string, status: "ACTIVE" | "PAUSED"): Promise<void> {
+  await graph(campaignId, token, { method: "POST", params: { status } });
+}
+
+/** dailyBudgetMinor is in the currency's smallest unit (cents for most). */
+export async function setCampaignDailyBudget(token: string, campaignId: string, dailyBudgetMinor: number): Promise<void> {
+  await graph(campaignId, token, { method: "POST", params: { daily_budget: String(Math.round(dailyBudgetMinor)) } });
+}

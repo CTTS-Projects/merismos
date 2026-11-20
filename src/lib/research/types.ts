@@ -4,7 +4,7 @@ import type { Citation, Provider, Usage } from "../ai/core.ts";
 
 export type { Citation, Usage };
 
-export type ResearchKind = "customers" | "competitors" | "visibility" | "tracking" | "report";
+export type ResearchKind = "customers" | "competitors" | "visibility" | "tracking" | "report" | "ads" | "ad_drafts";
 
 export type RunMeta = {
   mode: "live" | "development";

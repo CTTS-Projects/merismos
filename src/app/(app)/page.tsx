@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BrandMark } from "@/components/logo";
 import { Icon } from "@/components/icon";
 import { PageHeader } from "@/components/primitives";
 import { getProgress } from "@/lib/data/progress";
@@ -44,14 +45,15 @@ export default async function HomePage() {
       ) : null}
 
       {next ? (
-        <section className="next-step card">
+        <section className="next-step brand-banner">
+          <BrandMark className="banner-mark" />
           <div>
             <p className="eyebrow">Next: step {next.number} of {STEPS.length}</p>
             <h2>{next.key === "business" && progress.business === "started" ? "Check your business profile and approve it" : next.title}</h2>
             <p>{next.why}</p>
             <span className="next-step-time"><Icon name="clock" size={14} />{next.time}</span>
           </div>
-          <Link className="button button-primary button-large" href={startHref(next, progress[next.key])}>
+          <Link className="button button-inverse button-large" href={startHref(next, progress[next.key])}>
             {buttonLabel(next, progress[next.key])}
             <Icon name="arrowRight" size={16} />
           </Link>
@@ -65,8 +67,12 @@ export default async function HomePage() {
             const state = progress[step.key];
             return (
               <li key={step.key} className={state === "done" ? "done" : next?.key === step.key ? "current" : ""}>
-                <span className="step-mark" aria-hidden="true">{state === "done" ? <Icon name="check" size={14} strokeWidth={2.4} /> : step.number}</span>
+                <span className="icon-tile" aria-hidden="true">
+                  <Icon name={step.icon} size={21} />
+                  {state === "done" ? <span className="tile-check"><Icon name="check" size={11} strokeWidth={3} /></span> : null}
+                </span>
                 <div>
+                  <span className="step-number">Step {step.number}</span>
                   <strong>{step.title}</strong>
                   <p>{step.why}</p>
                 </div>
@@ -80,12 +86,13 @@ export default async function HomePage() {
         </ol>
       </section>
 
-      <section className="card soon-card">
+      <section className="card feature-card">
+        <span className="icon-tile solid" aria-hidden="true"><Icon name="megaphone" size={21} /></span>
         <div>
-          <h2>Coming next: ads and email</h2>
-          <p>Merismos will connect to Google, Meta, LinkedIn, TikTok, X and Microsoft ads, and run email outreach. It will always ask before changing or sending anything.</p>
+          <h2>Your ads</h2>
+          <p>Connect Facebook and Instagram ads to see what each campaign costs and brings in, get plain-English fixes, and new ad ideas. Nothing changes until you approve it.</p>
         </div>
-        <Link className="button" href="/ads">See what&rsquo;s coming</Link>
+        <Link className="button button-primary" href="/ads">Open ads<Icon name="arrowRight" size={16} /></Link>
       </section>
     </div>
   );

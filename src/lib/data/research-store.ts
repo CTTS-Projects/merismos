@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ResearchKind, Usage } from "@/lib/research/types";
 import { createSupabaseServerClient, type SupabaseServerClient } from "@/lib/supabase/server";
 import { isMissingSchema } from "@/lib/data/viewer";
@@ -64,8 +65,8 @@ export async function failRun(supabase: SupabaseServerClient, workspaceId: strin
 export type StoredRun<T> = { id: string; createdAt: string; result: T };
 
 /** The newest completed runs of one kind, newest first. Null when the tables aren't there yet. */
-export async function recentRuns<T>(workspaceId: string, kind: ResearchKind, limit = 1): Promise<StoredRun<T>[] | null> {
-  const supabase = await createSupabaseServerClient();
+export async function recentRuns<T>(workspaceId: string, kind: ResearchKind, limit = 1, client?: SupabaseClient): Promise<StoredRun<T>[] | null> {
+  const supabase = client ?? (await createSupabaseServerClient());
   if (!supabase) return null;
   const { data, error } = await supabase
     .from("research_runs")
@@ -79,8 +80,8 @@ export async function recentRuns<T>(workspaceId: string, kind: ResearchKind, lim
   return (data ?? []).map((row) => ({ id: row.id as string, createdAt: row.created_at as string, result: row.result as T }));
 }
 
-export async function latestRun<T>(workspaceId: string, kind: ResearchKind): Promise<StoredRun<T> | null> {
-  return (await recentRuns<T>(workspaceId, kind, 1))?.[0] ?? null;
+export async function latestRun<T>(workspaceId: string, kind: ResearchKind, client?: SupabaseClient): Promise<StoredRun<T> | null> {
+  return (await recentRuns<T>(workspaceId, kind, 1, client))?.[0] ?? null;
 }
 
 export type InputKind = "competitors" | "questions";

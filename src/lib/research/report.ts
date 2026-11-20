@@ -1,5 +1,6 @@
 import * as z from "zod/v4";
 import { generate } from "@/lib/ai";
+import type { AdsCheck } from "@/lib/ads/types";
 import type { KnowledgeData } from "@/lib/data/knowledge";
 import { engineName } from "./visibility.ts";
 import type { CompetitorResearch, CustomerResearch, ReportLabel, TrackingResult, Usage, VisibilityResult, WeeklyReport } from "./types.ts";
@@ -18,6 +19,7 @@ export type ReportInputs = {
   customers: CustomerResearch | null;
   competitors: CompetitorResearch | null;
   tracking: TrackingResult | null;
+  ads?: AdsCheck | null;
 };
 
 type Section = WeeklyReport["sections"][number];
@@ -33,10 +35,10 @@ export function composeReport(inputs: ReportInputs): { sections: Section[]; next
     const approved = claims.filter((claim) => claim.status === "approved").length;
     const waiting = claims.filter((claim) => claim.status === "inferred").length;
     sections.push({
-      title: "Knowledge",
+      title: "Your business",
       items: [
-        item(`Business Twin version ${twin.version} is ${twin.status === "approved" ? "approved" : "a draft awaiting approval"}.`, "observed"),
-        item(`${approved} approved claim${approved === 1 ? "" : "s"}; ${waiting} waiting for review.`, "observed"),
+        item(`Your business profile ${twin.status === "approved" ? "is approved" : "is waiting for your OK"}.`, "observed"),
+        item(`${approved} fact${approved === 1 ? "" : "s"} approved for marketing; ${waiting} waiting for your OK.`, "observed"),
       ],
     });
   }
@@ -76,6 +78,21 @@ export function composeReport(inputs: ReportInputs): { sections: Section[]; next
     sections.push({ title: "Competitors", items });
   }
 
+  if (inputs.ads) {
+    const { summary, findings, sales, currency, days } = inputs.ads;
+    const money = new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 });
+    const items = [item(`${money.format(summary.spend)} spent on Facebook and Instagram ads in the last ${days} days.`, "observed")];
+    if (summary.leads > 0) items.push(item(`Facebook counts ${summary.leads} leads, about ${money.format(summary.costPerLead ?? 0)} each.`, "attributed"));
+    const urgent = findings.find((finding) => finding.severity === "high");
+    if (urgent) items.push(item(`${urgent.title}: ${urgent.campaignName}.`, "observed"));
+    sections.push({ title: "Ads", items });
+    if (sales) {
+      const salesItems = [item(`${sales.newContacts} new contacts in HubSpot, ${sales.fromPaidSocial} from paid social.`, "observed")];
+      if (sales.wonDeals > 0) salesItems.push(item(`${sales.wonDeals} deals won. Ad spend per deal won: ${money.format(summary.spend / sales.wonDeals)}.`, "observed"));
+      sections.push({ title: "Sales", items: salesItems });
+    }
+  }
+
   if (inputs.tracking) {
     const high = inputs.tracking.issues.filter((issue) => issue.severity === "high");
     sections.push({
@@ -92,11 +109,16 @@ export function composeReport(inputs: ReportInputs): { sections: Section[]; next
 function ruleNextTest(inputs: ReportInputs): WeeklyReport["nextTest"] {
   const trackingIssue = inputs.tracking?.issues.find((issue) => issue.severity === "high");
   if (trackingIssue) return { title: `Fix tracking first: ${trackingIssue.title.toLowerCase()}`, why: "Every test after this one is judged on these numbers, so they have to be right first." };
+  const adFix = inputs.ads?.findings.find((finding) => finding.severity === "high");
+  if (adFix) return { title: `Pause "${adFix.campaignName}"`, why: adFix.detail };
   const gap = inputs.visibility?.summary.gaps[0];
   if (gap) return { title: `Write the best answer on your site to "${gap.question}"`, why: `AI assistants name ${gap.competitors.join(", ")} for this and not you. A direct answer, original numbers and a named author are what cited pages have in common.` };
   const hook = inputs.customers?.hooks[0];
   if (hook) return { title: `Test "${hook.text}" against your current headline`, why: "It uses customers' own words for the problem they mention most." };
-  return { title: "Analyse your website and run customer research", why: "The report has more to say once there is evidence to compare week to week." };
+  if (!inputs.knowledge) return { title: "Read your website (step 1)", why: "Everything else builds on your business profile." };
+  if (!inputs.customers) return { title: "Add customer reviews or notes (step 2)", why: "Customers' own words make the best ads and emails, and show what to fix first." };
+  if (!inputs.ads) return { title: "Connect your Facebook ads", why: "Then this summary can show what each campaign costs, what it brings in and what to change." };
+  return { title: "Check which AI assistants recommend you (step 4)", why: "Buyers increasingly ask AI for recommendations; this shows where competitors get named instead of you." };
 }
 
 function ruleHeadline(inputs: ReportInputs, sections: Section[]): string {
@@ -118,7 +140,7 @@ export async function writeHeadline(sections: Section[], fallback: { headline: s
       schema: WriterSchema,
       name: "weekly_headline",
       system:
-        "You write the Monday growth report for a B2B company. Use only the facts given. Never state that something caused a change unless an item is labelled causal. Plain words, no hype.",
+        "You write the Monday growth report for a small business owner with no marketing background. Use only the facts given. Never state that something caused a change unless an item is labelled causal. Plain everyday words, no jargon (say \"business profile\" and \"facts\", never \"Business Twin\" or \"claims\"), no hype. The next test must be one concrete action they can take this week in Merismos; if there's little data, it's the next unfinished step (add customer reviews, compare competitors, check AI search, connect Facebook ads).",
       prompt: `This week's facts:\n${JSON.stringify(sections, null, 1)}\n\nWrite the headline and choose the one next test.`,
       effort: "low",
       maxTokens: 1500,

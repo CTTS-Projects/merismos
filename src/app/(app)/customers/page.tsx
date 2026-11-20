@@ -13,7 +13,7 @@ export default async function CustomersPage() {
   const run = viewer.mode === "live" && viewer.workspace ? await latestRun<CustomerResearch>(viewer.workspace.id, "customers") : null;
   return (
     <div className="page research-page">
-      <PageHeader
+      <PageHeader icon="quote"
         eyebrow="Step 2 of 6"
         title="What your customers say."
         description="Find out why people buy from you and what annoys them, in their own words."
