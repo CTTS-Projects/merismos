@@ -85,7 +85,8 @@ If a platform rejects the `http://127.0.0.1` address, register only the https on
 4. **App settings → Basic.** Add app domains, the privacy policy URL, the terms URL, an icon and a category. Save. Copy the **App ID** and **App secret** (click Show).
 5. **Add product → Facebook Login for Business → Configurations → Create configuration:**
    - Login variation: General.
-   - Token type: **User access token** for the pilot.
+   - Token type: **User access token** for the pilot. Not "System-user access token": Meta offers that one only to Tech Providers connecting *other* businesses (the client's business portfolio must be separate from the one that owns the app), and it needs Advanced Access through App Review. Add a second, system-user configuration later if Merismos onboards client businesses.
+   - Token expiration: if asked, pick the longest option.
    - Assets: **Ad accounts** (and Pages if you run page ads).
    - Permissions: `ads_read`, `ads_management`, `business_management`.
    - Save, then copy the **Configuration ID**.
