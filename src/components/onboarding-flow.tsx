@@ -41,7 +41,7 @@ export function OnboardingFlow({
   const reduceMotion = useReducedMotion();
   const router = useRouter();
 
-  // One Claude call covers both "understanding" and "mapping", so the second
+  // One AI call covers both "understanding" and "mapping", so the second
   // step lights up partway through rather than waiting for a server event.
   useEffect(() => {
     if (!loading) return;
@@ -157,7 +157,7 @@ export function OnboardingFlow({
                 <p className="form-error" role="alert">{error}</p>
               ) : (
                 <p className="form-help">
-                  {live ? "Takes about a minute and costs around $0.15." : "Example mode: you'll see a made-up result until your Claude key is added."}
+                  {live ? "Takes a minute or two and costs about 5–15 cents." : "Example mode: you'll see a made-up result until your AI key is added."}
                 </p>
               )}
             </form>

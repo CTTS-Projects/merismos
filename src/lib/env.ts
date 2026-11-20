@@ -25,6 +25,8 @@ export function supabaseConfig(): { url: string; publishableKey: string } | null
 export function integrationStatus() {
   return {
     supabase: supabaseConfig() !== null,
+    /** True when either AI key is set, so screens show real results instead of examples. */
+    ai: aiProvider() !== null,
     anthropic: value("ANTHROPIC_API_KEY") !== undefined,
     firecrawl: value("FIRECRAWL_API_KEY") !== undefined,
     hubspot: value("HUBSPOT_SERVICE_KEY") !== undefined,
@@ -50,10 +52,25 @@ export function adPlatformStatus() {
 
 export type AdPlatform = keyof ReturnType<typeof adPlatformStatus>;
 
-/** xAI (Grok): the second assistant asked in AI search checks. */
-export function xaiConfig(): { key: string; model: string } | null {
+/**
+ * Which AI does the work: Claude when ANTHROPIC_API_KEY is set, otherwise
+ * Grok when XAI_API_KEY is set. With both keys, AI_PROVIDER=grok or
+ * AI_PROVIDER=claude picks one. Null means screens show examples.
+ */
+export function aiProvider(): "claude" | "grok" | null {
+  const claude = value("ANTHROPIC_API_KEY") !== undefined;
+  const grok = value("XAI_API_KEY") !== undefined;
+  const preferred = value("AI_PROVIDER")?.toLowerCase();
+  if (grok && (preferred === "grok" || preferred === "xai")) return "grok";
+  if (claude) return "claude";
+  return grok ? "grok" : null;
+}
+
+/** xAI (Grok). XAI_BASE_URL is only for pointing tests at a stand-in server. */
+export function xaiConfig(): { key: string; model: string; baseUrl: string } | null {
   const key = value("XAI_API_KEY");
-  return key ? { key, model: value("XAI_MODEL") ?? "grok-4.7" } : null;
+  if (!key) return null;
+  return { key, model: value("XAI_MODEL") ?? "grok-4.7", baseUrl: (value("XAI_BASE_URL") ?? "https://api.x.ai/v1").replace(/\/$/, "") };
 }
 
 export function slackWebhookUrl(): string | undefined {

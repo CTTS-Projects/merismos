@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { integrationStatus } from "@/lib/env";
-import { ResearchError } from "@/lib/research/claude";
+import { ResearchError } from "@/lib/research/common";
 import { suggestCompetitors } from "@/lib/research/competitors";
 import { routeContext, twinContext } from "@/lib/research/route-context";
 
@@ -11,7 +11,7 @@ const requestSchema = z.object({ company: z.string().max(200).optional(), domain
 /** POST /api/research/competitors/suggest → { domains }: a web-search shortlist for the person to confirm. */
 export async function POST(request: Request) {
   const parsed = requestSchema.safeParse(await request.json().catch(() => ({})));
-  if (!integrationStatus().anthropic) return Response.json({ domains: ["rival-one.example", "rival-two.example"], sample: true });
+  if (!integrationStatus().ai) return Response.json({ domains: ["rival-one.example", "rival-two.example"], sample: true });
   const context = await routeContext();
   if (context instanceof Response) return context;
   const twin = context.saved ? await twinContext(context.workspace) : null;

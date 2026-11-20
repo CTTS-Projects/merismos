@@ -4,7 +4,7 @@ import type { AnalysisResult } from "@/lib/analysis/types";
 import type { SupabaseServerClient } from "@/lib/supabase/server";
 import { isMissingSchema } from "@/lib/data/viewer";
 
-/** Analyses per workspace per day: protects your Claude and Firecrawl credit. */
+/** Analyses per workspace per day: protects your AI and Firecrawl credit. */
 export const DAILY_ANALYSIS_LIMIT = 25;
 
 export class StoreError extends Error {}

@@ -33,7 +33,8 @@ export function VisibilityTool({
   const [error, setError] = useState<string | null>(null);
 
   const questionList = questions.split("\n").map((line) => line.trim()).filter((line) => line.length >= 5);
-  const engineCount = Object.values(engines).filter(Boolean).length;
+  // Measured per answer with web search: Claude about $0.10, Grok about $0.04.
+  const costPerQuestion = (engines.claude ? 0.1 : 0) + (engines.grok ? 0.05 : 0);
 
   async function draft() {
     setDrafting(true);
@@ -95,8 +96,7 @@ export function VisibilityTool({
           </div>
 
           <p className="muted engine-line">
-            Asks: {engines.grok ? "Claude and Grok" : "Claude"}
-            {!engines.grok ? " (add an xAI key to also ask Grok)" : ""}
+            {askLine(engines)}
           </p>
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <div className="tool-actions">
@@ -104,7 +104,7 @@ export function VisibilityTool({
               {progress ? "Working…" : "Run the check"}
               {progress ? null : <Icon name="arrowRight" size={16} />}
             </button>
-            <span className="muted">{live ? `Takes a few minutes. Costs about $${Math.max(0.1, questionList.length * engineCount * 0.12).toFixed(2)}.` : "You'll see an example until your Claude key is added."}</span>
+            <span className="muted">{live ? `Takes a few minutes. Costs about $${Math.max(0.05, questionList.length * costPerQuestion).toFixed(2)}.` : "You'll see an example until your AI key is added."}</span>
           </div>
           {progress ? <Progress message={progress} /> : null}
         </div>
@@ -211,4 +211,11 @@ function VisibilityResults({ result }: { result: VisibilityResult }) {
       </details>
     </>
   );
+}
+
+function askLine(engines: Record<Engine, boolean>): string {
+  if (engines.claude && engines.grok) return "Asks: Claude and Grok";
+  if (engines.grok) return "Asks: Grok (add an Anthropic key to also ask Claude)";
+  if (engines.claude) return "Asks: Claude (add an xAI key to also ask Grok)";
+  return "Asks Grok or Claude, once your AI key is added.";
 }

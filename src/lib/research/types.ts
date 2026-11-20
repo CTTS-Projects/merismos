@@ -1,8 +1,10 @@
 /** Shared shapes for the Phase 2 research tools. */
 
-export type ResearchKind = "customers" | "competitors" | "visibility" | "tracking" | "report";
+import type { Citation, Provider, Usage } from "../ai/core.ts";
 
-export type Usage = { model: string; inputTokens: number; outputTokens: number; searches: number; costUsd: number };
+export type { Citation, Usage };
+
+export type ResearchKind = "customers" | "competitors" | "visibility" | "tracking" | "report";
 
 export type RunMeta = {
   mode: "live" | "development";
@@ -58,9 +60,8 @@ export type CompetitorResearch = RunMeta & {
 
 // --- AI-answer visibility ---------------------------------------------------
 
-export type Engine = "claude" | "grok";
-
-export type Citation = { url: string; title: string };
+/** The AI assistants an AI search check can ask. */
+export type Engine = Provider;
 
 export type VisibilityAnswer = {
   question: string;

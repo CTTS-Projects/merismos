@@ -3,7 +3,7 @@ import { completeRun, failRun, startRun } from "@/lib/data/research-store";
 import { StoreError } from "@/lib/data/analysis-store";
 import { integrationStatus } from "@/lib/env";
 import { ndjsonResponse } from "@/lib/ndjson";
-import { ResearchError } from "@/lib/research/claude";
+import { ResearchError } from "@/lib/research/common";
 import { finalizeCustomers, researchCustomers } from "@/lib/research/customers";
 import { buildEvidence } from "@/lib/research/evidence";
 import { routeContext, twinContext } from "@/lib/research/route-context";
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   const { items, total, sources } = buildEvidence(parsed.data.files);
   if (items.length < 5) return Response.json({ error: "Found fewer than 5 usable items. Reviews, transcripts or tickets need at least a sentence each." }, { status: 400 });
 
-  if (!integrationStatus().anthropic) {
+  if (!integrationStatus().ai) {
     return ndjsonResponse<CustomerResearch>(async (send) => send({ type: "result", result: sampleCustomers() }), String);
   }
   const context = await routeContext();

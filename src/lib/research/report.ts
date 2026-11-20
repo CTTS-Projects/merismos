@@ -1,14 +1,12 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import * as z from "zod/v4";
+import { generate } from "@/lib/ai";
 import type { KnowledgeData } from "@/lib/data/knowledge";
-import { RESEARCH_MODEL, usageOf } from "./claude.ts";
 import { engineName } from "./visibility.ts";
 import type { CompetitorResearch, CustomerResearch, ReportLabel, TrackingResult, Usage, VisibilityResult, WeeklyReport } from "./types.ts";
 
 /**
  * The Monday report: what changed, labelled observed / attributed / causal /
- * suggestion, and one next test. The numbers come from stored runs; Claude
+ * suggestion, and one next test. The numbers come from stored runs; the AI
  * only writes the headline and picks the next test, and falls back to a
  * plain rule if it isn't available.
  */
@@ -112,23 +110,20 @@ const WriterSchema = z.object({
   nextTest: z.object({ title: z.string().describe("The single next test to run, as an instruction"), why: z.string().describe("One or two sentences, citing the numbers") }),
 });
 
-/** Optional: Claude writes the headline and picks the next test from the composed sections. */
+/** Optional: the AI writes the headline and picks the next test from the composed sections. */
 export async function writeHeadline(sections: Section[], fallback: { headline: string; nextTest: WeeklyReport["nextTest"] }): Promise<{ headline: string; nextTest: WeeklyReport["nextTest"]; usage?: Usage }> {
   if (sections.length === 0) return fallback;
   try {
-    const client = new Anthropic();
-    const response = await client.beta.messages.parse({
-      model: RESEARCH_MODEL,
-      max_tokens: 1500,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "low", format: betaZodOutputFormat(WriterSchema) },
+    const { data, usage } = await generate({
+      schema: WriterSchema,
+      name: "weekly_headline",
       system:
         "You write the Monday growth report for a B2B company. Use only the facts given. Never state that something caused a change unless an item is labelled causal. Plain words, no hype.",
-      messages: [{ role: "user", content: `This week's facts:\n${JSON.stringify(sections, null, 1)}\n\nWrite the headline and choose the one next test.` }],
+      prompt: `This week's facts:\n${JSON.stringify(sections, null, 1)}\n\nWrite the headline and choose the one next test.`,
+      effort: "low",
+      maxTokens: 1500,
     });
-    if (!response.parsed_output) return fallback;
-    return { ...response.parsed_output, usage: usageOf(response.model, response.usage) };
+    return { ...data, usage };
   } catch {
     return fallback;
   }

@@ -12,8 +12,8 @@ export default async function OnboardingPage() {
 
   return (
     <OnboardingFlow
-      defaultUrl={domain || (integrations.anthropic ? "" : "merismos.ai")}
-      live={integrations.anthropic}
+      defaultUrl={domain || (integrations.ai ? "" : "merismos.ai")}
+      live={integrations.ai}
       reader={integrations.firecrawl ? "firecrawl" : "basic"}
       canSave={viewer.mode === "live" && !viewer.setupNeeded}
     />

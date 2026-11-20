@@ -8,9 +8,9 @@ export const metadata: Metadata = { title: "Help" };
 
 const QUESTIONS = [
   { q: "Will Merismos send anything or spend money without asking me?", a: "No. Right now it only reads and suggests. When ads and email arrive, every change and every send waits for your OK first." },
-  { q: "What does it cost to use?", a: "Each step shows its cost before you press the button. Most cost between a few cents and 50 cents, paid from your Claude account. The website check and test calculator are free." },
+  { q: "What does it cost to use?", a: "Each step shows its cost before you press the button. Most cost between a few cents and 50 cents, paid from your AI account (xAI or Anthropic). The website check and test calculator are free." },
   { q: "What does “Needs your OK” mean?", a: "Merismos found it, but you haven't confirmed it's true yet. Only things you approve are ever used in your marketing." },
-  { q: "What does “Example” mean?", a: "Made-up results, so you can see how a screen works. You'll see your own results once your Claude key is added." },
+  { q: "What does “Example” mean?", a: "Made-up results, so you can see how a screen works. You'll see your own results once your AI key is added." },
   { q: "Something looks wrong. What do I do?", a: "On Your business, press “Not true” next to anything that's wrong. You can also read your website again after you've updated it." },
   { q: "Do I have to do the steps in order?", a: "It works best in order, because each step uses what the earlier ones found. But you can open any step at any time." },
 ];

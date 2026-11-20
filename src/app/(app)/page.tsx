@@ -26,7 +26,7 @@ export default async function HomePage() {
   const progress = await getProgress(workspace?.id ?? null);
   const next = nextStep(progress);
   const done = STEPS.filter((step) => progress[step.key] === "done").length;
-  const claudeReady = integrationStatus().anthropic;
+  const aiReady = integrationStatus().ai;
 
   return (
     <div className="page home-page">
@@ -36,10 +36,10 @@ export default async function HomePage() {
         description={next ? "Six short steps, in order. Each one takes a few minutes, and nothing is ever sent to anyone without your OK." : "Every step is done. Run any of them again whenever something changes; your weekly summary keeps track."}
       />
 
-      {!claudeReady ? (
+      {!aiReady ? (
         <div className="inline-notice" role="status">
           <Icon name="alert" size={15} />
-          <span><strong>You&rsquo;re seeing examples.</strong> Add your Claude API key to <code>.env.local</code> and restart to get real results about your business.</span>
+          <span><strong>You&rsquo;re seeing examples.</strong> Add your AI key (xAI or Anthropic) to <code>.env.local</code> and restart to get real results about your business.</span>
         </div>
       ) : null}
 

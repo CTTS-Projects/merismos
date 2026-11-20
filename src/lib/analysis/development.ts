@@ -1,6 +1,6 @@
 import type { AnalysisResult } from "./types.ts";
 
-/** Sample result used when no Claude API key is configured, so the flow can be explored offline. */
+/** Sample result used when no AI key is configured, so the flow can be explored offline. */
 export function developmentAnalysis(domain: string): AnalysisResult {
   const companyName = domain
     .split(".")[0]
@@ -12,7 +12,7 @@ export function developmentAnalysis(domain: string): AnalysisResult {
     mode: "development",
     domain,
     companyName,
-    summary: `${companyName} appears to sell a specialised business solution. This is sample output: add a Claude API key to analyse the real website.`,
+    summary: `${companyName} appears to sell a specialised business solution. This is sample output: add an AI key to analyse the real website.`,
     positioning: "Sample positioning statement.",
     primaryBuyer: "Founder or growth lead at a lean B2B company",
     problem: "Acquisition is founder-led and hard to repeat",

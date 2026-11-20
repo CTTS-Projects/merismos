@@ -19,7 +19,7 @@ export default async function CompetitorsPage() {
         title="Your competitors."
         description="See how your competitors sell themselves, and where you can stand out."
       />
-      <CompetitorTool initial={run?.result ?? null} saved={saved} live={integrationStatus().anthropic} />
+      <CompetitorTool initial={run?.result ?? null} saved={saved} live={integrationStatus().ai} />
     </div>
   );
 }

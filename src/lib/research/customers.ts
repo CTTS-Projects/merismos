@@ -1,9 +1,7 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import * as z from "zod/v4";
-import { describeApiError } from "@/lib/analysis/extract";
+import { generate } from "@/lib/ai";
 import { findQuote } from "@/lib/analysis/text";
-import { RESEARCH_MODEL, ResearchError, escapeAttr, usageOf } from "./claude.ts";
+import { escapeAttr } from "./common.ts";
 import type { CustomerHook, CustomerResearch, CustomerTheme, EvidenceItem, EvidenceQuote } from "./types.ts";
 
 /**
@@ -49,35 +47,20 @@ Rules:
 - If the evidence is about several products (yours and competitors'), keep the themes about what buyers want and dislike in this category.`;
 
 export async function researchCustomers(items: EvidenceItem[], context: { company: string; about?: string }) {
-  const client = new Anthropic();
   const evidence = items
     .map((item) => `<item id="${item.id}" source="${escapeAttr(item.source)}"${item.rating !== null ? ` rating="${item.rating}"` : ""}>\n${item.text}\n</item>`)
     .join("\n");
 
-  let response;
-  try {
-    response = await client.beta.messages.parse({
-      model: RESEARCH_MODEL,
-      max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "medium", format: betaZodOutputFormat(ResearchSchema) },
-      system: SYSTEM_PROMPT,
-      messages: [
-        {
-          role: "user",
-          content: `${evidence}\n\nThese ${items.length} items are evidence for ${context.company}${context.about ? ` (${context.about})` : ""}. Find the complaints, reasons to buy, phrases and hooks.`,
-        },
-      ],
-    });
-  } catch (error) {
-    throw new ResearchError(describeApiError(error));
-  }
-  if (response.stop_reason === "refusal") throw new ResearchError("Claude declined to analyse this material.");
-  if (response.stop_reason === "max_tokens") throw new ResearchError("The research ran out of room. Try with fewer items.");
-  const draft = response.parsed_output;
-  if (!draft) throw new ResearchError("The research came back in an unexpected format. Try again.");
-  return { draft, usage: usageOf(response.model, response.usage) };
+  const { data, usage } = await generate({
+    schema: ResearchSchema,
+    name: "customer_research",
+    system: SYSTEM_PROMPT,
+    prompt: `${evidence}\n\nThese ${items.length} items are evidence for ${context.company}${context.about ? ` (${context.about})` : ""}. Find the complaints, reasons to buy, phrases and hooks.`,
+    effort: "medium",
+    maxTokens: 16000,
+    tooLong: "Try with fewer items.",
+  });
+  return { draft: data, usage };
 }
 
 type Draft = Awaited<ReturnType<typeof researchCustomers>>["draft"];

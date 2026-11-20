@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   }
 
   const composed = composeReport(inputs);
-  const written = integrationStatus().anthropic ? await writeHeadline(composed.sections, composed) : composed;
+  const written = integrationStatus().ai ? await writeHeadline(composed.sections, composed) : composed;
   const report: WeeklyReport = {
     mode: context.saved ? "live" : "development",
     createdAt: new Date().toISOString(),

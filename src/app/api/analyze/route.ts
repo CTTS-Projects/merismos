@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { developmentAnalysis } from "@/lib/analysis/development";
-import { extractBusinessTwin, ExtractionError, finalizeDraft } from "@/lib/analysis/extract";
+import { AiError } from "@/lib/ai";
+import { extractBusinessTwin, finalizeDraft } from "@/lib/analysis/extract";
 import { readWebsite, ReaderError } from "@/lib/analysis/reader";
 import type { AnalysisResult, AnalyzeEvent } from "@/lib/analysis/types";
 import { normalizeWebsiteUrl } from "@/lib/analysis/url-safety";
@@ -16,7 +17,7 @@ const requestSchema = z.object({ url: z.string().max(2048) });
 /**
  * POST /api/analyze → streams newline-delimited JSON events:
  * progress events while it reads, analyses, checks and saves, then a result
- * (or an error). Without a Claude key it returns the development sample.
+ * (or an error). Without an AI key it returns the development sample.
  */
 export async function POST(request: Request) {
   const body: unknown = await request.json().catch(() => null);
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
   const domain = home.hostname.replace(/^www\./, "");
 
   const integrations = integrationStatus();
-  if (!integrations.anthropic) {
+  if (!integrations.ai) {
     return stream(async (send) => send({ type: "result", analysis: developmentAnalysis(domain) }));
   }
 
@@ -98,10 +99,10 @@ export async function POST(request: Request) {
       send({ type: "result", analysis: { ...result, saved } });
     } catch (error) {
       const message =
-        error instanceof ReaderError || error instanceof ExtractionError || error instanceof StoreError
+        error instanceof ReaderError || error instanceof AiError || error instanceof StoreError
           ? error.message
           : "The analysis failed unexpectedly. Try again.";
-      if (!(error instanceof ReaderError || error instanceof ExtractionError || error instanceof StoreError)) {
+      if (!(error instanceof ReaderError || error instanceof AiError || error instanceof StoreError)) {
         console.error("[analyze]", error);
       }
       if (supabase && workspaceId && analysisId) await failAnalysis(supabase, workspaceId, analysisId, message).catch(() => {});

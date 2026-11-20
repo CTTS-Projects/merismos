@@ -18,7 +18,7 @@ export default async function CustomersPage() {
         title="What your customers say."
         description="Find out why people buy from you and what annoys them, in their own words."
       />
-      <CustomerResearchTool initial={run?.result ?? null} live={integrationStatus().anthropic} />
+      <CustomerResearchTool initial={run?.result ?? null} live={integrationStatus().ai} />
     </div>
   );
 }

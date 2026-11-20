@@ -22,12 +22,12 @@ function initials(text: string): string {
 export function AppShell({
   children,
   account,
-  claudeReady,
+  aiReady,
   progress,
 }: {
   children: React.ReactNode;
   account: ShellAccount | null;
-  claudeReady: boolean;
+  aiReady: boolean;
   progress: Progress;
 }) {
   const pathname = usePathname();
@@ -68,9 +68,14 @@ export function AppShell({
               onClick={close}
               aria-current={active ? "page" : undefined}
             >
-              <span className="step-mark" aria-hidden="true">{state === "done" ? <Icon name="check" size={13} strokeWidth={2.4} /> : step.number}</span>
+              <Icon name={step.icon} size={18} />
               <span>{step.label}</span>
-              {state === "done" ? <span className="sr-only">(done)</span> : null}
+              {state === "done" ? (
+                <span className="nav-done" title="Done">
+                  <Icon name="check" size={14} strokeWidth={2.4} />
+                  <span className="sr-only">(done)</span>
+                </span>
+              ) : null}
             </Link>
           );
         })}
@@ -83,13 +88,13 @@ export function AppShell({
         </span>
         <p className="nav-label">More</p>
         <NavLink href="/planner" label="Test calculator" icon="calculator" active={pathname === "/planner"} close={close} />
-        <NavLink href="/guide" label="Help" icon="book" active={pathname === "/guide"} close={close} />
+        <NavLink href="/guide" label="Help" icon="help" active={pathname === "/guide"} close={close} />
       </nav>
       <div className="sidebar-foot">
         {account?.setupNeeded ? (
           <p className="sidebar-alert"><Icon name="alert" size={15} /><span>The database isn&rsquo;t set up yet.</span></p>
-        ) : !claudeReady ? (
-          <p className="sidebar-alert"><Icon name="alert" size={15} /><span>Showing examples. Add your Claude key to see real results.</span></p>
+        ) : !aiReady ? (
+          <p className="sidebar-alert"><Icon name="alert" size={15} /><span>Showing examples. Add your AI key to see real results.</span></p>
         ) : null}
         {account ? (
           <div className="sidebar-user">

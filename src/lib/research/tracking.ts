@@ -2,7 +2,7 @@ import { safeFetch } from "@/lib/analysis/reader";
 import { extractLinks } from "@/lib/analysis/text";
 import { assertPublicHost, sameSite } from "@/lib/analysis/url-safety";
 import { firecrawlKey } from "@/lib/env";
-import { ResearchError } from "./claude.ts";
+import { ResearchError } from "./common.ts";
 import { assessTracking, detectTags, type PageScan } from "./tracking-detect.ts";
 import type { TrackingResult } from "./types.ts";
 

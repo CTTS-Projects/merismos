@@ -1,11 +1,9 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import * as z from "zod/v4";
-import { describeApiError } from "@/lib/analysis/extract";
+import { generate, searchAnswer } from "@/lib/ai";
 import { readWebsite, ReaderError, type ReadPage } from "@/lib/analysis/reader";
 import { findQuote } from "@/lib/analysis/text";
 import { normalizeWebsiteUrl } from "@/lib/analysis/url-safety";
-import { RESEARCH_MODEL, ResearchError, escapeAttr, usageOf } from "./claude.ts";
+import { ResearchError, escapeAttr } from "./common.ts";
 import type { CompetitorProfile, CompetitorResearch, Usage } from "./types.ts";
 
 /**
@@ -89,25 +87,16 @@ export async function compareCompetitors(
     .join("\n\n");
   const twin = `<company name="${escapeAttr(you.company)}">\n${you.summary}\nApproved claims:\n${you.claims.map((claim) => `- ${claim}`).join("\n") || "- (none approved yet)"}\n</company>`;
 
-  const client = new Anthropic();
-  let response;
-  try {
-    response = await client.beta.messages.parse({
-      model: RESEARCH_MODEL,
-      max_tokens: 12000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "medium", format: betaZodOutputFormat(CompetitorSchema) },
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content: `${twin}\n\n${block}\n\nCompare ${you.company} with these competitors.` }],
-    });
-  } catch (error) {
-    throw new ResearchError(describeApiError(error));
-  }
-  if (response.stop_reason === "refusal") throw new ResearchError("Claude declined to compare these sites.");
-  if (response.stop_reason === "max_tokens") throw new ResearchError("The comparison ran out of room. Try fewer competitors.");
-  if (!response.parsed_output) throw new ResearchError("The comparison came back in an unexpected format. Try again.");
-  return { draft: response.parsed_output, usage: usageOf(response.model, response.usage) };
+  const { data, usage } = await generate({
+    schema: CompetitorSchema,
+    name: "competitor_comparison",
+    system: SYSTEM_PROMPT,
+    prompt: `${twin}\n\n${block}\n\nCompare ${you.company} with these competitors.`,
+    effort: "medium",
+    maxTokens: 12000,
+    tooLong: "Try fewer competitors.",
+  });
+  return { draft: data, usage };
 }
 
 export function finalizeCompetitors(
@@ -148,32 +137,17 @@ export function finalizeCompetitors(
 }
 
 /** Suggests competitor domains with web search; the person confirms them before anything is read. */
-export async function suggestCompetitors(company: string, domain: string, summary: string): Promise<{ domains: string[]; usage: Usage }> {
-  const client = new Anthropic();
-  let response;
-  try {
-    response = await client.messages.create({
-      model: RESEARCH_MODEL,
-      max_tokens: 3000,
-      output_config: { effort: "low" },
-      tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 3 }],
-      messages: [
-        {
-          role: "user",
-          content: `Find up to six direct competitors of ${company} (${domain}). ${summary}\n\nUse web search. End your answer with one line in exactly this form:\nDOMAINS: competitor1.com, competitor2.com`,
-        },
-      ],
-    });
-  } catch (error) {
-    throw new ResearchError(describeApiError(error));
-  }
-  const text = response.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("\n");
+export async function suggestCompetitors(company: string, domain: string, summary: string): Promise<{ domains: string[]; usage?: Usage }> {
+  const { text, usage } = await searchAnswer({
+    prompt: `Find up to six direct competitors of ${company} (${domain}). ${summary}\n\nUse web search. End your answer with one line in exactly this form:\nDOMAINS: competitor1.com, competitor2.com`,
+    maxTokens: 3000,
+  });
   const line = text.match(/DOMAINS:\s*(.+)/i)?.[1] ?? "";
   const own = domain.replace(/^www\./, "");
   const domains = [...new Set(line.split(/[,\s]+/).map((item) => item.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "")))]
     .filter((item) => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(item) && item !== own)
     .slice(0, 6);
-  return { domains, usage: usageOf(response.model, response.usage) };
+  return { domains, usage };
 }
 
 function sameDomain(a: string, b: string): boolean {

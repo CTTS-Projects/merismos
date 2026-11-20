@@ -82,7 +82,7 @@ export function CompetitorTool({ initial, saved, live }: { initial: CompetitorRe
               {progress ? "Working…" : "Compare with my business"}
               {progress ? null : <Icon name="arrowRight" size={16} />}
             </button>
-            <span className="muted">{live ? "Takes about 2 minutes. Costs about $0.20–0.40." : "You'll see an example until your Claude key is added."}</span>
+            <span className="muted">{live ? "Takes about 2 minutes. Costs about $0.05–0.40." : "You'll see an example until your AI key is added."}</span>
           </div>
           {progress ? <Progress message={progress} /> : null}
         </div>

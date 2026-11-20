@@ -2,13 +2,13 @@
 
 Phase 1 makes three screens real: **sign-in**, **New workspace** (live website analysis) and **Knowledge** (your saved, approvable Business Twin). Every other screen keeps showing sample data and says so in a notice at the top.
 
-Nothing in Phase 1 contacts anyone. It reads your public website, asks Claude to draft the twin, and stores the result in your own database.
+Nothing in Phase 1 contacts anyone. It reads your public website, asks the AI (Grok or Claude) to draft the twin, and stores the result in your own database.
 
 ## What each key unlocks
 
 | Key | Without it | With it |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | New workspace returns sample output | Real analysis of any website (about $0.10–0.20 each) |
+| `XAI_API_KEY` or `ANTHROPIC_API_KEY` (one is enough) | New workspace returns sample output | Real analysis of any website. With Grok (grok-4.7): about $0.06 and just over a minute each. With Claude: about $0.10–0.20 |
 | `FIRECRAWL_API_KEY` | Built-in reader (respects robots.txt; can't see JavaScript-only sites) | Firecrawl reads any site, including JavaScript-heavy ones |
 | Supabase URL + publishable key | Demo mode: no sign-in, nothing saved | Sign-in, saved analyses, approvals, audit log |
 | `ALLOWED_EMAILS` | Anyone who reaches the site can create an account | Only listed emails can create accounts |
@@ -16,7 +16,7 @@ Nothing in Phase 1 contacts anyone. It reads your public website, asks Claude to
 ## Option A: Supabase through Vercel (recommended)
 
 1. **Vercel → your project → Storage → Create Database → Supabase.** Pick the region closest to your customers. Vercel creates the Supabase project, bills it with your Vercel plan, and adds its environment variables to the project automatically.
-2. **Add your other keys in Vercel**: Project → Settings → Environment Variables. Add `ANTHROPIC_API_KEY`, `FIRECRAWL_API_KEY` and `ALLOWED_EMAILS` (your email).
+2. **Add your other keys in Vercel**: Project → Settings → Environment Variables. Add `XAI_API_KEY` (or `ANTHROPIC_API_KEY`), `FIRECRAWL_API_KEY` and `ALLOWED_EMAILS` (your email).
 3. **Pull everything to your machine**:
    ```bash
    npx vercel link        # once, connects this folder to the Vercel project
@@ -81,9 +81,9 @@ Phase 2 adds six live screens:
 **Setup:**
 
 - Create the new tables. `npm run db:migrate` applies `supabase/migrations/0002_phase2.sql` after 0001. If you use the SQL Editor instead, paste and run 0001, then 0002.
-- The Claude key powers Customers, Competitors, AI visibility and the report headline.
+- The AI key (xAI or Anthropic) powers Customers, Competitors, AI visibility and the report headline. With both keys set, Claude does the work unless `AI_PROVIDER=grok`, and AI visibility asks both assistants.
 - Tracking and the Test planner need no AI key.
-- `XAI_API_KEY` and `SLACK_WEBHOOK_URL` are optional. See `.env.local` for where to get each one.
+- `SLACK_WEBHOOK_URL` is optional. See `.env.local` for where to get each one.
 
 **Costs (estimates):**
 

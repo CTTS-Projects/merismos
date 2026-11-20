@@ -1,4 +1,5 @@
 import {
+  CircleQuestionMark,
   Activity,
   ArrowDownRight,
   ArrowRight,
@@ -115,6 +116,7 @@ export const icons = {
   eye: Eye,
   megaphone: Megaphone,
   calculator: Calculator,
+  help: CircleQuestionMark,
   fileText: FileText,
   upload: Upload,
   copy: Copy,

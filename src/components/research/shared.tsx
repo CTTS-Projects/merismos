@@ -14,7 +14,7 @@ export function RunMetaLine({ meta, extra }: { meta: RunMeta; extra?: string }) 
   const parts =
     meta.mode === "live"
       ? [`Done ${dateTime.format(new Date(meta.createdAt))}`, extra, meta.usage ? `cost $${meta.usage.costUsd.toFixed(2)}` : null, meta.saved ? "saved" : meta.saveNote ?? null]
-      : ["Example results. Add your Claude key to see your own."];
+      : ["Example results. Add your AI key to see your own."];
   return (
     <p className="run-meta">
       {meta.mode === "live" ? null : <StatusPill label="Example" tone="neutral" />}

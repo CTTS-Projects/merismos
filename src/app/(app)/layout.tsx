@@ -19,7 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           ? { email: viewer.user.email, workspaceName: viewer.workspace?.name ?? null, setupNeeded: viewer.setupNeeded }
           : null
       }
-      claudeReady={integrations.anthropic}
+      aiReady={integrations.ai}
       progress={progress}
     >
       {children}

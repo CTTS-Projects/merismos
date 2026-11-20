@@ -96,7 +96,7 @@ export function CustomerResearchTool({ initial, live }: { initial: CustomerResea
               {progress ? "Working…" : "Find what customers say"}
               {progress ? null : <Icon name="arrowRight" size={16} />}
             </button>
-            <span className="muted">{live ? "Takes about a minute. Costs about $0.10–0.50." : "You'll see an example until your Claude key is added."}</span>
+            <span className="muted">{live ? "Takes 1–3 minutes. Costs about $0.05–0.50." : "You'll see an example until your AI key is added."}</span>
           </div>
           {progress ? <Progress message={progress} /> : null}
         </div>

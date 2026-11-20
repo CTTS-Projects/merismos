@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getInputs } from "@/lib/data/research-store";
 import { integrationStatus } from "@/lib/env";
-import { ResearchError } from "@/lib/research/claude";
+import { ResearchError } from "@/lib/research/common";
 import { routeContext, twinContext } from "@/lib/research/route-context";
 import { SAMPLE_QUESTIONS } from "@/lib/research/samples";
 import { draftQuestions } from "@/lib/research/visibility";
@@ -13,7 +13,7 @@ const requestSchema = z.object({ company: z.string().max(200).optional(), about:
 /** POST /api/research/questions → { questions }: buyer questions drafted from the Business Twin. */
 export async function POST(request: Request) {
   const parsed = requestSchema.safeParse(await request.json().catch(() => ({})));
-  if (!integrationStatus().anthropic) return Response.json({ questions: SAMPLE_QUESTIONS, sample: true });
+  if (!integrationStatus().ai) return Response.json({ questions: SAMPLE_QUESTIONS, sample: true });
   const context = await routeContext();
   if (context instanceof Response) return context;
   const twin = context.saved ? await twinContext(context.workspace) : null;

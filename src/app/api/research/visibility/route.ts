@@ -3,7 +3,7 @@ import { completeRun, failRun, saveInputs, startRun } from "@/lib/data/research-
 import { StoreError } from "@/lib/data/analysis-store";
 import { integrationStatus } from "@/lib/env";
 import { ndjsonResponse } from "@/lib/ndjson";
-import { addUsage, ResearchError } from "@/lib/research/claude";
+import { addUsage, ResearchError } from "@/lib/research/common";
 import { routeContext } from "@/lib/research/route-context";
 import { sampleVisibility } from "@/lib/research/samples";
 import type { Usage, VisibilityResult } from "@/lib/research/types";
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   const input = parsed.data;
   const domain = input.domain.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
 
-  if (!integrationStatus().anthropic) {
+  if (!integrationStatus().ai) {
     return ndjsonResponse<VisibilityResult>(async (send) => send({ type: "result", result: sampleVisibility() }), String);
   }
   const context = await routeContext();

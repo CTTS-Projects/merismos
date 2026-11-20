@@ -2,7 +2,7 @@ import { summarise, scoreAnswer } from "./visibility-score.ts";
 import type { CompetitorResearch, CustomerResearch, VisibilityResult } from "./types.ts";
 
 /**
- * Sample results shown when no Claude API key is configured, so each screen
+ * Sample results shown when no AI key is configured, so each screen
  * can be explored. Every name is fictional and every result says "Sample".
  */
 

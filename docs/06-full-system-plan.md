@@ -29,7 +29,7 @@ The thread's central point is the reason for this shape. Two agents with the sam
 Verdicts:
 
 - **Built**: already in the product.
-- **Now**: needs only the Claude key.
+- **Now**: needs only an AI key (xAI or Anthropic).
 - **With access**: needs an account or an API approval.
 - **Adapted**: doable, but changed for legal, platform or B2B reasons.
 
@@ -59,7 +59,7 @@ Verdicts:
 | Thread 3 | Video ads | Product demos, screen recordings with an AI voiceover, and motion-text ads, in 9:16 and 4:5, made in batches under a spending cap. Uses Veo, Kling or Seedance for video and ElevenLabs for voice. Merismos suggests how many variants your budget can actually test; B2B accounts rarely have the volume for 100. | **With access**, Adapted |
 | Thread 7 | Landing pages that match the ad | Merismos hosts the pages on its own Vercel deployment under your subdomain (e.g. `go.yourcompany.com`). The headline and first section match the ad that was clicked. A/B tests start with a sample size set in advance. | **With access** (your DNS) |
 | Thread 2 | Programmatic SEO | One page per spreadsheet row, built with real data and checked copy. A quality gate blocks any row without its own unique data. Pages publish to the same subdomain or your CMS. Search Console is watched for 60 days, and pages Google drops are flagged. | **With access** (Search Console) |
-| Thread 5 | Visibility in AI answers | Every week, asks Claude and Grok (xAI) your real buyer questions through their APIs, with web search turned on. Logs which brands and links are cited and finds the gaps. Suggests rewrites for your 10 most important pages: a direct answer first, original numbers, a named author. Also generates `llms.txt` and schema markup. | **Now** (Claude); xAI key optional. ChatGPT and Perplexity were swapped for Grok on 19 Nov 2026 |
+| Thread 5 | Visibility in AI answers | Every week, asks Claude and Grok (xAI) your real buyer questions through their APIs, with web search turned on. Logs which brands and links are cited and finds the gaps. Suggests rewrites for your 10 most important pages: a direct answer first, original numbers, a named author. Also generates `llms.txt` and schema markup. | **Now**: asks whichever assistants have a key. ChatGPT and Perplexity were swapped for Grok on 19 Nov 2026. Since 20 Nov 2026, Grok can also run every other AI step when there is no Claude key |
 
 ### Launch
 

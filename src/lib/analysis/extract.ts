@@ -1,19 +1,15 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import * as z from "zod/v4";
+import { generate } from "@/lib/ai";
 import type { ReadPage } from "./reader.ts";
 import { findQuote } from "./text.ts";
 import type { AnalysisResult } from "./types.ts";
 
 /**
- * Turns the pages of a website into a draft Business Twin with Claude.
- * Every claim must quote the site; quotes are then checked against the page
- * text in code, so nothing unsupported is presented as evidence.
+ * Turns the pages of a website into a draft Business Twin with the active AI
+ * (Claude or Grok). Every claim must quote the site; quotes are then checked
+ * against the page text in code, so nothing unsupported is presented as
+ * evidence.
  */
-
-export const ANALYSIS_MODEL = "claude-opus-5-5";
-// USD per million tokens (input, output) for cost tracking.
-const PRICE_PER_MTOK = { input: 4, output: 20 };
 
 const AnalysisSchema = z.object({
   companyName: z.string().describe("The company's name as the site presents it"),
@@ -79,39 +75,20 @@ Segments are hypotheses for a first outbound experiment: three adjacent B2B mark
 
 The message is a short first-touch email to a buyer in the top segment. Use only the claims you listed, record the exact claim statements it relies on, and list any phrase that goes beyond them as inferred. Plain and specific: no hype, no invented personalisation, and address the reader as {{first_name}}.`;
 
-export class ExtractionError extends Error {}
-
 export async function extractBusinessTwin(domain: string, pages: ReadPage[]) {
-  const client = new Anthropic();
   const pageBlock = pages
     .map((page) => `<page url="${escapeAttr(page.url)}" title="${escapeAttr(page.title)}">\n${page.text}\n</page>`)
     .join("\n\n");
 
-  let response;
-  try {
-    response = await client.beta.messages.parse({
-      model: ANALYSIS_MODEL,
-      max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "medium", format: betaZodOutputFormat(AnalysisSchema) },
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content: `${pageBlock}\n\nDraft the Business Twin for ${domain}.` }],
-    });
-  } catch (error) {
-    throw new ExtractionError(describeApiError(error));
-  }
-
-  if (response.stop_reason === "refusal") throw new ExtractionError("Claude declined to analyse this site.");
-  if (response.stop_reason === "max_tokens") throw new ExtractionError("The analysis ran out of room. Try again.");
-  const draft = response.parsed_output;
-  if (!draft) throw new ExtractionError("The analysis came back in an unexpected format. Try again.");
-
-  const inputTokens = response.usage.input_tokens + (response.usage.cache_read_input_tokens ?? 0) + (response.usage.cache_creation_input_tokens ?? 0);
-  const outputTokens = response.usage.output_tokens;
-  const costUsd = (inputTokens * PRICE_PER_MTOK.input + outputTokens * PRICE_PER_MTOK.output) / 1_000_000;
-
-  return { draft, usage: { model: response.model, inputTokens, outputTokens, costUsd: round(costUsd, 4) } };
+  const { data: draft, usage } = await generate({
+    schema: AnalysisSchema,
+    name: "business_twin",
+    system: SYSTEM_PROMPT,
+    prompt: `${pageBlock}\n\nDraft the Business Twin for ${domain}.`,
+    effort: "medium",
+    maxTokens: 16000,
+  });
+  return { draft, usage };
 }
 
 type Draft = Awaited<ReturnType<typeof extractBusinessTwin>>["draft"];
@@ -167,20 +144,6 @@ export function finalizeDraft(domain: string, draft: Draft, pages: ReadPage[]): 
   };
 }
 
-export function describeApiError(error: unknown): string {
-  if (error instanceof Anthropic.AuthenticationError) return "Claude rejected the API key. Check ANTHROPIC_API_KEY.";
-  if (error instanceof Anthropic.PermissionDeniedError) return "This Claude API key doesn't have access to the model.";
-  if (error instanceof Anthropic.RateLimitError) return "Claude's rate limit was reached. Try again in a minute.";
-  if (error instanceof Anthropic.BadRequestError) {
-    return /credit balance/i.test(error.message)
-      ? "Your Claude API credit balance is too low. Add credit at platform.claude.com."
-      : `Claude couldn't process the request: ${error.message}`;
-  }
-  if (error instanceof Anthropic.APIConnectionError) return "Couldn't reach Claude. Check your connection and try again.";
-  if (error instanceof Anthropic.APIError) return `Claude returned an error (${error.status ?? "unknown"}). Try again shortly.`;
-  return "The analysis failed unexpectedly. Try again.";
-}
-
 function escapeAttr(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 }
@@ -191,9 +154,4 @@ function normalize(text: string): string {
 
 function clamp(value: number): number {
   return Math.max(0, Math.min(100, Math.round(value)));
-}
-
-function round(value: number, places: number): number {
-  const factor = 10 ** places;
-  return Math.round(value * factor) / factor;
 }

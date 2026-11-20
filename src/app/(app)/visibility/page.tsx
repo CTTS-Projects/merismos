@@ -43,7 +43,7 @@ export default async function VisibilityPage() {
         initial={run?.result ?? null}
         defaults={defaults}
         engines={{ claude: integrations.anthropic, grok: integrations.xai }}
-        live={integrations.anthropic}
+        live={integrations.ai}
         llmsTxt={knowledge ? buildLlmsTxt(knowledge, workspace?.domain ?? null) : null}
       />
     </div>

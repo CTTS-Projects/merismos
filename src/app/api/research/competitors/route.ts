@@ -4,7 +4,7 @@ import { StoreError } from "@/lib/data/analysis-store";
 import { normalizeWebsiteUrl } from "@/lib/analysis/url-safety";
 import { integrationStatus } from "@/lib/env";
 import { ndjsonResponse } from "@/lib/ndjson";
-import { ResearchError } from "@/lib/research/claude";
+import { ResearchError } from "@/lib/research/common";
 import { compareCompetitors, finalizeCompetitors, MAX_COMPETITORS, readCompetitors } from "@/lib/research/competitors";
 import { routeContext, twinContext } from "@/lib/research/route-context";
 import { sampleCompetitors } from "@/lib/research/samples";
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   const domains = [...new Set(parsed.data.domains.map((value) => normalizeWebsiteUrl(value)?.hostname.replace(/^www\./, "")).filter((value): value is string => Boolean(value)))];
   if (domains.length === 0) return Response.json({ error: "Those don't look like website addresses, such as rival.com." }, { status: 400 });
 
-  if (!integrationStatus().anthropic) {
+  if (!integrationStatus().ai) {
     return ndjsonResponse<CompetitorResearch>(async (send) => send({ type: "result", result: sampleCompetitors() }), String);
   }
   const context = await routeContext();
