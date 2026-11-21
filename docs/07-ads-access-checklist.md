@@ -3,7 +3,7 @@
 This document has four parts:
 
 - what to set up once, before any platform
-- the steps for each ad platform: Google, Meta, LinkedIn, TikTok, X and Microsoft
+- the steps for each ad platform: Google, Meta, LinkedIn, TikTok, X and Microsoft, then HubSpot and where the weekly summary is sent
 - exactly what to send back when each one is done
 - how long each approval takes
 
@@ -16,18 +16,19 @@ Approvals take days to weeks and need no code, so start them now. Facts were che
 | You need | Why | How |
 |---|---|---|
 | **A live address for Merismos** | Every platform asks for your app's website and a "redirect URL" to send people back to after they connect. | Your Vercel address works (e.g. `merismos.vercel.app`). A custom domain looks more trustworthy in reviews. |
-| **Privacy policy and terms pages** | Google brand verification and Meta's app settings refuse to proceed without them. | I'll add `/privacy` and `/terms` pages. Send me your company's legal name and a contact email to put on them. |
+| **Privacy policy and terms pages** | Google brand verification and Meta's app settings refuse to proceed without them. | Built: `/privacy`, `/terms` and `/data-deletion`. Set `COMPANY_LEGAL_NAME` and `CONTACT_EMAIL` so they show your details. |
 | **Your domain verified with Google** | Google brand verification only accepts domains you've proven you own. | [search.google.com/search-console](https://search.google.com/search-console) → Add property → follow the DNS steps. |
-| **`CONNECTOR_ENCRYPTION_KEY`** | Login tokens from ad platforms are encrypted before they're stored. | In Terminal: `openssl rand -base64 32`. Paste the output into Vercel and `.env.local`. |
+| **`CONNECTOR_ENCRYPTION_KEY`** | Login tokens from ad platforms are encrypted before they're stored. | Already in your `.env.local`. Copy the same value into Vercel; a different value means everyone reconnects. |
+| **Supabase sign-in addresses** | Sign-up confirmation emails must link to the live address, not localhost. | Supabase → Authentication → URL Configuration: **Site URL** = your live address; **Redirect URLs** → add `https://<your-domain>/auth/callback`. |
 
-**Redirect URLs**: register these exactly wherever a platform asks for them. Replace `<platform>` with `google`, `meta`, `linkedin`, `tiktok`, `x` or `microsoft`.
+**Redirect URLs**: register these exactly wherever a platform asks for them. Replace `<platform>` with `google`, `meta`, `linkedin`, `tiktok`, `x`, `microsoft` or `hubspot`.
 
 ```
-https://<your-vercel-domain>/api/connect/<platform>/callback
-http://127.0.0.1:3000/api/connect/<platform>/callback
+https://<your-domain>/api/connect/<platform>/callback
+http://localhost:3000/api/connect/<platform>/callback
 ```
 
-If a platform rejects the `http://127.0.0.1` address, register only the https one. We'll test that platform on the deployed site.
+If a platform rejects the `http://localhost` address, register only the https one. We'll test that platform on the deployed site.
 
 ---
 
@@ -237,18 +238,58 @@ If a platform rejects the `http://127.0.0.1` address, register only the https on
 
 ---
 
-## 7. HubSpot (Phase 3)
+## 7. HubSpot
 
-You've already set `HUBSPOT_SERVICE_KEY`. Check that it has these read scopes, so Merismos can work out true cost per customer:
+**Your own account (done).** `HUBSPOT_SERVICE_KEY` works, but it is one key for the whole app: every workspace would see your HubSpot. It needs these read scopes:
 
 - `crm.objects.contacts.read`
 - `crm.objects.companies.read`
 - `crm.objects.deals.read`
 - `crm.schemas.deals.read`
 
+**For customers: a HubSpot app with a Connect button.** Since 23 June 2026 HubSpot only creates new apps through its command-line tool (the old "public apps" are gone), and a free HubSpot account is enough: separate developer accounts were merged into normal accounts in March 2026. I'll write the app's settings file (`hubspot/`, with the scopes above and the redirect URLs with `hubspot`). You do the parts that need your login:
+
+1. Make sure you're a **Super Admin** of your HubSpot account.
+2. In Terminal: `npm install -g @hubspot/cli@latest`, then `hs account auth`. It opens HubSpot so you can create a **personal access key**; paste it back into Terminal. (That key stays on your computer; don't send it to me.)
+3. Tell me it's done and I'll run `hs project upload`, or run it yourself in the `hubspot/` folder.
+4. In HubSpot: **Development → Projects → Merismos →** the app **→ Auth** tab → **Client credentials**: copy the **Client ID** and **Client secret**.
+5. **Distribution** tab → **Begin publishing** → sign the Acceptable Use Policy. Until you do, only test accounts can install it.
+6. Limits: up to **25 customer accounts** until HubSpot's quality team reviews the app and lists it on the HubSpot Marketplace, then unlimited. Apply for the listing from the same tab when you're near 25.
+
 Phase 4 adds write scopes, so it can record outcomes and the lists of people to exclude.
 
-**Send back:** which deal stage counts as "qualified" in your pipeline, and which counts as "won".
+**Send back**
+
+| Item | Where it goes | Secret? |
+|---|---|---|
+| Client ID | `HUBSPOT_CLIENT_ID` | No |
+| Client secret | `HUBSPOT_CLIENT_SECRET` | **Yes** |
+| Which deal stage counts as "qualified" and which as "won" in your pipeline | Tell me | No |
+
+---
+
+## 8. Where the weekly summary goes (instead of, or as well as, Slack)
+
+Each workspace picks its own. Email is the default because everyone has it and the customer sets up nothing.
+
+**Email, set up once by you.** Merismos sends through [Resend](https://resend.com), which has a free tier.
+
+1. Sign up at resend.com.
+2. **Domains → Add domain.** Use a subdomain such as `mail.<your-domain>`, so your normal email isn't affected. Add the DNS records it shows at your domain provider and wait for **Verified**.
+3. **API Keys → Create API key**, with **Sending access** only.
+
+| Item | Where it goes | Secret? |
+|---|---|---|
+| API key (starts `re_`) | `RESEND_API_KEY` | **Yes** |
+| From address, e.g. `Merismos <reports@mail.<your-domain>>` | `EMAIL_FROM` | No |
+
+**Chat apps, set up by each customer in a minute.** They paste a link into Merismos.
+
+- **Microsoft Teams:** in the channel, **⋯ → Workflows** → search "webhook" → choose the template that sends webhook alerts to a channel → pick the team and channel → copy the link. (Teams' old "Incoming Webhook" connectors stopped working in May 2026; Workflows replaced them.)
+- **Google Chat:** in a browser (not the phone app), open the space → the arrow next to its name → **Apps & integrations → Add webhooks** → name it → copy the link. Paid Google Workspace only, and their admin must allow webhooks.
+- **Slack:** api.slack.com/apps → Create New App → From scratch → Incoming Webhooks → On → Add New Webhook → choose a channel → copy the link.
+
+WhatsApp is possible later, but it needs a WhatsApp Business setup with Meta, message templates approved in advance, and a fee per message.
 
 ---
 
@@ -262,6 +303,8 @@ Phase 4 adds write scopes, so it can record outcomes and the lists of people to 
 | TikTok | Developer approval and app review (about 1–2 weeks); sandbox right away | Same app |
 | X | Ads API approval (weeks, case by case) | Partner-level access is a separate request |
 | Microsoft | Same day | Same |
+| HubSpot | Same day | Up to 25 accounts straight away; Marketplace listing review for more |
+| Email (Resend) | Same day, once DNS updates | Same |
 
 Sources:
 
@@ -273,3 +316,7 @@ Sources:
 - [X Ads API getting started](https://docs.x.com/x-ads-api/getting-started)
 - [Microsoft Advertising API get started](https://learn.microsoft.com/en-us/advertising/guides/get-started)
 - [TikTok API approval guide](https://bundle.social/blog/tiktok-api-approval) (third-party)
+- [HubSpot: manage apps and install limits](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot)
+- [HubSpot: create an app with the CLI](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app)
+- [Teams connectors retirement (Microsoft)](https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/)
+- [Google Chat webhooks](https://developers.google.com/workspace/chat/quickstart/webhooks)
