@@ -1,0 +1,33 @@
+{
+  "uid": "merismos_app",
+  "type": "app",
+  "config": {
+    "name": "Merismos",
+    "description": "Shows what your ads really cost per customer by reading your HubSpot contacts and won deals. Read-only: Merismos never changes anything in HubSpot.",
+    "distribution": "marketplace",
+    "auth": {
+      "type": "oauth",
+      "redirectUrls": [
+        "https://merismos.io/api/connect/hubspot/callback",
+        "http://localhost:3000/api/connect/hubspot/callback"
+      ],
+      "requiredScopes": [
+        "crm.objects.contacts.read",
+        "crm.objects.deals.read",
+        "crm.schemas.deals.read"
+      ],
+      "optionalScopes": [],
+      "conditionallyRequiredScopes": []
+    },
+    "permittedUrls": {
+      "fetch": ["https://api.hubapi.com"],
+      "iframe": [],
+      "img": []
+    },
+    "support": {
+      "supportEmail": "contact@merismos.io",
+      "documentationUrl": "https://merismos.io",
+      "supportUrl": "https://merismos.io"
+    }
+  }
+}

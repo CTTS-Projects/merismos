@@ -41,6 +41,15 @@ export async function disconnectAds(): Promise<void> {
   revalidatePath("/ads");
 }
 
+/** Forgets this workspace's HubSpot connection. HubSpot itself is untouched. */
+export async function disconnectHubspot(): Promise<void> {
+  const context = await liveContext();
+  if (!context) return;
+  await removeConnection(context.supabase, context.workspaceId, "hubspot");
+  await audit(context.supabase, context.workspaceId, "sales.hubspot.disconnected", {});
+  revalidatePath("/ads");
+}
+
 const fixSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("pause"), campaignId: z.string().regex(/^\d+$/) }),
   z.object({ action: z.literal("resume"), campaignId: z.string().regex(/^\d+$/) }),

@@ -114,10 +114,18 @@ export type TrackingResult = RunMeta & {
 
 export type ReportLabel = "observed" | "attributed" | "causal" | "suggestion";
 
+export type DeliveryKind = "email" | "slack" | "teams" | "google_chat";
+
+/** Whether the summary reached one of the places the workspace chose. */
+export type DeliveryResult = { kind: DeliveryKind; label: string; sent: boolean; error?: string };
+
 export type WeeklyReport = RunMeta & {
   weekOf: string;
   headline: string;
   sections: { title: string; items: { text: string; label: ReportLabel }[] }[];
   nextTest: { title: string; why: string };
+  /** Older summaries only: the single app-wide Slack link used before per-workspace destinations. */
   slack: { sent: boolean; error?: string } | null;
+  deliveries?: DeliveryResult[];
+  deliveryNote?: string;
 };

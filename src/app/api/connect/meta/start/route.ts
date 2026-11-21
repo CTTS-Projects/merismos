@@ -1,13 +1,7 @@
-import { backToAds, redirectTo, redirectUriFor, startPending } from "@/lib/connect/oauth";
+import { acceptsRedirect, backToAds, redirectTo, redirectUriFor, startPending } from "@/lib/connect/oauth";
 import { hasEncryptionKey } from "@/lib/crypto";
 import { metaApp, metaLoginUrl } from "@/lib/ads/meta";
 import { routeContext } from "@/lib/research/route-context";
-
-/** Facebook only returns people to https addresses, or to plain-http localhost. */
-function facebookAccepts(redirectUri: string): boolean {
-  const { protocol, hostname } = new URL(redirectUri);
-  return protocol === "https:" || hostname === "localhost";
-}
 
 /** GET /api/connect/meta/start → sends a signed-in member to Facebook to connect their ad account. */
 export async function GET(request: Request) {
@@ -21,7 +15,7 @@ export async function GET(request: Request) {
   if (!context.saved) return backToAds(request, { connect: "error", message: "Connecting ads needs sign-in and a database. Add your Supabase keys first." });
 
   const redirectUri = redirectUriFor(request, "meta");
-  if (!facebookAccepts(redirectUri)) {
+  if (!acceptsRedirect(redirectUri)) {
     return backToAds(request, {
       connect: "error",
       message: "Facebook only allows connecting from the computer running Merismos (open localhost:3000 there) or from your live https address. Connect once there and the ads show here too.",

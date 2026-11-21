@@ -1,5 +1,5 @@
 import { exchangeCode, listAdAccounts, MetaError } from "@/lib/ads/meta";
-import { backToAds, redirectTo, requestOrigin, takePending } from "@/lib/connect/oauth";
+import { backToAds, hopToLoopback, takePending } from "@/lib/connect/oauth";
 import { CryptoKeyError } from "@/lib/crypto";
 import { audit, ConnectionError, saveConnection } from "@/lib/data/connections";
 import { routeContext } from "@/lib/research/route-context";
@@ -15,12 +15,8 @@ export async function GET(request: Request) {
 
   const pending = await takePending("meta");
   if (!pending) {
-    // Locally Facebook returns to localhost, but the session lives on 127.0.0.1: hop over once.
-    const origin = new URL(requestOrigin(request));
-    if (origin.hostname === "localhost" && !url.searchParams.has("hop")) {
-      url.searchParams.set("hop", "1");
-      return redirectTo(`http://127.0.0.1${origin.port ? `:${origin.port}` : ""}${url.pathname}${url.search}`);
-    }
+    const hop = hopToLoopback(request);
+    if (hop) return hop;
     return backToAds(request, { connect: "error", message: "The Facebook sign-in took too long or started in another browser. Try again." });
   }
   if (!code || !state || state !== pending.state) return backToAds(request, { connect: "error", message: "The Facebook sign-in couldn't be verified. Try again." });

@@ -21,6 +21,7 @@ export default async function PrivacyPage() {
         <li><strong>Files and text you add:</strong> such as customer reviews, call notes or support messages you upload for research.</li>
         <li><strong>Ad account data, if you connect it:</strong> when you connect Facebook and Instagram ads, we read your ad accounts, campaigns, budgets and results (spend, clicks, leads) using the permissions you grant. We only change a campaign when you press &ldquo;Yes&rdquo; on a suggestion.</li>
         <li><strong>CRM data, if you connect it:</strong> counts of new contacts and won deals from HubSpot, to work out what a customer costs.</li>
+        <li><strong>Early-access requests:</strong> the email address and website you leave on merismos.io, used only to reply to you.</li>
         <li><strong>Basic technical data:</strong> logs our hosting provider keeps to run the service securely.</li>
       </ul>
 
@@ -34,7 +35,8 @@ export default async function PrivacyPage() {
         <li>xAI or Anthropic (AI analysis of the material you provide). Requests to xAI are sent with storage turned off.</li>
         <li>Firecrawl (reading public web pages), when enabled.</li>
         <li>Meta and HubSpot, only when you connect them, to read the data described above.</li>
-        <li>Slack, only if you choose to send your weekly summary there.</li>
+        <li>Resend (sending email), for your weekly summary and replies to early-access requests.</li>
+        <li>Slack, Microsoft Teams or Google Chat, only if you choose to send your weekly summary there.</li>
       </ul>
 
       <h2>How we protect it</h2>

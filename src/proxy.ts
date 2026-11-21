@@ -2,11 +2,12 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseConfig } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/login", "/auth", "/privacy", "/terms", "/data-deletion"];
+const PUBLIC_PATHS = ["/login", "/auth", "/privacy", "/terms", "/data-deletion", "/welcome", "/opengraph-image", "/twitter-image", "/robots.txt", "/sitemap.xml"];
 
 /**
- * Refreshes the Supabase session on every navigation and sends signed-out
- * visitors to /login. In demo mode (no Supabase keys) it does nothing.
+ * Refreshes the Supabase session on every navigation. Signed-out visitors see
+ * the website at "/" and are sent to /login for anything else in the app.
+ * In demo mode (no Supabase keys) it does nothing.
  * Pages and actions still verify the user themselves; this is only the gate.
  */
 export async function proxy(request: NextRequest) {
@@ -35,6 +36,17 @@ export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
   const isApi = pathname.startsWith("/api/");
+
+  // merismos.io: the website for visitors, their workspace for members.
+  if (!signedIn && pathname === "/") {
+    const rewrite = NextResponse.rewrite(new URL("/welcome", request.url), { request });
+    response.cookies.getAll().forEach((cookie) => rewrite.cookies.set(cookie));
+    ["cache-control", "expires", "pragma"].forEach((header) => {
+      const value = response.headers.get(header);
+      if (value) rewrite.headers.set(header, value);
+    });
+    return rewrite;
+  }
 
   if (!signedIn && !isPublic && !isApi) {
     return redirectKeepingCookies(request, response, "/login", { next: `${pathname}${search}` });

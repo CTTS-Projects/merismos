@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import type { AdPlatformId } from "@/lib/ads/types";
+import type { ConnectionPlatform } from "@/lib/data/connections";
 
 /**
  * The short-lived cookie that ties a platform's sign-in back to the person
@@ -10,14 +10,14 @@ import type { AdPlatformId } from "@/lib/ads/types";
 
 type Pending = { state: string; redirectUri: string };
 
-const cookieName = (platform: AdPlatformId) => `merismos_oauth_${platform}`;
+const cookieName = (platform: ConnectionPlatform) => `merismos_oauth_${platform}`;
 
 /**
  * Where the platform sends people back. APP_URL wins when set (production).
  * Locally, 127.0.0.1 becomes localhost because platforms only accept
  * plain-http redirects to localhost; the callback bounces back to 127.0.0.1.
  */
-export function redirectUriFor(request: Request, platform: AdPlatformId): string {
+export function redirectUriFor(request: Request, platform: ConnectionPlatform): string {
   const configured = process.env.APP_URL?.trim().replace(/\/$/, "");
   const origin = new URL(requestOrigin(request));
   const local = origin.hostname === "127.0.0.1" ? `http://localhost${origin.port ? `:${origin.port}` : ""}` : origin.origin;
@@ -35,7 +35,7 @@ export function requestOrigin(request: Request): string {
   return `${proto}://${host}`;
 }
 
-export async function startPending(platform: AdPlatformId, redirectUri: string): Promise<string> {
+export async function startPending(platform: ConnectionPlatform, redirectUri: string): Promise<string> {
   const state = randomBytes(24).toString("base64url");
   const store = await cookies();
   store.set(cookieName(platform), JSON.stringify({ state, redirectUri } satisfies Pending), {
@@ -48,7 +48,7 @@ export async function startPending(platform: AdPlatformId, redirectUri: string):
   return state;
 }
 
-export async function takePending(platform: AdPlatformId): Promise<Pending | null> {
+export async function takePending(platform: ConnectionPlatform): Promise<Pending | null> {
   const store = await cookies();
   const raw = store.get(cookieName(platform))?.value;
   if (!raw) return null;
@@ -59,6 +59,24 @@ export async function takePending(platform: AdPlatformId): Promise<Pending | nul
   } catch {
     return null;
   }
+}
+
+/** Platforms only return people to https addresses, or to plain-http localhost. */
+export function acceptsRedirect(redirectUri: string): boolean {
+  const { protocol, hostname } = new URL(redirectUri);
+  return protocol === "https:" || hostname === "localhost";
+}
+
+/**
+ * Locally the platform returns to localhost, but the session cookie lives on
+ * 127.0.0.1 if that's where the app was opened: hop over once and try again.
+ */
+export function hopToLoopback(request: Request): Response | null {
+  const url = new URL(request.url);
+  const origin = new URL(requestOrigin(request));
+  if (origin.hostname !== "localhost" || url.searchParams.has("hop")) return null;
+  url.searchParams.set("hop", "1");
+  return redirectTo(`http://127.0.0.1${origin.port ? `:${origin.port}` : ""}${url.pathname}${url.search}`);
 }
 
 /** Sends the person back to the Ads screen with a short message. */

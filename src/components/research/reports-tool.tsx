@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { EmptyState, StatusPill } from "@/components/primitives";
-import type { ReportLabel, WeeklyReport } from "@/lib/research/types";
+import type { DeliveryKind, ReportLabel, WeeklyReport } from "@/lib/research/types";
 import { RunMetaLine } from "./shared";
 
 const LABEL: Record<ReportLabel, { text: string; tone: "accent" | "neutral" | "strong" }> = {
@@ -13,16 +13,18 @@ const LABEL: Record<ReportLabel, { text: string; tone: "accent" | "neutral" | "s
   suggestion: { text: "Idea", tone: "accent" },
 };
 
-export function ReportsTool({ initial, slackReady }: { initial: WeeklyReport | null; slackReady: boolean }) {
+const DELIVERY_NAME: Record<DeliveryKind, string> = { email: "Email", slack: "Slack", teams: "Teams", google_chat: "Google Chat" };
+
+export function ReportsTool({ initial, destinations }: { initial: WeeklyReport | null; destinations: number }) {
   const [report, setReport] = useState<WeeklyReport | null>(initial);
   const [busy, setBusy] = useState<"build" | "send" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function build(sendToSlack: boolean) {
-    setBusy(sendToSlack ? "send" : "build");
+  async function build(send: boolean) {
+    setBusy(send ? "send" : "build");
     setError(null);
     try {
-      const response = await fetch("/api/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sendToSlack }) });
+      const response = await fetch("/api/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ send }) });
       const data = (await response.json()) as WeeklyReport & { error?: string };
       if (!response.ok) throw new Error(data.error ?? "Couldn't build the report.");
       setReport(data);
@@ -41,10 +43,10 @@ export function ReportsTool({ initial, slackReady }: { initial: WeeklyReport | n
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <div className="tool-actions">
             <button className="button button-primary" type="button" onClick={() => void build(false)} disabled={busy !== null}>{busy === "build" ? "Writing…" : "Write this week’s summary"}</button>
-            <button className="button" type="button" onClick={() => void build(true)} disabled={busy !== null || !slackReady} title={slackReady ? undefined : "Add SLACK_WEBHOOK_URL first"}>
-              <Icon name="send" size={15} />{busy === "send" ? "Sending…" : "Write it and send to Slack"}
+            <button className="button" type="button" onClick={() => void build(true)} disabled={busy !== null || destinations === 0} title={destinations ? undefined : "Choose where to send it below first"}>
+              <Icon name="send" size={15} />{busy === "send" ? "Sending…" : destinations <= 1 ? "Write it and send it" : `Write it and send to all ${destinations} places`}
             </button>
-            {!slackReady ? <span className="muted">To send it to Slack, add a Slack link to <code>.env.local</code> (SLACK_WEBHOOK_URL).</span> : null}
+            {destinations === 0 ? <span className="muted">Choose where to send it below: email, Slack, Teams or Google Chat.</span> : null}
           </div>
         </div>
       </section>
@@ -57,6 +59,13 @@ export function ReportsTool({ initial, slackReady }: { initial: WeeklyReport | n
           </div>
           <div className="tool-body">
             {report.slack?.error ? <p className="form-error">{report.slack.error}</p> : null}
+            {report.deliveries?.length ? (
+              <div className="delivery-list">
+                {report.deliveries.map((delivery, index) => <StatusPill key={index} label={`${delivery.sent ? "Sent" : "Not sent"}: ${DELIVERY_NAME[delivery.kind]}`} tone={delivery.sent ? "accent" : "neutral"} />)}
+              </div>
+            ) : null}
+            {report.deliveries?.filter((delivery) => delivery.error).map((delivery, index) => <p key={index} className="form-error">{DELIVERY_NAME[delivery.kind]}: {delivery.error}</p>)}
+            {report.deliveryNote ? <p className="muted">{report.deliveryNote}</p> : null}
             {report.sections.map((section) => (
               <div key={section.title} className="report-section">
                 <h3>{section.title}</h3>
@@ -76,7 +85,7 @@ export function ReportsTool({ initial, slackReady }: { initial: WeeklyReport | n
           </div>
         </section>
       ) : (
-        <section className="card"><EmptyState icon="fileText" title="No summary yet" body="Do steps 1 to 5 first, then press the button above. Soon this will arrive automatically every Monday." /></section>
+        <section className="card"><EmptyState icon="fileText" title="No summary yet" body="Do steps 1 to 5 first, then press the button above. Once Merismos is online it also arrives by itself every Monday." /></section>
       )}
     </>
   );

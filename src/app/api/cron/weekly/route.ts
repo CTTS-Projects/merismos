@@ -1,7 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
-import { integrationStatus, slackWebhookUrl } from "@/lib/env";
+import { integrationStatus } from "@/lib/env";
+import { channelsForDelivery } from "@/lib/data/report-channels";
 import { completeRun, startRun } from "@/lib/data/research-store";
-import { composeReport, postToSlack, weekOf, writeHeadline } from "@/lib/research/report";
+import { deliverAll } from "@/lib/delivery/send";
+import { composeReport, weekOf, writeHeadline } from "@/lib/research/report";
+import { siteUrl } from "@/lib/site";
 import { gatherReportInputs } from "@/lib/research/report-inputs";
 import type { WeeklyReport } from "@/lib/research/types";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -17,7 +20,7 @@ function authorised(request: Request): boolean {
 
 /**
  * GET /api/cron/weekly → writes every workspace's weekly summary, saves it and
- * posts it to Slack. Vercel Cron calls it on Mondays (vercel.json) with
+ * sends it wherever that workspace chose (email, Slack, Teams, Google Chat). Vercel Cron calls it on Mondays (vercel.json) with
  * "Authorization: Bearer $CRON_SECRET".
  */
 export async function GET(request: Request) {
@@ -29,8 +32,7 @@ export async function GET(request: Request) {
   const { data: workspaces, error } = await admin.from("workspaces").select("id, name").limit(100);
   if (error) return Response.json({ error: error.message }, { status: 500 });
 
-  const webhook = slackWebhookUrl();
-  const results: { workspace: string; saved: boolean; slack: boolean | null; error?: string }[] = [];
+  const results: { workspace: string; saved: boolean; sent: number; failed: number; error?: string }[] = [];
   for (const workspace of workspaces ?? []) {
     try {
       const composed = composeReport(await gatherReportInputs(workspace.id, admin));
@@ -44,14 +46,16 @@ export async function GET(request: Request) {
         headline: written.headline,
         sections: composed.sections,
         nextTest: written.nextTest,
-        slack: webhook ? await postToSlack(webhook, { ...composed, headline: written.headline, nextTest: written.nextTest, weekOf: weekOf() }) : null,
+        slack: null,
       };
+      report.deliveries = await deliverAll(await channelsForDelivery(admin, workspace.id), report, siteUrl());
       const runId = await startRun(admin, workspace.id, "report", { scheduled: true });
       await completeRun(admin, workspace.id, runId, "report", report, report.usage);
-      results.push({ workspace: workspace.name, saved: true, slack: report.slack?.sent ?? null });
+      const sent = report.deliveries.filter((delivery) => delivery.sent).length;
+      results.push({ workspace: workspace.name, saved: true, sent, failed: report.deliveries.length - sent });
     } catch (failure) {
       console.error("[cron/weekly]", workspace.id, failure);
-      results.push({ workspace: workspace.name, saved: false, slack: null, error: failure instanceof Error ? failure.message : "failed" });
+      results.push({ workspace: workspace.name, saved: false, sent: 0, failed: 0, error: failure instanceof Error ? failure.message : "failed" });
     }
   }
   return Response.json({ weekOf: weekOf(), results });

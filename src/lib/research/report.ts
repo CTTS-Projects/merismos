@@ -151,27 +151,6 @@ export async function writeHeadline(sections: Section[], fallback: { headline: s
   }
 }
 
-/** Posts the report to a Slack incoming webhook. */
-export async function postToSlack(webhook: string, report: Pick<WeeklyReport, "headline" | "sections" | "nextTest" | "weekOf">): Promise<{ sent: boolean; error?: string }> {
-  const lines = report.sections.map((section) => `*${section.title}*\n${section.items.map((entry) => `• ${entry.text} _(${entry.label})_`).join("\n")}`);
-  const body = {
-    text: report.headline,
-    blocks: [
-      { type: "header", text: { type: "plain_text", text: `Merismos weekly report · ${report.weekOf}` } },
-      { type: "section", text: { type: "mrkdwn", text: `*${report.headline}*` } },
-      ...lines.map((text) => ({ type: "section", text: { type: "mrkdwn", text: text.slice(0, 2900) } })),
-      { type: "section", text: { type: "mrkdwn", text: `*Next test:* ${report.nextTest.title}\n${report.nextTest.why}` } },
-    ],
-  };
-  try {
-    const response = await fetch(webhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) });
-    if (!response.ok) return { sent: false, error: `Slack returned ${response.status}: ${(await response.text()).slice(0, 120)}` };
-    return { sent: true };
-  } catch {
-    return { sent: false, error: "Couldn't reach Slack." };
-  }
-}
-
 export function weekOf(date = new Date()): string {
   const monday = new Date(date);
   monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));

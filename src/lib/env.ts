@@ -29,12 +29,12 @@ export function integrationStatus() {
     ai: aiProvider() !== null,
     anthropic: value("ANTHROPIC_API_KEY") !== undefined,
     firecrawl: value("FIRECRAWL_API_KEY") !== undefined,
-    hubspot: value("HUBSPOT_SERVICE_KEY") !== undefined,
+    hubspot: value("HUBSPOT_SERVICE_KEY") !== undefined || Boolean(value("HUBSPOT_CLIENT_ID") && value("HUBSPOT_CLIENT_SECRET")),
     apollo: value("APOLLO_API_KEY") !== undefined,
     instantly: value("INSTANTLY_API_KEY") !== undefined,
     cal: value("CAL_API_KEY") !== undefined,
     xai: value("XAI_API_KEY") !== undefined,
-    slack: value("SLACK_WEBHOOK_URL") !== undefined,
+    email: value("RESEND_API_KEY") !== undefined && value("EMAIL_FROM") !== undefined,
   };
 }
 
@@ -71,11 +71,6 @@ export function xaiConfig(): { key: string; model: string; baseUrl: string } | n
   const key = value("XAI_API_KEY");
   if (!key) return null;
   return { key, model: value("XAI_MODEL") ?? "grok-4.7", baseUrl: (value("XAI_BASE_URL") ?? "https://api.x.ai/v1").replace(/\/$/, "") };
-}
-
-export function slackWebhookUrl(): string | undefined {
-  const url = value("SLACK_WEBHOOK_URL");
-  return url && url.startsWith("https://hooks.slack.com/") ? url : undefined;
 }
 
 export type IntegrationStatus = ReturnType<typeof integrationStatus>;

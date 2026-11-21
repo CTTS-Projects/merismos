@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CryptoKeyError } from "@/lib/crypto";
 import { getConnection, markExpired, type Connection } from "@/lib/data/connections";
-import { HubSpotError, hubspotReady, salesSummary } from "@/lib/sales/hubspot";
+import { HubSpotError, salesSummary } from "@/lib/sales/hubspot";
+import { hubspotTokenFor } from "@/lib/sales/hubspot-auth";
 import { auditCampaigns, summarise } from "./audit.ts";
 import { campaignsWithStats, MetaError, metaApp } from "./meta.ts";
 import type { AdsCheck } from "./types.ts";
@@ -40,12 +41,12 @@ export async function metaAdsState(supabase: SupabaseClient, workspaceId: string
     const campaigns = await campaignsWithStats(token, connection.accountId, currency, days);
     let sales: AdsCheck["sales"] = null;
     let salesNote: string | undefined;
-    if (hubspotReady()) {
-      try {
-        sales = await salesSummary(days);
-      } catch (error) {
-        salesNote = error instanceof HubSpotError ? error.message : "Couldn't read HubSpot.";
-      }
+    try {
+      const hubspot = await hubspotTokenFor(supabase, workspaceId);
+      if (hubspot) sales = await salesSummary(hubspot, days);
+    } catch (error) {
+      salesNote = error instanceof HubSpotError || error instanceof CryptoKeyError ? error.message : "Couldn't read HubSpot.";
+      if (!(error instanceof HubSpotError || error instanceof CryptoKeyError)) console.error("[ads/check] hubspot", error);
     }
     return {
       state: "ok",

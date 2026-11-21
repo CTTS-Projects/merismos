@@ -83,7 +83,7 @@ Phase 2 adds six live screens:
 - Create the new tables. `npm run db:migrate` applies `supabase/migrations/0002_phase2.sql` after 0001. If you use the SQL Editor instead, paste and run 0001, then 0002.
 - The AI key (xAI or Anthropic) powers Customers, Competitors, AI visibility and the report headline. With both keys set, Claude does the work unless `AI_PROVIDER=grok`, and AI visibility asks both assistants.
 - Tracking and the Test planner need no AI key.
-- `SLACK_WEBHOOK_URL` is optional. See `.env.local` for where to get each one.
+- The weekly summary is sent wherever each workspace chooses on the Weekly summary screen. Email needs `RESEND_API_KEY` and `EMAIL_FROM`; see docs/07, section 8.
 
 **Costs (estimates):**
 

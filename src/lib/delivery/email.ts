@@ -1,0 +1,37 @@
+/**
+ * Sends email through Resend (resend.com). Needs RESEND_API_KEY and
+ * EMAIL_FROM (an address on a domain verified in Resend).
+ */
+
+export type SendResult = { sent: boolean; error?: string };
+
+export function emailConfig(): { key: string; from: string } | null {
+  const key = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.EMAIL_FROM?.trim();
+  return key && from ? { key, from } : null;
+}
+
+export function emailReady(): boolean {
+  return emailConfig() !== null;
+}
+
+export async function sendEmail(message: { to: string[]; subject: string; html: string; text: string }): Promise<SendResult> {
+  const config = emailConfig();
+  if (!config) return { sent: false, error: "Email isn't set up yet: add RESEND_API_KEY and EMAIL_FROM." };
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${config.key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: config.from, to: message.to, subject: message.subject, html: message.html, text: message.text }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (response.ok) return { sent: true };
+    const body = (await response.json().catch(() => ({}))) as { message?: string };
+    if (response.status === 401 || response.status === 403) return { sent: false, error: "Resend rejected the key or the sending address. Check RESEND_API_KEY and that EMAIL_FROM uses your verified domain." };
+    return { sent: false, error: `Resend returned ${response.status}${body.message ? `: ${body.message.slice(0, 160)}` : ""}.` };
+  } catch {
+    return { sent: false, error: "Couldn't reach Resend." };
+  }
+}
+
+export { escapeHtml } from "./format.ts";

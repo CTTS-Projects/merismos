@@ -5,9 +5,11 @@ import { isMissingSchema } from "@/lib/data/viewer";
 
 /** Saved platform connections. Tokens are encrypted before they're stored. */
 
+export type ConnectionPlatform = AdPlatformId | "hubspot";
+
 export type Connection = {
   id: string;
-  platform: AdPlatformId;
+  platform: ConnectionPlatform;
   status: "active" | "expired";
   accountId: string | null;
   accountName: string | null;
@@ -19,7 +21,7 @@ export type Connection = {
 
 type Row = {
   id: string;
-  platform: AdPlatformId;
+  platform: ConnectionPlatform;
   status: "active" | "expired";
   account_id: string | null;
   account_name: string | null;
@@ -47,7 +49,7 @@ function toConnection(row: Row): Connection {
 }
 
 /** The connection plus its decrypted token, or null. setupNeeded means migration 0003 hasn't run. */
-export async function getConnection(supabase: SupabaseClient, workspaceId: string, platform: AdPlatformId): Promise<{ connection: Connection; token: string } | { connection: null; setupNeeded: boolean }> {
+export async function getConnection(supabase: SupabaseClient, workspaceId: string, platform: ConnectionPlatform): Promise<{ connection: Connection; token: string } | { connection: null; setupNeeded: boolean }> {
   const { data, error } = await supabase.from("connections").select("*").eq("workspace_id", workspaceId).eq("platform", platform).maybeSingle();
   if (error) return { connection: null, setupNeeded: isMissingSchema(error) };
   if (!data) return { connection: null, setupNeeded: false };
@@ -58,7 +60,7 @@ export async function getConnection(supabase: SupabaseClient, workspaceId: strin
 export async function saveConnection(
   supabase: SupabaseClient,
   workspaceId: string,
-  platform: AdPlatformId,
+  platform: ConnectionPlatform,
   values: { token: string; expiresAt: string | null; accounts: Connection["accounts"] },
 ): Promise<Connection> {
   // One usable account is picked automatically; with several, the person chooses.
@@ -85,12 +87,14 @@ export async function saveConnection(
     .single();
   if (error) {
     if (isMissingSchema(error)) throw new ConnectionError("Run supabase/migrations/0003_phase3.sql in Supabase first (SQL Editor → paste → Run).");
+    // HubSpot is only allowed once migration 0004 has widened the platform list.
+    if (error.code === "23514") throw new ConnectionError("Run supabase/migrations/0004_access_delivery_hubspot.sql in Supabase first (SQL Editor → paste → Run).");
     throw new ConnectionError(`Couldn't save the connection: ${error.message}`);
   }
   return toConnection(data as Row);
 }
 
-export async function chooseAccount(supabase: SupabaseClient, workspaceId: string, platform: AdPlatformId, accountId: string): Promise<void> {
+export async function chooseAccount(supabase: SupabaseClient, workspaceId: string, platform: ConnectionPlatform, accountId: string): Promise<void> {
   const found = await getConnection(supabase, workspaceId, platform);
   if (!found.connection) throw new ConnectionError("Connect first.");
   const account = found.connection.accounts.find((item) => item.id === accountId);
@@ -103,11 +107,21 @@ export async function chooseAccount(supabase: SupabaseClient, workspaceId: strin
   if (error) throw new ConnectionError(`Couldn't save your choice: ${error.message}`);
 }
 
-export async function markExpired(supabase: SupabaseClient, workspaceId: string, platform: AdPlatformId): Promise<void> {
+/** Stores a refreshed token (HubSpot hands out a new one every 30 minutes). */
+export async function updateToken(supabase: SupabaseClient, workspaceId: string, platform: ConnectionPlatform, token: string, expiresAt: string | null): Promise<void> {
+  const { error } = await supabase
+    .from("connections")
+    .update({ token_ciphertext: encrypt(token), token_expires_at: expiresAt, status: "active", updated_at: new Date().toISOString() })
+    .eq("workspace_id", workspaceId)
+    .eq("platform", platform);
+  if (error) throw new ConnectionError(`Couldn't save the refreshed connection: ${error.message}`);
+}
+
+export async function markExpired(supabase: SupabaseClient, workspaceId: string, platform: ConnectionPlatform): Promise<void> {
   await supabase.from("connections").update({ status: "expired", updated_at: new Date().toISOString() }).eq("workspace_id", workspaceId).eq("platform", platform);
 }
 
-export async function removeConnection(supabase: SupabaseClient, workspaceId: string, platform: AdPlatformId): Promise<void> {
+export async function removeConnection(supabase: SupabaseClient, workspaceId: string, platform: ConnectionPlatform): Promise<void> {
   const { error } = await supabase.from("connections").delete().eq("workspace_id", workspaceId).eq("platform", platform);
   if (error) throw new ConnectionError(`Couldn't disconnect: ${error.message}`);
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { chooseAdAccount, disconnectAds } from "@/app/actions/ads";
+import { chooseAdAccount, disconnectAds, disconnectHubspot } from "@/app/actions/ads";
 import { AdDraftsTool } from "@/components/ads/ad-drafts";
 import { FixButton } from "@/components/ads/fix-button";
 import { Icon } from "@/components/icon";
@@ -11,6 +11,7 @@ import type { AdDrafts, AdsCheck, Campaign, Finding } from "@/lib/ads/types";
 import { latestRun } from "@/lib/data/research-store";
 import { getViewer } from "@/lib/data/viewer";
 import { integrationStatus } from "@/lib/env";
+import { hubspotState, type HubSpotState } from "@/lib/sales/hubspot-auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Ads" };
@@ -32,11 +33,13 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
 
   let state: AdsState | { state: "sample" } | { state: "no-workspace" };
   let drafts: AdDrafts | null = null;
+  let hubspot: HubSpotState | null = null;
   if (viewer.mode !== "live") state = { state: "sample" };
   else if (!viewer.workspace) state = { state: "no-workspace" };
   else {
     const supabase = await createSupabaseServerClient();
     state = supabase ? await metaAdsState(supabase, viewer.workspace.id) : { state: "sample" };
+    hubspot = supabase ? await hubspotState(supabase, viewer.workspace.id) : null;
     drafts = (await latestRun<AdDrafts>(viewer.workspace.id, "ad_drafts"))?.result ?? null;
   }
 
@@ -134,6 +137,8 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
         </section>
       ) : null}
 
+      {hubspot ? <HubSpotCard state={hubspot} /> : null}
+
       <section className="card">
         <div className="card-header"><div><h2>Other ad platforms</h2><p>Each one needs its own approval from the platform first. Steps are in Help and in docs/07-ads-access-checklist.md.</p></div></div>
         <ul className="platform-list">
@@ -149,9 +154,35 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
 function QueryNotice({ params }: { params: Record<string, string | string[] | undefined> }) {
   const one = (key: string) => (typeof params[key] === "string" ? (params[key] as string) : undefined);
   if (one("connected") === "meta") return <div className="inline-notice done" role="status"><Icon name="check" size={15} /><span><strong>Facebook is connected.</strong> Your numbers are below.</span></div>;
+  if (one("connected") === "hubspot") return <div className="inline-notice done" role="status"><Icon name="check" size={15} /><span><strong>HubSpot is connected.</strong> Ad spend per new customer now uses your won deals.</span></div>;
   const message = one("message");
-  if (one("connect") === "error" || one("connect") === "cancelled") return <div className="inline-notice strong" role="alert"><Icon name="alert" size={15} /><span><strong>Facebook isn&rsquo;t connected.</strong> {message ?? "Try again."}</span></div>;
+  const platform = one("platform") === "hubspot" ? "HubSpot" : "Facebook";
+  if (one("connect") === "error" || one("connect") === "cancelled") return <div className="inline-notice strong" role="alert"><Icon name="alert" size={15} /><span><strong>{platform} isn&rsquo;t connected.</strong> {message ?? "Try again."}</span></div>;
   return null;
+}
+
+function HubSpotCard({ state }: { state: HubSpotState }) {
+  const connect = (label: string) => <a className="button button-small" href="/api/connect/hubspot/start">{label}</a>;
+  const body: Record<HubSpotState["state"], React.ReactNode> = {
+    "not-set-up": <span className="muted">Connect HubSpot to see what a customer really costs, not just a lead. Set up the Merismos HubSpot app first (docs/07, section 7).</span>,
+    "service-key": <span className="muted">Using the HubSpot key in .env.local, which suits one company. Once the Merismos HubSpot app is set up, each business connects its own HubSpot here.</span>,
+    "not-connected": <span className="muted">See what a customer really costs, not just a lead. Read-only: Merismos never changes anything in HubSpot.</span>,
+    expired: <span className="muted">The HubSpot connection has stopped working. Reconnect it to keep cost per customer up to date.</span>,
+    connected: <span className="muted">{state.state === "connected" ? `${state.connection.accountName ?? "Your HubSpot account"}. ` : ""}Read-only: Merismos never changes anything in HubSpot.</span>,
+  };
+  return (
+    <section className="card connection-card">
+      <div>
+        <strong>{state.state === "connected" ? "Connected to HubSpot" : state.state === "service-key" ? "HubSpot (from .env.local)" : "Sales from HubSpot"}</strong>
+        {body[state.state]}
+      </div>
+      <div className="connection-actions">
+        {state.state === "not-connected" ? connect("Connect HubSpot") : null}
+        {state.state === "expired" ? connect("Reconnect HubSpot") : null}
+        {state.state === "connected" || state.state === "expired" ? <form action={disconnectHubspot}><button className="button button-small" type="submit">Disconnect</button></form> : null}
+      </div>
+    </section>
+  );
 }
 
 function ConnectCard({ title, body, button = "Connect Facebook", disabled = false }: { title: string; body: string; button?: string; disabled?: boolean }) {

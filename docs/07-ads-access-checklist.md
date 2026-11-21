@@ -15,16 +15,16 @@ Approvals take days to weeks and need no code, so start them now. Facts were che
 
 | You need | Why | How |
 |---|---|---|
-| **A live address for Merismos** | Every platform asks for your app's website and a "redirect URL" to send people back to after they connect. | Your Vercel address works (e.g. `merismos.vercel.app`). A custom domain looks more trustworthy in reviews. |
+| **A live address for Merismos** | Every platform asks for your app's website and a "redirect URL" to send people back to after they connect. | **merismos.io**. In Vercel: Project → Settings → Domains → add `merismos.io`, then set `APP_URL=https://merismos.io` (Vercel only, not `.env.local`). |
 | **Privacy policy and terms pages** | Google brand verification and Meta's app settings refuse to proceed without them. | Built: `/privacy`, `/terms` and `/data-deletion`. Set `COMPANY_LEGAL_NAME` and `CONTACT_EMAIL` so they show your details. |
 | **Your domain verified with Google** | Google brand verification only accepts domains you've proven you own. | [search.google.com/search-console](https://search.google.com/search-console) → Add property → follow the DNS steps. |
 | **`CONNECTOR_ENCRYPTION_KEY`** | Login tokens from ad platforms are encrypted before they're stored. | Already in your `.env.local`. Copy the same value into Vercel; a different value means everyone reconnects. |
-| **Supabase sign-in addresses** | Sign-up confirmation emails must link to the live address, not localhost. | Supabase → Authentication → URL Configuration: **Site URL** = your live address; **Redirect URLs** → add `https://<your-domain>/auth/callback`. |
+| **Supabase sign-in addresses** | Sign-up confirmation emails must link to the live address, not localhost. | Supabase → Authentication → URL Configuration: **Site URL** = your live address; **Redirect URLs** → add `https://merismos.io/auth/callback`. |
 
 **Redirect URLs**: register these exactly wherever a platform asks for them. Replace `<platform>` with `google`, `meta`, `linkedin`, `tiktok`, `x`, `microsoft` or `hubspot`.
 
 ```
-https://<your-domain>/api/connect/<platform>/callback
+https://merismos.io/api/connect/<platform>/callback
 http://localhost:3000/api/connect/<platform>/callback
 ```
 
@@ -99,7 +99,7 @@ If a platform rejects the `http://localhost` address, register only the https on
    - Save, then copy the **Configuration ID**.
 6. **Facebook Login for Business → Settings → Valid OAuth Redirect URIs.**
    - Localhost needs nothing while the app is in development mode: Meta allows it automatically. When you open the app at 127.0.0.1, Merismos sends Facebook to localhost and back for you.
-   - Once deployed, add `https://<your-vercel-domain>/api/connect/meta/callback` and set `APP_URL` to that address. Do this before switching the app to Live, because Live mode stops allowing localhost.
+   - Once deployed, add `https://merismos.io/api/connect/meta/callback` and set `APP_URL` to that address. Do this before switching the app to Live, because Live mode stops allowing localhost.
    - From another computer on your network (for example `http://10.53.251.251:3000`), Facebook won't connect, because it only returns people to https addresses or localhost. Connect once on the computer running Merismos. The connection belongs to the workspace, so the ads then show on every computer.
 7. **App roles.** Make sure your personal Facebook account is an admin of the app. In development mode, only people with a role on the app can connect, which is exactly right for your own accounts.
 8. **Ad Library API** (competitor ads, Phase 3):
@@ -260,11 +260,11 @@ If a platform rejects the `http://localhost` address, register only the https on
 - `crm.objects.deals.read`
 - `crm.schemas.deals.read`
 
-**For customers: a HubSpot app with a Connect button.** Since 23 June 2026 HubSpot only creates new apps through its command-line tool (the old "public apps" are gone), and a free HubSpot account is enough: separate developer accounts were merged into normal accounts in March 2026. I'll write the app's settings file (`hubspot/`, with the scopes above and the redirect URLs with `hubspot`). You do the parts that need your login:
+**For customers: a HubSpot app with a Connect button (built).** The Ads screen has a **Connect HubSpot** card, and the app's settings are in the `hubspot/` folder (read-only scopes, return addresses for merismos.io and localhost). Since 23 June 2026 HubSpot only creates new apps through its command-line tool (the old "public apps" are gone), and a free HubSpot account is enough: separate developer accounts were merged into normal accounts in March 2026. Once `HUBSPOT_CLIENT_ID` is set, the service key above stops being used. You do the parts that need your login:
 
 1. Make sure you're a **Super Admin** of your HubSpot account.
 2. In Terminal: `npm install -g @hubspot/cli@latest`, then `hs account auth`. It opens HubSpot so you can create a **personal access key**; paste it back into Terminal. (That key stays on your computer; don't send it to me.)
-3. Tell me it's done and I'll run `hs project upload`, or run it yourself in the `hubspot/` folder.
+3. In Terminal, from the `hubspot/` folder: `hs project upload`. (Or tell me it's done and I'll run it.)
 4. In HubSpot: **Development → Projects → Merismos →** the app **→ Auth** tab → **Client credentials**: copy the **Client ID** and **Client secret**.
 5. **Distribution** tab → **Begin publishing** → sign the Acceptable Use Policy. Until you do, only test accounts can install it.
 6. Limits: up to **25 customer accounts** until HubSpot's quality team reviews the app and lists it on the HubSpot Marketplace, then unlimited. Apply for the listing from the same tab when you're near 25.
@@ -283,18 +283,18 @@ Phase 4 adds write scopes, so it can record outcomes and the lists of people to 
 
 ## 8. Where the weekly summary goes (instead of, or as well as, Slack)
 
-Each workspace picks its own. Email is the default because everyone has it and the customer sets up nothing.
+Built: each workspace picks its own on the **Weekly summary** screen, under "Where it's sent", and can press **Send a test**. The old app-wide `SLACK_WEBHOOK_URL` is no longer used. Email is the obvious default because everyone has it and the customer sets up nothing.
 
 **Email, set up once by you.** Merismos sends through [Resend](https://resend.com), which has a free tier.
 
 1. Sign up at resend.com.
-2. **Domains → Add domain.** Use a subdomain such as `mail.<your-domain>`, so your normal email isn't affected. Add the DNS records it shows at your domain provider and wait for **Verified**.
+2. **Domains → Add domain.** Use a subdomain such as `mail.merismos.io`, so your normal email isn't affected. Add the DNS records it shows at your domain provider and wait for **Verified**.
 3. **API Keys → Create API key**, with **Sending access** only.
 
 | Item | Where it goes | Secret? |
 |---|---|---|
 | API key (starts `re_`) | `RESEND_API_KEY` | **Yes** |
-| From address, e.g. `Merismos <reports@mail.<your-domain>>` | `EMAIL_FROM` | No |
+| From address, e.g. `Merismos <reports@mail.merismos.io>` | `EMAIL_FROM` | No |
 
 **Chat apps, set up by each customer in a minute.** They paste a link into Merismos.
 

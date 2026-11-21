@@ -1,8 +1,11 @@
 import { z } from "zod";
 import { StoreError } from "@/lib/data/analysis-store";
 import { completeRun, startRun } from "@/lib/data/research-store";
-import { integrationStatus, slackWebhookUrl } from "@/lib/env";
-import { composeReport, postToSlack, weekOf, writeHeadline, type ReportInputs } from "@/lib/research/report";
+import { channelsForDelivery } from "@/lib/data/report-channels";
+import { deliverAll } from "@/lib/delivery/send";
+import { integrationStatus } from "@/lib/env";
+import { composeReport, weekOf, writeHeadline, type ReportInputs } from "@/lib/research/report";
+import { siteUrl } from "@/lib/site";
 import { gatherReportInputs } from "@/lib/research/report-inputs";
 import { routeContext } from "@/lib/research/route-context";
 import { sampleCompetitors, sampleCustomers, sampleVisibility } from "@/lib/research/samples";
@@ -10,12 +13,12 @@ import type { WeeklyReport } from "@/lib/research/types";
 
 export const maxDuration = 60;
 
-const requestSchema = z.object({ sendToSlack: z.boolean().default(false) });
+const requestSchema = z.object({ send: z.boolean().optional(), sendToSlack: z.boolean().optional() });
 
-/** POST /api/reports → WeeklyReport built from the newest stored runs, optionally posted to Slack. */
+/** POST /api/reports → WeeklyReport built from the newest stored runs, optionally sent to the workspace's chosen places. */
 export async function POST(request: Request) {
   const parsed = requestSchema.safeParse(await request.json().catch(() => ({})));
-  const sendToSlack = parsed.success ? parsed.data.sendToSlack : false;
+  const send = parsed.success ? (parsed.data.send ?? parsed.data.sendToSlack ?? false) : false;
   const context = await routeContext();
   if (context instanceof Response) return context;
 
@@ -40,14 +43,15 @@ export async function POST(request: Request) {
     slack: null,
   };
 
-  if (sendToSlack) {
-    const webhook = slackWebhookUrl();
-    report.slack = webhook ? await postToSlack(webhook, report) : { sent: false, error: "Add SLACK_WEBHOOK_URL to send reports to Slack." };
+  if (send) {
+    const channels = context.saved ? await channelsForDelivery(context.supabase, context.workspace.id) : [];
+    if (channels.length) report.deliveries = await deliverAll(channels, report, siteUrl());
+    else report.deliveryNote = "Nothing was sent: choose where the summary goes first, below.";
   }
 
   if (context.saved) {
     try {
-      const runId = await startRun(context.supabase, context.workspace.id, "report", { sendToSlack });
+      const runId = await startRun(context.supabase, context.workspace.id, "report", { send });
       await completeRun(context.supabase, context.workspace.id, runId, "report", report, report.usage);
       report.saved = { runId };
     } catch (error) {
