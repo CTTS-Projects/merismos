@@ -36,6 +36,12 @@ If a platform rejects the `http://localhost` address, register only the https on
 
 **What changed this year:** Google retired developer tokens on 9 Sept 2026. Access now belongs to your Google Cloud project.
 
+**First, the ad account** (skip if you have one: the 10-digit ID shows top right in Google Ads):
+
+- Go to [ads.google.com](https://ads.google.com) → **Start now** → sign in with the Google account you'll use for work.
+- When it asks you to make a campaign, choose **Switch to Expert Mode** at the bottom, then **Create an account without a campaign**.
+- Confirm billing country, time zone and currency → **Submit**. These can't be changed later; a mistake means a new account.
+
 **Steps**
 
 1. Go to [console.cloud.google.com](https://console.cloud.google.com) → project picker → **New project**. Name it "Merismos".
@@ -121,7 +127,11 @@ If a platform rejects the `http://localhost` address, register only the https on
 
 **Steps**
 
-1. You need a **LinkedIn Company Page** you're an admin of.
+1. You need a **LinkedIn Company Page** you're an admin of, and an ad account:
+   - LinkedIn home → **For Business → Advertise**.
+   - Choose your own profile as the owner (or your Business Manager, if you're its admin).
+   - Check the suggested account name, Company Page and currency. The Page and currency can't be changed later.
+   - Tick the Ads Agreement → **Create account**. You become its account manager and billing admin.
 2. Go to [linkedin.com/developers/apps](https://www.linkedin.com/developers/apps) → **Create app**:
    - Name "Merismos" and your Company Page.
    - Privacy policy URL and logo.
@@ -154,7 +164,10 @@ If a platform rejects the `http://localhost` address, register only the https on
 
 **Steps**
 
-1. **Ad account.** You need a TikTok Ads Manager account at [ads.tiktok.com](https://ads.tiktok.com) with an advertiser account. A Business Center is recommended if you have more than one.
+1. **Ad account.** Go to [ads.tiktok.com](https://ads.tiktok.com) → **Sign up**:
+   - Use a work email (or phone) and a password, accept the terms and enter the code TikTok sends.
+   - Fill in country, time zone, billing currency, legal business name and industry → **Register**.
+   - TikTok usually approves it within 24 hours. Payment can wait until you run ads. A Business Center helps if you'll have more than one ad account.
 2. **Become a developer:**
    - Go to [business-api.tiktok.com/portal](https://business-api.tiktok.com/portal) and sign in with the same TikTok for Business login → **Become a Developer**.
    - Fill in your company details, website and how you'll use the API.
@@ -184,7 +197,7 @@ If a platform rejects the `http://localhost` address, register only the https on
 
 **Steps**
 
-1. **Ads account.** Go to [ads.x.com](https://ads.x.com) and set up an ads account with a payment method. X only grants Ads API access to accounts in good standing.
+1. **Ads account.** Go to [ads.x.com](https://ads.x.com), signed in as your company's X account → choose country and time zone → add a payment method. X only grants Ads API access to accounts in good standing, so add the card now even if you don't spend yet.
 2. **Developer account.** Sign up at [console.x.com](https://console.x.com).
    - The general X API moved to pay-per-use in February 2026.
    - The Ads API is approved separately for each app.
@@ -218,7 +231,7 @@ If a platform rejects the `http://localhost` address, register only the https on
 
 **Steps**
 
-1. **Ads account.** Set one up at [ads.microsoft.com](https://ads.microsoft.com). You can import your Google campaigns in a few clicks.
+1. **Ads account.** Go to [ads.microsoft.com](https://ads.microsoft.com) → **Sign up** → sign in with a Microsoft account (Outlook or work; you can create one there) → enter your business details and website → **Create account**. Billing can wait. Later you can choose **Import from Google Ads** to copy your Google campaigns in a few clicks.
 2. **Developer token.** Go to [developers.ads.microsoft.com](https://developers.ads.microsoft.com) → sign in with the same login → **Account → Request token**. It's issued immediately.
 3. **App registration:**
    - Go to [portal.azure.com](https://portal.azure.com) → **Microsoft Entra ID → App registrations → New registration**.
@@ -316,6 +329,10 @@ Sources:
 - [X Ads API getting started](https://docs.x.com/x-ads-api/getting-started)
 - [Microsoft Advertising API get started](https://learn.microsoft.com/en-us/advertising/guides/get-started)
 - [TikTok API approval guide](https://bundle.social/blog/tiktok-api-approval) (third-party)
+- [Google Ads: create an account without a campaign](https://support.google.com/adwords/answer/6366720?hl=en-AU)
+- [LinkedIn: create an ad account in Campaign Manager](https://www.linkedin.com/help/lms/answer/5749)
+- [TikTok: set up an Ads Manager account](https://ads.tiktok.com/help/article/create-tiktok-ads-manager-account)
+- [Microsoft Advertising: sign up](https://help.ads.microsoft.com/apex/index/3/en/53090)
 - [HubSpot: manage apps and install limits](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot)
 - [HubSpot: create an app with the CLI](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app)
 - [Teams connectors retirement (Microsoft)](https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/)
