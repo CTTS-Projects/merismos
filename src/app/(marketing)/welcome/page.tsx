@@ -5,9 +5,9 @@ import { legalDetails } from "@/lib/legal";
 
 // Signed-out visitors see this page at "/" (src/proxy.ts rewrites to it).
 export const metadata: Metadata = {
-  title: { absolute: "Merismos: grow on evidence, not guesswork" },
+  title: { absolute: "Merismos: know your next marketing move" },
   description:
-    "Merismos reads your website, listens to your customers and checks your ads every day, then tells you in plain words the one thing to do next. Nothing changes until you say yes.",
+    "Merismos reads your website, customers and ads, then tells you the one thing to do next. Nothing changes until you say yes.",
   alternates: { canonical: "/" },
 };
 

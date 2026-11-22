@@ -32,9 +32,11 @@ If a platform rejects the `http://localhost` address, register only the https on
 
 ---
 
-## 1. Google Ads (Phase 3)
+## 1. Google Ads (built)
 
 **What changed this year:** Google retired developer tokens on 9 Sept 2026. Access now belongs to your Google Cloud project.
+
+**In Merismos:** Ads → **Google Ads** tab → **Connect Google Ads**. It reads campaign numbers through Google Ads API v26 and can pause, turn on or change a budget after you press Yes, by at most half at a time. Accounts under a manager (MCC) account are listed automatically. While the Google app is in Testing, the connection lasts 7 days, then needs one click to reconnect.
 
 **First, the ad account** (skip if you have one: the 10-digit ID shows top right in Google Ads):
 
@@ -70,7 +72,6 @@ If a platform rejects the `http://localhost` address, register only the https on
 |---|---|---|
 | Client ID | `GOOGLE_ADS_CLIENT_ID` | No, but keep it in env |
 | Client secret | `GOOGLE_ADS_CLIENT_SECRET` | **Yes** |
-| Manager (MCC) account ID, if you use one: 10 digits, no dashes | `GOOGLE_ADS_LOGIN_CUSTOMER_ID` | No |
 | Access level granted (Explorer or Basic) | Tell me | No |
 | The Google Ads customer ID(s) to test with (top right of Google Ads, `123-456-7890`) | Tell me | No |
 

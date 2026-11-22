@@ -23,7 +23,7 @@ Nothing in Phase 1 contacts anyone. It reads your public website, asks the AI (G
    npx vercel env pull .env.local
    ```
    This **replaces** `.env.local`. That's why the keys go into Vercel first: Vercel stays the single place they live.
-4. **Create the tables**: `npm run db:migrate`. The Vercel integration supplies the connection string.
+4. **Tables**: created by the next production deploy. To create them from your computer instead, run `npm run db:migrate`; the Vercel integration supplies the connection string.
 5. **Restart** `npm run dev`, open http://127.0.0.1:3000 and create your account.
 
 ## Option B: Supabase directly
@@ -33,8 +33,19 @@ Nothing in Phase 1 contacts anyone. It reads your public website, asks the AI (G
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 3. Create the tables, either way works:
-   - Copy the **Session pooler** string from **Connect** into `POSTGRES_URL_NON_POOLING`, then run `npm run db:migrate`.
-   - Or paste `supabase/migrations/0001_phase1.sql` into **SQL Editor** and run it.
+   - On Vercel nothing is needed: every production deploy runs the migrations first (see below).
+   - From your computer: copy the **Session pooler** string from **Connect** into `POSTGRES_URL_NON_POOLING`, then run `npm run db:migrate`.
+
+## Database tables: automatic
+
+Every production deploy on Vercel runs `scripts/db-migrate.mjs` before building (see `buildCommand` in `vercel.json`):
+
+- It applies each file in `supabase/migrations/` once, in order, and records it in `merismos_migrations`.
+- It uses `POSTGRES_URL_NON_POOLING`, which the Vercel + Supabase integration sets. If that address can't be reached it tries `POSTGRES_URL`.
+- Preview deploys skip it, so an unfinished branch never changes the live database.
+- Each file runs in a transaction. If one fails, the deploy stops and the live site keeps running the previous version.
+
+Nobody needs to paste SQL into Supabase. To add a change, put a new numbered file in `supabase/migrations/` and deploy.
 
 ## Supabase settings to change (both options)
 
@@ -80,7 +91,7 @@ Phase 2 adds six live screens:
 
 **Setup:**
 
-- Create the new tables. `npm run db:migrate` applies `supabase/migrations/0002_phase2.sql` after 0001. If you use the SQL Editor instead, paste and run 0001, then 0002.
+- New tables are created automatically on the next production deploy, or with `npm run db:migrate`.
 - The AI key (xAI or Anthropic) powers Customers, Competitors, AI visibility and the report headline. With both keys set, Claude does the work unless `AI_PROVIDER=grok`, and AI visibility asks both assistants.
 - Tracking and the Test planner need no AI key.
 - The weekly summary is sent wherever each workspace chooses on the Weekly summary screen. Email needs `RESEND_API_KEY` and `EMAIL_FROM`; see docs/07, section 8.

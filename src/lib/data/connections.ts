@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { decrypt, encrypt } from "@/lib/crypto";
 import type { AdPlatformId } from "@/lib/ads/types";
 import { isMissingSchema } from "@/lib/data/viewer";
+import { DB_UPDATE_NEEDED } from "@/lib/db-update";
 
 /** Saved platform connections. Tokens are encrypted before they're stored. */
 
@@ -48,7 +49,7 @@ function toConnection(row: Row): Connection {
   };
 }
 
-/** The connection plus its decrypted token, or null. setupNeeded means migration 0003 hasn't run. */
+/** The connection plus its decrypted token, or null. setupNeeded means the connections table is missing. */
 export async function getConnection(supabase: SupabaseClient, workspaceId: string, platform: ConnectionPlatform): Promise<{ connection: Connection; token: string } | { connection: null; setupNeeded: boolean }> {
   const { data, error } = await supabase.from("connections").select("*").eq("workspace_id", workspaceId).eq("platform", platform).maybeSingle();
   if (error) return { connection: null, setupNeeded: isMissingSchema(error) };
@@ -86,9 +87,9 @@ export async function saveConnection(
     .select("*")
     .single();
   if (error) {
-    if (isMissingSchema(error)) throw new ConnectionError("Run supabase/migrations/0003_phase3.sql in Supabase first (SQL Editor → paste → Run).");
-    // HubSpot is only allowed once migration 0004 has widened the platform list.
-    if (error.code === "23514") throw new ConnectionError("Run supabase/migrations/0004_access_delivery_hubspot.sql in Supabase first (SQL Editor → paste → Run).");
+    if (isMissingSchema(error)) throw new ConnectionError(DB_UPDATE_NEEDED);
+    // A platform the database doesn't accept yet means a newer migration hasn't run.
+    if (error.code === "23514") throw new ConnectionError(DB_UPDATE_NEEDED);
     throw new ConnectionError(`Couldn't save the connection: ${error.message}`);
   }
   return toConnection(data as Row);

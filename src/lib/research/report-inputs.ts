@@ -1,11 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { metaAdsState } from "@/lib/ads/check";
+import { adsState, platformReady, type LiveAdPlatform } from "@/lib/ads/check";
 import { getKnowledge } from "@/lib/data/knowledge";
 import { latestRun, recentRuns } from "@/lib/data/research-store";
 import type { ReportInputs } from "./report.ts";
 import type { CompetitorResearch, CustomerResearch, TrackingResult, VisibilityResult } from "./types.ts";
 
-/** The newest saved results for one workspace, plus a live ads check when Facebook is connected. */
+/** The newest saved results for one workspace, plus a live check of each connected ad platform. */
 export async function gatherReportInputs(workspaceId: string, client?: SupabaseClient): Promise<ReportInputs> {
   const [knowledge, visibilityRuns, customers, competitors, tracking] = await Promise.all([
     getKnowledge(workspaceId, client),
@@ -14,13 +14,16 @@ export async function gatherReportInputs(workspaceId: string, client?: SupabaseC
     latestRun<CompetitorResearch>(workspaceId, "competitors", client),
     latestRun<TrackingResult>(workspaceId, "tracking", client),
   ]);
-  let ads: ReportInputs["ads"] = null;
+  const ads: NonNullable<ReportInputs["ads"]> = [];
   if (client) {
-    try {
-      const state = await metaAdsState(client, workspaceId);
-      ads = state.state === "ok" ? state.check : null;
-    } catch (error) {
-      console.error("[report] ads check failed", error);
+    const platforms = (["meta", "google"] as LiveAdPlatform[]).filter(platformReady);
+    for (const platform of platforms) {
+      try {
+        const state = await adsState(client, workspaceId, platform);
+        if (state.state === "ok") ads.push(state.check);
+      } catch (error) {
+        console.error(`[report] ${platform} ads check failed`, error);
+      }
     }
   }
   return {

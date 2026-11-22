@@ -3,6 +3,7 @@ import { CryptoKeyError, decrypt, encrypt } from "@/lib/crypto";
 import type { DeliverableChannel } from "@/lib/delivery/send";
 import type { DeliveryKind } from "@/lib/research/types";
 import { isMissingSchema } from "@/lib/data/viewer";
+import { DB_UPDATE_NEEDED } from "@/lib/db-update";
 
 /** Where each workspace's weekly summary goes. Chat links are stored encrypted. */
 
@@ -12,7 +13,7 @@ type Row = { id: string; kind: DeliveryKind; label: string; recipients: string[]
 
 export class ChannelError extends Error {}
 
-const MIGRATION = "Run supabase/migrations/0004_access_delivery_hubspot.sql in Supabase first (SQL Editor → paste → Run).";
+const MIGRATION = DB_UPDATE_NEEDED;
 const MAX_CHANNELS = 10;
 
 const toChannel = (row: Row): ReportChannel => ({ id: row.id, kind: row.kind, label: row.label, recipients: row.recipients, createdAt: row.created_at });

@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 // The picture shown when merismos.io is shared in chats and social posts.
-export const alt = "Merismos: grow on evidence, not guesswork";
+export const alt = "Merismos: know your next marketing move";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -18,11 +18,11 @@ export default function OpengraphImage() {
             merismos
           </div>
           <div style={{ display: "flex", flexDirection: "column", fontSize: 84, fontWeight: 600, letterSpacing: "-0.045em", lineHeight: 1 }}>
-            <span>Grow on evidence,</span>
-            <span style={{ color: "#a9b9f1" }}>not guesswork.</span>
+            <span>Know your next</span>
+            <span style={{ color: "#a9b9f1" }}>marketing move.</span>
           </div>
           <div style={{ color: "rgba(245,245,243,0.72)", display: "flex", fontSize: 30 }}>
-            Your website, your customers and your ads, turned into one clear next step.
+            Your website, customers and ads, turned into one next step.
           </div>
         </div>
         <div style={{ alignItems: "center", display: "flex", marginLeft: 40 }}>

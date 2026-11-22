@@ -4,6 +4,7 @@ import { useActionState, useState, useTransition } from "react";
 import { addReportChannel, removeReportChannel, sendTestMessage, type ChannelFormState } from "@/app/actions/report-channels";
 import { Icon, type IconName } from "@/components/icon";
 import type { ReportChannel } from "@/lib/data/report-channels";
+import { DB_UPDATE_NEEDED } from "@/lib/db-update";
 import type { DeliveryKind } from "@/lib/research/types";
 
 const KINDS: { kind: DeliveryKind; name: string; icon: IconName; field: string; placeholder: string; how: string }[] = [
@@ -59,7 +60,7 @@ export function ReportChannels({ channels, setupNeeded, live, emailReady }: { ch
       </div>
       <div className="tool-body">
         {!live ? <p className="inline-notice">Sign in to choose where your summary goes.</p> : null}
-        {setupNeeded ? <p className="inline-notice">One-time setup: run <code>supabase/migrations/0004_access_delivery_hubspot.sql</code> in Supabase (SQL Editor → paste → Run), then refresh.</p> : null}
+        {setupNeeded ? <p className="inline-notice">{DB_UPDATE_NEEDED}</p> : null}
 
         {channels.length ? (
           <ul className="channel-list">

@@ -30,7 +30,7 @@ export async function requestAccess(_: AccessState, formData: FormData): Promise
 
   const { error } = await admin.from("access_requests").insert({ email: parsed.data.email, website: parsed.data.website ?? null });
   if (error && error.code !== "23505") {
-    console.error("[access] couldn't save request:", error.code, isMissingSchema(error) ? "run migration 0004" : error.message);
+    console.error("[access] couldn't save request:", error.code, isMissingSchema(error) ? "database needs migrating" : error.message);
     return { error: `That didn't go through. Try again in a minute.${elsewhere}`, email, website };
   }
 

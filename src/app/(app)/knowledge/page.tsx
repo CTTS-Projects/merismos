@@ -17,7 +17,7 @@ export default async function BusinessPage() {
   if (!data) {
     return (
       <div className="page research-page">
-        <PageHeader icon="book" eyebrow="Step 1 of 6" title="Tell us about your business." description="Start with your website. Merismos reads it and writes a short profile of what you sell and who buys it." />
+        <PageHeader title="Your business" description="Start with your website. We read it and write a short profile." />
         <section className="card">
           <EmptyState
             icon="globe"
@@ -55,10 +55,9 @@ function BusinessView({ data, example = false }: { data: KnowledgeData; example?
 
   return (
     <div className="page research-page business-page">
-      <PageHeader icon="book"
-        eyebrow="Step 1 of 6"
-        title={`Here’s what we learned about ${twin.companyName}.`}
-        description="Check it’s right. Everything Merismos writes for you is based on this page."
+      <PageHeader
+        title={twin.companyName}
+        description="What we learned from your website. Check it’s right."
         actions={
           example ? null : (
             <>

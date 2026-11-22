@@ -131,9 +131,8 @@ export function OnboardingFlow({
     <div className="onboarding-page">
       <header className="onboarding-head">
         <div>
-          <p className="eyebrow">Step 1 of 6</p>
-          <h1>Start with your website.</h1>
-          <p>Type your website address. Merismos reads it and writes a short profile of your business for you to check. Nothing is sent to anyone.</p>
+          <h1>Start with your website</h1>
+          <p>Type your address. We read the site and write a short profile for you to check.</p>
         </div>
       </header>
 

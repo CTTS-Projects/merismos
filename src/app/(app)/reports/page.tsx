@@ -21,10 +21,9 @@ export default async function ReportsPage() {
   if (workspace && supabase) ({ channels, setupNeeded } = await listChannels(supabase, workspace.id));
   return (
     <div className="page research-page">
-      <PageHeader icon="fileText"
-        eyebrow="Step 6 of 6"
-        title="Your weekly summary."
-        description="What changed this week, and one thing to try next."
+      <PageHeader
+        title="Weekly summary"
+        description="What changed, and one thing to try next."
       />
       <ReportsTool initial={run?.result ?? null} destinations={channels.length} />
       <ReportChannels channels={channels} setupNeeded={setupNeeded} live={Boolean(workspace)} emailReady={emailReady()} />

@@ -14,10 +14,9 @@ export default async function CompetitorsPage() {
   const [run, saved] = workspace ? await Promise.all([latestRun<CompetitorResearch>(workspace.id, "competitors"), getInputs(workspace.id, "competitors")]) : [null, []];
   return (
     <div className="page research-page">
-      <PageHeader icon="crosshair"
-        eyebrow="Step 3 of 6"
-        title="Your competitors."
-        description="See how your competitors sell themselves, and where you can stand out."
+      <PageHeader
+        title="Competitors"
+        description="How your competitors sell, and where you can stand out."
       />
       <CompetitorTool initial={run?.result ?? null} saved={saved} live={integrationStatus().ai} />
     </div>

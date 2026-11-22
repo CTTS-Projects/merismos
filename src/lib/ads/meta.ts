@@ -117,6 +117,27 @@ export async function campaignsWithStats(token: string, accountId: string, curre
   return toCampaigns(campaigns.data, insights.data, currency);
 }
 
+const PLACEMENT_NAMES: Record<string, string> = {
+  facebook: "Facebook",
+  instagram: "Instagram",
+  messenger: "Messenger",
+  audience_network: "Audience Network",
+  threads: "Threads",
+  whatsapp: "WhatsApp",
+};
+
+/** Where the money went: Facebook, Instagram and Meta's other apps, biggest first. */
+export async function spendByPlacement(token: string, accountId: string, days = 30): Promise<{ name: string; spend: number }[]> {
+  const preset = days <= 7 ? "last_7d" : days <= 14 ? "last_14d" : "last_30d";
+  const data = await graph<{ data: { publisher_platform?: string; spend?: string }[] }>(`${accountId}/insights`, token, {
+    params: { level: "account", date_preset: preset, breakdowns: "publisher_platform", fields: "spend", limit: "20" },
+  });
+  return data.data
+    .map((row) => ({ name: PLACEMENT_NAMES[row.publisher_platform ?? ""] ?? (row.publisher_platform ?? "Other"), spend: Number(row.spend ?? 0) }))
+    .filter((row) => row.spend > 0)
+    .sort((a, b) => b.spend - a.spend);
+}
+
 export async function setCampaignStatus(token: string, campaignId: string, status: "ACTIVE" | "PAUSED"): Promise<void> {
   await graph(campaignId, token, { method: "POST", params: { status } });
 }

@@ -13,10 +13,9 @@ export default async function TrackingPage() {
   const run = workspace ? await latestRun<TrackingResult>(workspace.id, "tracking") : null;
   return (
     <div className="page research-page">
-      <PageHeader icon="activity"
-        eyebrow="Step 5 of 6"
-        title="Is your website tracking set up right?"
-        description="Checks that your website records visits and sign-ups correctly, so the numbers you see later can be trusted."
+      <PageHeader
+        title="Website check"
+        description="Make sure your website counts visits and sign-ups correctly."
       />
       <TrackingTool initial={run?.result ?? null} defaultUrl={run?.result.url ?? workspace?.domain ?? ""} />
     </div>

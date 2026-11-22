@@ -19,7 +19,8 @@ export type ReportInputs = {
   customers: CustomerResearch | null;
   competitors: CompetitorResearch | null;
   tracking: TrackingResult | null;
-  ads?: AdsCheck | null;
+  /** One live check per connected ad platform (Facebook, Google). */
+  ads?: AdsCheck[];
 };
 
 type Section = WeeklyReport["sections"][number];
@@ -78,19 +79,26 @@ export function composeReport(inputs: ReportInputs): { sections: Section[]; next
     sections.push({ title: "Competitors", items });
   }
 
-  if (inputs.ads) {
-    const { summary, findings, sales, currency, days } = inputs.ads;
+  const adChecks = inputs.ads ?? [];
+  for (const check of adChecks) {
+    const { summary, findings, currency, days } = check;
+    const where = check.platform === "google" ? { full: "Google", counter: "Google Ads", result: "conversions" } : { full: "Facebook and Instagram", counter: "Facebook", result: "leads" };
     const money = new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 });
-    const items = [item(`${money.format(summary.spend)} spent on Facebook and Instagram ads in the last ${days} days.`, "observed")];
-    if (summary.leads > 0) items.push(item(`Facebook counts ${summary.leads} leads, about ${money.format(summary.costPerLead ?? 0)} each.`, "attributed"));
+    const items = [item(`${money.format(summary.spend)} spent on ${where.full} ads in the last ${days} days.`, "observed")];
+    if (summary.leads > 0) items.push(item(`${where.counter} counts ${summary.leads} ${where.result}, about ${money.format(summary.costPerLead ?? 0)} each.`, "attributed"));
     const urgent = findings.find((finding) => finding.severity === "high");
     if (urgent) items.push(item(`${urgent.title}: ${urgent.campaignName}.`, "observed"));
-    sections.push({ title: "Ads", items });
-    if (sales) {
-      const salesItems = [item(`${sales.newContacts} new contacts in HubSpot, ${sales.fromPaidSocial} from paid social.`, "observed")];
-      if (sales.wonDeals > 0) salesItems.push(item(`${sales.wonDeals} deals won. Ad spend per deal won: ${money.format(summary.spend / sales.wonDeals)}.`, "observed"));
-      sections.push({ title: "Sales", items: salesItems });
-    }
+    sections.push({ title: adChecks.length > 1 ? `Ads: ${check.platform === "google" ? "Google" : "Facebook"}` : "Ads", items });
+  }
+  const withSales = adChecks.find((check) => check.sales);
+  if (withSales?.sales) {
+    const { sales, currency } = withSales;
+    const money = new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 });
+    // Only add up spend in the same currency as the HubSpot comparison.
+    const spend = adChecks.filter((check) => check.currency === currency).reduce((sum, check) => sum + check.summary.spend, 0);
+    const salesItems = [item(`${sales.newContacts} new contacts in HubSpot, ${sales.fromPaidSocial} from paid social.`, "observed")];
+    if (sales.wonDeals > 0) salesItems.push(item(`${sales.wonDeals} deals won. Ad spend per deal won: ${money.format(spend / sales.wonDeals)}.`, "observed"));
+    sections.push({ title: "Sales", items: salesItems });
   }
 
   if (inputs.tracking) {
@@ -109,7 +117,7 @@ export function composeReport(inputs: ReportInputs): { sections: Section[]; next
 function ruleNextTest(inputs: ReportInputs): WeeklyReport["nextTest"] {
   const trackingIssue = inputs.tracking?.issues.find((issue) => issue.severity === "high");
   if (trackingIssue) return { title: `Fix tracking first: ${trackingIssue.title.toLowerCase()}`, why: "Every test after this one is judged on these numbers, so they have to be right first." };
-  const adFix = inputs.ads?.findings.find((finding) => finding.severity === "high");
+  const adFix = (inputs.ads ?? []).flatMap((check) => check.findings).find((finding) => finding.severity === "high");
   if (adFix) return { title: `Pause "${adFix.campaignName}"`, why: adFix.detail };
   const gap = inputs.visibility?.summary.gaps[0];
   if (gap) return { title: `Write the best answer on your site to "${gap.question}"`, why: `AI assistants name ${gap.competitors.join(", ")} for this and not you. A direct answer, original numbers and a named author are what cited pages have in common.` };
@@ -117,7 +125,7 @@ function ruleNextTest(inputs: ReportInputs): WeeklyReport["nextTest"] {
   if (hook) return { title: `Test "${hook.text}" against your current headline`, why: "It uses customers' own words for the problem they mention most." };
   if (!inputs.knowledge) return { title: "Read your website (step 1)", why: "Everything else builds on your business profile." };
   if (!inputs.customers) return { title: "Add customer reviews or notes (step 2)", why: "Customers' own words make the best ads and emails, and show what to fix first." };
-  if (!inputs.ads) return { title: "Connect your Facebook ads", why: "Then this summary can show what each campaign costs, what it brings in and what to change." };
+  if (!inputs.ads?.length) return { title: "Connect your ads", why: "Then this summary can show what each campaign costs, what it brings in and what to change." };
   return { title: "Check which AI assistants recommend you (step 4)", why: "Buyers increasingly ask AI for recommendations; this shows where competitors get named instead of you." };
 }
 
@@ -140,7 +148,7 @@ export async function writeHeadline(sections: Section[], fallback: { headline: s
       schema: WriterSchema,
       name: "weekly_headline",
       system:
-        "You write the Monday growth report for a small business owner with no marketing background. Use only the facts given. Never state that something caused a change unless an item is labelled causal. Plain everyday words, no jargon (say \"business profile\" and \"facts\", never \"Business Twin\" or \"claims\"), no hype. The next test must be one concrete action they can take this week in Merismos; if there's little data, it's the next unfinished step (add customer reviews, compare competitors, check AI search, connect Facebook ads).",
+        "You write the Monday growth report for a small business owner with no marketing background. Use only the facts given. Never state that something caused a change unless an item is labelled causal. Plain everyday words, no jargon (say \"business profile\" and \"facts\", never \"Business Twin\" or \"claims\"), no hype. The next test must be one concrete action they can take this week in Merismos; if there's little data, it's the next unfinished step (add customer reviews, compare competitors, check AI search, connect Facebook or Google ads).",
       prompt: `This week's facts:\n${JSON.stringify(sections, null, 1)}\n\nWrite the headline and choose the one next test.`,
       effort: "low",
       maxTokens: 1500,

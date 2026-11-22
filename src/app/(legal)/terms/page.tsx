@@ -31,7 +31,7 @@ export default async function TermsPage() {
       <p>You own what you add to Merismos and the results it produces for you. You give us permission to process it only to provide the service, as described in our <a href="/privacy">privacy policy</a>.</p>
 
       <h2>Third-party services</h2>
-      <p>Merismos connects to services such as Meta, HubSpot, xAI, Anthropic, Resend, Slack, Microsoft Teams and Google Chat. Their own terms apply to your use of them, and we aren&rsquo;t responsible for their availability or changes they make.</p>
+      <p>Merismos connects to services such as Meta, Google, HubSpot, xAI, Anthropic, Resend, Slack, Microsoft Teams and Google Chat. Their own terms apply to your use of them, and we aren&rsquo;t responsible for their availability or changes they make.</p>
 
       <h2>Availability and liability</h2>
       <p>We work to keep Merismos running and accurate, but it is provided &ldquo;as is&rdquo;. To the extent the law allows, we aren&rsquo;t liable for indirect losses, such as lost profits or ad spend, arising from your use of it.</p>

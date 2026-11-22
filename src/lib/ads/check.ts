@@ -4,10 +4,20 @@ import { getConnection, markExpired, type Connection } from "@/lib/data/connecti
 import { HubSpotError, salesSummary } from "@/lib/sales/hubspot";
 import { hubspotTokenFor } from "@/lib/sales/hubspot-auth";
 import { auditCampaigns, summarise } from "./audit.ts";
-import { campaignsWithStats, MetaError, metaApp } from "./meta.ts";
-import type { AdsCheck } from "./types.ts";
+import { googleApp, googleCampaignsWithStats, GoogleAdsError, parseAccountId } from "./google.ts";
+import { googleAccessToken } from "./google-auth.ts";
+import { campaignsWithStats, MetaError, metaApp, spendByPlacement } from "./meta.ts";
+import type { AdsCheck, Campaign } from "./types.ts";
 
-/** Everything the Ads screen needs about Meta, in one of a few plain states. */
+/** The ad platforms Merismos can connect to today. */
+export type LiveAdPlatform = "meta" | "google";
+
+export const PLATFORM_NAMES: Record<LiveAdPlatform, { short: string; full: string; counter: string }> = {
+  meta: { short: "Facebook", full: "Facebook and Instagram", counter: "Facebook" },
+  google: { short: "Google Ads", full: "Google", counter: "Google Ads" },
+};
+
+/** Everything the Ads screen needs about one platform, in one of a few plain states. */
 export type AdsState =
   | { state: "not-set-up" }
   | { state: "needs-migration" }
@@ -22,23 +32,47 @@ export function moneyFormatter(currency: string): (amount: number) => string {
   return (amount: number) => format.format(amount);
 }
 
-export async function metaAdsState(supabase: SupabaseClient, workspaceId: string, days = 30): Promise<AdsState> {
-  if (!metaApp()) return { state: "not-set-up" };
+export function platformReady(platform: LiveAdPlatform): boolean {
+  return platform === "meta" ? metaApp() !== null : googleApp() !== null;
+}
+
+type Loaded = { campaigns: Campaign[]; placements?: AdsCheck["placements"] };
+
+/** The campaigns (with numbers) of a connected account. */
+async function loadCampaigns(supabase: SupabaseClient, workspaceId: string, platform: LiveAdPlatform, connection: Connection, token: string, days: number): Promise<Loaded> {
+  const accountId = connection.accountId!;
+  if (platform === "meta") {
+    const [campaigns, placements] = await Promise.all([
+      campaignsWithStats(token, accountId, connection.currency ?? "USD", days),
+      // The Facebook / Instagram split is a nice-to-have: never fail the page for it.
+      spendByPlacement(token, accountId, days).catch(() => undefined),
+    ]);
+    return { campaigns, placements };
+  }
+  const ref = parseAccountId(accountId);
+  if (!ref) throw new GoogleAdsError("The saved Google Ads account looks wrong. Pick it again.");
+  const access = await googleAccessToken(supabase, workspaceId, { token, tokenExpiresAt: connection.tokenExpiresAt });
+  return { campaigns: await googleCampaignsWithStats(access, ref, days) };
+}
+
+export async function adsState(supabase: SupabaseClient, workspaceId: string, platform: LiveAdPlatform, days = 30): Promise<AdsState> {
+  if (!platformReady(platform)) return { state: "not-set-up" };
   let found;
   try {
-    found = await getConnection(supabase, workspaceId, "meta");
+    found = await getConnection(supabase, workspaceId, platform);
   } catch (error) {
     if (error instanceof CryptoKeyError) return { state: "not-connected" };
     throw error;
   }
   if (!found.connection) return found.setupNeeded ? { state: "needs-migration" } : { state: "not-connected" };
   const { connection, token } = found;
-  if (connection.status === "expired") return { state: "expired", connection, message: "Your Facebook connection has expired." };
+  const name = PLATFORM_NAMES[platform].short;
+  if (connection.status === "expired") return { state: "expired", connection, message: `Your ${name} connection has expired.` };
   if (!connection.accountId) return { state: "choose-account", connection };
 
   const currency = connection.currency ?? "USD";
   try {
-    const campaigns = await campaignsWithStats(token, connection.accountId, currency, days);
+    const { campaigns, placements } = await loadCampaigns(supabase, workspaceId, platform, connection, token, days);
     let sales: AdsCheck["sales"] = null;
     let salesNote: string | undefined;
     try {
@@ -53,25 +87,31 @@ export async function metaAdsState(supabase: SupabaseClient, workspaceId: string
       connection,
       check: {
         mode: "live",
-        platform: "meta",
+        platform,
         accountId: connection.accountId,
         accountName: connection.accountName ?? connection.accountId,
         currency,
         days,
         checkedAt: new Date().toISOString(),
-        campaigns,
+        campaigns: campaigns.map(({ budgetResource: _budget, ...campaign }: Campaign & { budgetResource?: string | null }) => campaign),
         summary: summarise(campaigns),
         findings: auditCampaigns(campaigns, moneyFormatter(currency)),
         sales,
         salesNote,
+        placements,
       },
     };
   } catch (error) {
-    if (error instanceof MetaError && error.expired) {
-      await markExpired(supabase, workspaceId, "meta");
+    if ((error instanceof MetaError || error instanceof GoogleAdsError) && error.expired) {
+      await markExpired(supabase, workspaceId, platform);
       return { state: "expired", connection, message: error.message };
     }
-    if (error instanceof MetaError) return { state: "error", connection, message: error.message };
+    if (error instanceof MetaError || error instanceof GoogleAdsError || error instanceof CryptoKeyError) return { state: "error", connection, message: error.message };
     throw error;
   }
+}
+
+/** Kept for callers that only know about Facebook. */
+export function metaAdsState(supabase: SupabaseClient, workspaceId: string, days = 30): Promise<AdsState> {
+  return adsState(supabase, workspaceId, "meta", days);
 }

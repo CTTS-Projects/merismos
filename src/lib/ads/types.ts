@@ -61,6 +61,8 @@ export type AdsCheck = {
   findings: Finding[];
   sales: SalesSummary | null;
   salesNote?: string;
+  /** Meta only: spend split by app (Facebook, Instagram, …). */
+  placements?: { name: string; spend: number }[];
 };
 
 export type AdDraft = {

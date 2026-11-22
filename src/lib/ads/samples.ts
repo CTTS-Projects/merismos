@@ -24,6 +24,7 @@ export function sampleAdsCheck(): AdsCheck {
     summary: summarise(campaigns),
     findings: auditCampaigns(campaigns, money),
     sales: { days: 30, newContacts: 71, fromPaidSocial: 48, wonDeals: 6, wonAmount: 14400, currency: "USD" },
+    placements: [{ name: "Facebook", spend: 2290 }, { name: "Instagram", spend: 1410 }],
   };
 }
 
