@@ -74,6 +74,7 @@ export function AppShell({
         })}
         <span className="nav-divider" aria-hidden="true" />
         <NavLink href="/ads" label="Ads" icon="megaphone" active={pathname === "/ads"} close={close} />
+        <NavLink href="/outreach" label="Outreach" icon="send" active={pathname === "/outreach"} close={close} />
         <NavLink href="/content" label="Content" icon="pen" active={pathname === "/content"} close={close} />
         <NavLink href="/best-seller" label="Best-seller plan" icon="trophy" active={pathname === "/best-seller"} close={close} />
         <NavLink href="/guide" label="Help" icon="help" active={pathname === "/guide" || pathname === "/planner"} close={close} />

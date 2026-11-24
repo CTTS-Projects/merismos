@@ -48,7 +48,7 @@ This document walks through everything that works today, as user stories, in the
 - **Spend and results per day**: a chart of the last 30 days across every connected ad platform. Hover, or use the arrow keys, to read any day; "Show the numbers" opens the table.
 - **Where the money goes**: spend per platform, or the biggest campaigns, with the cheapest results in red.
 - **What to do with your ads**: how many campaigns to pause, revise or give more money, and the top three.
-- **Best-seller readiness**: eight checks of what's in place (see section 9).
+- **Best-seller readiness**: eight checks of what's in place (see section 7).
 - **Trending in your market** and **Why customers buy**: the latest from Content and Customers.
 
 Before anything is connected, Home shows clearly labelled example numbers.
@@ -183,9 +183,73 @@ Every decision lists 2–4 reasons with the numbers behind them, for example: "$
 
 ---
 
-## 5. Content
+## 5. Outreach
 
-**Story 5.1: See what's working in my market right now**
+**Story 5.1: Send from my own mailboxes**
+*As an owner, I want cold emails to go out from my own mailboxes, so replies come to me and my main domain stays safe.*
+
+- The owner connects **their own Instantly** account by pasting an Instantly API key. Merismos checks it, shows every mailbox with its warm-up score, and says plainly which ones can't send and why (for example "Warm-up is paused" or "Too many bounces").
+- Instantly does the sending: it warms mailboxes up, protects against bounces and adds the one-click unsubscribe header Gmail and Yahoo require.
+- The key is stored encrypted for that workspace only. Disconnect forgets it and changes nothing in Instantly.
+
+**Story 5.2: Find the right people to email**
+*As an owner, I want a list of people who match my buyer, so I'm not emailing strangers at random.*
+
+- **Find people** (with the owner's own Apollo account): job titles, seniority (owner, founder, C-suite, VP, head of, director, manager), where they are, company size and what their company does. The buyer from Your business is shown as a reminder.
+- Search is free. Only people with a verified email are shown. The owner ticks who they want and presses **Get emails**, about one Apollo credit per email found. Emails Apollo can't verify are dropped.
+- **Paste my own list** works without Apollo: one person per line, or a CSV with a header row (email, first name, last name, company, website, title).
+- Repeats, anyone on the do-not-email list and the owner's own domain are removed automatically. Up to 500 people per campaign. The list saves as the owner goes, so a reload never wastes credits.
+
+**Story 5.3: Get emails written for me**
+*As an owner, I want short, honest emails written from what's true about my business, so I don't sound like spam.*
+
+- **Write my emails** writes a first email and two follow-ups (3 and 4 days later) from approved facts, customers' own words and the angles competitors leave open. About 20 seconds and 1 cent.
+- The rules: under 110 words, one small ask, no pretending to know the person, no hype, no tracking links. `{{firstName}}` and `{{companyName}}` are filled in for each person. Follow-ups go as replies in the same thread.
+- Every email is editable. Placeholders Instantly can't fill are flagged, and so are any facts that aren't approved.
+- Merismos adds the owner's name, company, postal address and "If you'd rather not hear from me, reply \"no\" and I won't email you again." under every email.
+
+**Story 5.4: Check everything, then say yes**
+*As an owner, I want a checklist before anything is sent, so I can't send something broken or unlawful by mistake.*
+
+- The owner picks the mailboxes, emails per mailbox a day (10, 20 or 30), and the time zone. Emails go Monday to Friday, 9am to 5pm in that zone. Merismos says how many working days it takes to reach everyone.
+- The checklist must pass: Instantly connected; every chosen mailbox able to send; people on the list; the first email has a subject and no broken placeholders; name and postal address present; and a tick for "These are business contacts I'm allowed to email where they live, and I'll honour every request to stop". A cool mailbox (warm-up under 90) and unapproved facts are warnings.
+- **Start sending** asks once more in plain words ("Start sending to 48 people from 2 mailboxes? Up to 40 emails a day, on weekdays."). Only **Yes, start sending** creates the campaign in Instantly, adds the people and starts it. Anyone already in that Instantly workspace is skipped, so nobody gets two sequences.
+- Open and click tracking stay off (better delivery, more privacy). Sending stops for a person as soon as they reply, and for their whole company once anyone there replies.
+
+**Story 5.5: Know how each campaign is doing, and what to do**
+*As an owner, I want each campaign's numbers and a plain next step, so I know when to stop, change or keep going.*
+
+- Each campaign shows people, emailed, replied (with the rate), bounced and asked to stop, read from Instantly every couple of minutes.
+- A one-line decision, red when it needs acting on first:
+
+| When | What Merismos says |
+|---|---|
+| Fewer than 30 people emailed | Too early to judge |
+| Over 3% bounced | Pause it: bounces hurt every mailbox you send from |
+| Over 2% asked to stop | Pause it and pick people closer to your buyer |
+| Under 1% replied after 100 people | Write a new first email or try a different group |
+| 5% or more replied | Strong: keep going and add more people like these |
+| Instantly stopped it (bounce protection, unhealthy mailboxes) | Open Instantly to fix it |
+
+- **Pause** and **Resume** per campaign, and **Pause all sending** for everything at once. Each asks first and is logged.
+
+**Story 5.6: Answer replies quickly**
+*As an owner, I want replies sorted with an answer ready, so interested people hear back the same day.*
+
+- **Replies** reads the campaign's replies from Instantly and sorts them: interested, has a question, not now, wrong person, not interested, asked to stop, out of office. Interested people and questions come first.
+- Replies worth answering get a suggested answer, using only approved facts and the owner's booking link. The owner edits it and presses **Send this answer**; it goes from the same mailbox, in the same thread.
+- **Anyone who asks to stop is added to the do-not-email list and to Instantly's block list straight away**, so no campaign emails them again.
+
+**Story 5.7: Keep people off every list**
+*As an owner, I want a list of people and companies never to email, such as customers and competitors.*
+
+- The **Do-not-email list** takes emails and whole domains. Saving it also adds new entries to Instantly's block list.
+
+---
+
+## 6. Content
+
+**Story 6.1: See what's working in my market right now**
 *As an owner, I want to see the posts my buyers are engaging with and what my competitors are posting, so my content rides real interest instead of guesses.*
 
 - Filters:
@@ -199,12 +263,12 @@ Every decision lists 2–4 reasons with the numbers behind them, for example: "$
   - **formats that work right now**.
 - Every link was returned by the search itself; Merismos drops any link it can't trace back.
 
-**Story 5.2: Get one standout piece made for my product**
+**Story 6.2: Get one standout piece made for my product**
 *As an owner, I want one piece of content tailored to my business that rides what's trending, so I have something worth posting this week.*
 
 - **Your piece for this week**: the hook, the full post or script, the call to action, which trend or competitor gap it rides on, and why it should work. Copy in one click.
 
-**Story 5.3: Get a week of content around it**
+**Story 6.3: Get a week of content around it**
 *As an owner, I want the same idea adapted for each channel, with a posting plan, so I'm not starting from a blank page every day.*
 
 - **Built around it**: five to seven ready-to-post pieces (for example an X post, a LinkedIn post, an Instagram carousel, a TikTok script, an email, a blog outline and an ad), plus **this week's posting plan** by day.
@@ -213,9 +277,9 @@ Every decision lists 2–4 reasons with the numbers behind them, for example: "$
 
 ---
 
-## 6. Best-seller plan
+## 7. Best-seller plan
 
-**Story 6.1: Know what's in place to sell well**
+**Story 7.1: Know what's in place to sell well**
 *As an owner, I want a checklist of what makes a product sell, so I can see the gaps.*
 
 - **Readiness**, eight checks:
@@ -230,7 +294,7 @@ Every decision lists 2–4 reasons with the numbers behind them, for example: "$
 
   Each open check links to the page that fixes it.
 
-**Story 6.2: Get a plan to become the product people pick**
+**Story 7.2: Get a plan to become the product people pick**
 *As an owner, I want a plain plan built from all my evidence, so I know how to make mine the obvious choice.*
 
 The plan covers:
@@ -246,19 +310,20 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
 
 ---
 
-## 7. Help
+## 8. Help
 
-**Story 7.1: Get answers without asking anyone**
+**Story 8.1: Get answers without asking anyone**
 *As an owner, I want answers to common questions in one place.*
 
-- Help lists the six steps, then plain answers on approvals, connecting each ad platform, costs, Content, the ad decisions and the Best-seller plan. The **test calculator** (is my A/B test big enough?) is linked from there.
+- Help lists the six steps, then plain answers on approvals, connecting each ad platform, Outreach, costs, Content, the ad decisions and the Best-seller plan. The **test calculator** (is my A/B test big enough?) is linked from there.
 
 ---
 
-## 8. Trust, built in
+## 9. Trust, built in
 
 - **Facts**: only approved facts are stated; quotes are checked word for word; anything unapproved is flagged.
-- **Changes**: nothing changes in an ad account without "Yes, do it"; budgets move by at most half; every change is logged.
+- **Changes**: nothing changes in an ad account without "Yes, do it"; budgets move by at most half; no email is sent without "Yes, start sending"; every change is logged.
+- **Email**: your name, postal address and a way to say no on every email; requests to stop are honoured automatically; nobody gets two sequences; only verified emails from Apollo.
 - **Privacy**:
   - Each workspace's data is walled off by the database.
   - Platform connections are encrypted.
@@ -270,14 +335,14 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
 
 ---
 
-## 9. For you, running Merismos
+## 10. For you, running Merismos
 
-**Story 9.1: Ship without touching the database**
+**Story 10.1: Ship without touching the database**
 *As the platform owner, I want database changes to apply themselves, so I never paste SQL.*
 
 - Every production deploy runs any new files in `supabase/migrations/` first, once each, in order. Preview deploys skip it. A failure stops the deploy and the live site keeps running.
 
-**Story 9.2: Your keys, and your customers' accounts**
+**Story 10.2: Your keys, and your customers' accounts**
 *As the platform owner, I want to know what my keys do, and what my customers bring themselves.*
 
 - **App keys** (Meta, Google, TikTok, X, HubSpot):
@@ -287,13 +352,16 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
 - **Service keys** (xAI, Firecrawl, Resend):
   - Merismos uses these on your account for everyone, so AI research, website reading and summary emails are billed to you.
   - Price your plans with that in mind.
+- **Customers' own keys** (Instantly, Apollo): for outreach there's no Merismos app to approve. Each customer pastes their own Instantly key (and Apollo key if they want it) on the Outreach screen, and pays for those plans themselves. You add nothing.
 - **Approvals** decide who can connect. Until each platform approves the app, only people you add as testers can connect: Meta app roles, Google test users, TikTok and X while in review.
 
 ---
 
-## 10. Not built yet, and current limits
+## 11. Not built yet, and current limits
 
-- **LinkedIn Ads and Microsoft Ads**: waiting on platform approvals. Email outreach (Apollo, Instantly, Cal.com) is planned.
+- **LinkedIn Ads and Microsoft Ads**: waiting on platform approvals.
+- **Outreach**: one email version per step (no A/B variants yet), meetings are booked through the owner's own booking link rather than counted from Cal.com, and HubSpot contacts aren't yet checked before emailing (add customers to the do-not-email list for now).
+- **Instantly's weekdays**: Instantly numbers days from Sunday; check the schedule on the first campaign in Instantly shows Monday to Friday.
 - **Outside customers on ad platforms**: each platform must approve the app first.
   - **Meta**: App Review for advanced access.
   - **Google**: OAuth verification, then Basic or Standard access. Explorer access allows 2,880 operations a day across all customers.

@@ -20,6 +20,7 @@ export default async function PrivacyPage() {
         <li><strong>Your business information:</strong> the public pages of the website you ask us to read, and the profile, facts and research we produce from them.</li>
         <li><strong>Files and text you add:</strong> such as customer reviews, call notes or support messages you upload for research.</li>
         <li><strong>Ad account data, if you connect it:</strong> when you connect Facebook and Instagram ads, Google Ads, TikTok ads or X ads, we read your ad accounts, campaigns, budgets and results (spend, clicks, leads or conversions) using the permissions you grant. We only change a campaign when you press &ldquo;Yes&rdquo; on a suggestion.</li>
+        <li><strong>Outreach data, if you use it:</strong> the business contacts you choose to email (name, work email, job title and company, from your own list or your own Apollo account), the emails you approve, and the replies to them. Emails are sent from your own mailboxes through your own Instantly account. Once a campaign starts, the contact list is kept in your Instantly account, not by us.</li>
         <li><strong>CRM data, if you connect it:</strong> counts of new contacts and won deals from HubSpot, to work out what a customer costs.</li>
         <li><strong>Early-access requests:</strong> the email address and website you leave on merismos.io, used only to reply to you.</li>
         <li><strong>Basic technical data:</strong> logs our hosting provider keeps to run the service securely.</li>
@@ -35,6 +36,7 @@ export default async function PrivacyPage() {
         <li>xAI or Anthropic (AI analysis of the material you provide). Requests to xAI are sent with storage turned off.</li>
         <li>Firecrawl (reading public web pages), when enabled.</li>
         <li>Meta, Google, TikTok, X and HubSpot, only when you connect them, to read the data described above.</li>
+        <li>Instantly (sending your outreach emails) and Apollo (finding business contacts), only when you connect your own accounts.</li>
         <li>Resend (sending email), for your weekly summary and replies to early-access requests.</li>
         <li>Slack, Microsoft Teams or Google Chat, only if you choose to send your weekly summary there.</li>
       </ul>
@@ -50,7 +52,7 @@ export default async function PrivacyPage() {
 
       <h2>Your choices</h2>
       <ul>
-        <li>Disconnect any ad platform at any time from the Ads screen. You can also remove Merismos in your Facebook settings under Business Integrations, in your Google Account under Third-party apps and services, in TikTok for Business, or in your X settings under Connected apps.</li>
+        <li>Disconnect any ad platform at any time from the Ads screen, and Instantly or Apollo from the Outreach screen. You can also remove Merismos in your Facebook settings under Business Integrations, in your Google Account under Third-party apps and services, in TikTok for Business, or in your X settings under Connected apps.</li>
         <li>Ask for a copy of your data, a correction, or deletion by emailing <a href={`mailto:${email}`}>{email}</a>. See <a href="/data-deletion">how to delete your data</a>.</li>
       </ul>
 

@@ -22,6 +22,7 @@ export default async function TermsPage() {
         <li>Nothing is changed in your ad accounts, and nothing is sent to anyone, without your approval.</li>
         <li>You&rsquo;re responsible for checking drafts, ads and claims before you use them, and for following the advertising rules of each platform and the law where you advertise.</li>
         <li>Only connect accounts you&rsquo;re allowed to manage.</li>
+        <li>If you use Outreach, only add people you&rsquo;re allowed to email, and follow the email laws where they are (for example CAN-SPAM in the US, PECR in the UK and GDPR in the EU). Merismos puts your name, postal address and a way to say no on every email, and stops emailing anyone who asks.</li>
       </ul>
 
       <h2>Acceptable use</h2>
@@ -31,7 +32,7 @@ export default async function TermsPage() {
       <p>You own what you add to Merismos and the results it produces for you. You give us permission to process it only to provide the service, as described in our <a href="/privacy">privacy policy</a>.</p>
 
       <h2>Third-party services</h2>
-      <p>Merismos connects to services such as Meta, Google, TikTok, X, HubSpot, xAI, Anthropic, Resend, Slack, Microsoft Teams and Google Chat. Their own terms apply to your use of them, and we aren&rsquo;t responsible for their availability or changes they make.</p>
+      <p>Merismos connects to services such as Meta, Google, TikTok, X, HubSpot, Instantly, Apollo, xAI, Anthropic, Resend, Slack, Microsoft Teams and Google Chat. Their own terms apply to your use of them, and we aren&rsquo;t responsible for their availability or changes they make.</p>
 
       <h2>Availability and liability</h2>
       <p>We work to keep Merismos running and accurate, but it is provided &ldquo;as is&rdquo;. To the extent the law allows, we aren&rsquo;t liable for indirect losses, such as lost profits or ad spend, arising from your use of it.</p>

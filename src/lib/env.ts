@@ -30,9 +30,6 @@ export function integrationStatus() {
     anthropic: value("ANTHROPIC_API_KEY") !== undefined,
     firecrawl: value("FIRECRAWL_API_KEY") !== undefined,
     hubspot: value("HUBSPOT_SERVICE_KEY") !== undefined || Boolean(value("HUBSPOT_CLIENT_ID") && value("HUBSPOT_CLIENT_SECRET")),
-    apollo: value("APOLLO_API_KEY") !== undefined,
-    instantly: value("INSTANTLY_API_KEY") !== undefined,
-    cal: value("CAL_API_KEY") !== undefined,
     xai: value("XAI_API_KEY") !== undefined,
     email: value("RESEND_API_KEY") !== undefined && value("EMAIL_FROM") !== undefined,
   };

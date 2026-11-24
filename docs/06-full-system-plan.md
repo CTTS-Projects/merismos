@@ -65,7 +65,7 @@ Verdicts:
 
 | Source | Workflow | What Merismos does | Verdict |
 |---|---|---|---|
-| Explee 4–7 | Cold email | Prospects from a licensed data partner (Apollo) are verified and suppressed where needed, then written to and sent through Instantly. Replies are sorted by type. Meetings book through Cal.com, and everything syncs to HubSpot. | **With access** |
+| Explee 4–7 | Cold email | Prospects from a licensed data partner (Apollo) are verified and suppressed where needed, then written to and sent through Instantly. Replies are sorted by type. Meetings book through Cal.com, and everything syncs to HubSpot. | **Built 24 Nov 2026**: each business connects its own Instantly (sending) and Apollo (finding people); replies are sorted with suggested answers; meetings book through the owner's own link. HubSpot sync and Cal.com counting are still to do |
 | Thread 1 + Explee 8 | Ads agent | Google and Meta first, then LinkedIn, TikTok and X, then Microsoft. The thread's rules become settings you control; examples are listed below this table. Every action, with its reason, goes to Slack and the audit log. Each rule starts as a proposal you approve, and can run on its own once you trust it, always inside a daily cap and with a stop button. | **With access**, Adapted |
 | Thread 9 | Lifecycle email | The B2B version: onboarding for signups and trials, prompts to start using the product, "gone quiet" emails, and follow-up after demos. Runs through Klaviyo, Customer.io or HubSpot. A 10% holdout group never receives the flows, so their added revenue can be measured. | **With access**, Adapted |
 

@@ -1,0 +1,115 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { connectApollo, connectInstantly, disconnectOutreachTool } from "@/app/actions/outreach";
+import { Icon } from "@/components/icon";
+import type { ToolState } from "@/lib/outreach/connection";
+import type { Mailbox } from "@/lib/outreach/types";
+
+/**
+ * Connecting the workspace's own Instantly (to send) and Apollo (to find
+ * people). Each business uses its own accounts and pays its own plans; the
+ * key is checked, then stored encrypted.
+ */
+
+const TOOLS = {
+  instantly: {
+    title: "Send with Instantly",
+    pitch: "Emails go out from your own mailboxes in Instantly, which warms them up and handles bounces and unsubscribes.",
+    where: "In Instantly: Settings → Integrations → API keys → Create API key. Choose the \"all:all\" scope.",
+    connect: connectInstantly,
+  },
+  apollo: {
+    title: "Find people with Apollo",
+    pitch: "Optional. Search Apollo's database by job, place and company size. Or paste your own list instead.",
+    where: "In Apollo: Settings → Integrations → API Keys → Create new key. Turn on People API Search and Bulk People Enrichment.",
+    connect: connectApollo,
+  },
+} as const;
+
+export function ToolCard({ tool, state, live, mailboxes = [], error }: { tool: keyof typeof TOOLS; state: ToolState; live: boolean; mailboxes?: Mailbox[]; error?: string | null }) {
+  const info = TOOLS[tool];
+  const [key, setKey] = useState("");
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pending, startTransition] = useTransition();
+  const ready = mailboxes.filter((mailbox) => mailbox.ready).length;
+
+  function connect() {
+    startTransition(async () => {
+      if (!live) {
+        setMessage({ ok: true, text: "Example only: sign in to connect your own account." });
+        return;
+      }
+      const result = await info.connect(key);
+      setMessage(result.ok ? { ok: true, text: result.message } : { ok: false, text: result.error });
+      if (result.ok) setKey("");
+    });
+  }
+
+  function disconnect() {
+    startTransition(async () => {
+      if (!live) return;
+      const result = await disconnectOutreachTool(tool);
+      setMessage(result.ok ? { ok: true, text: result.message } : { ok: false, text: result.error });
+    });
+  }
+
+  return (
+    <section className="card tool-card">
+      <div className="tool-card-head">
+        <h2>{info.title}</h2>
+        {state === "connected" ? <span className="status-pill status-accent">Connected</span> : state === "expired" ? <span className="status-pill status-strong">Reconnect</span> : null}
+      </div>
+      {state === "connected" ? (
+        <>
+          {tool === "instantly" ? (
+            mailboxes.length ? (
+              <>
+                <p className="muted">{ready} of {mailboxes.length} mailbox{mailboxes.length === 1 ? "" : "es"} can send.</p>
+                <ul className="mailbox-list">
+                  {mailboxes.slice(0, 6).map((mailbox) => (
+                    <li key={mailbox.email} className={mailbox.ready ? "" : "is-off"}>
+                      <span>{mailbox.email}</span>
+                      <small>{mailbox.problem ?? (mailbox.warmupScore !== null ? `Warm-up ${mailbox.warmupScore}` : "Ready")}</small>
+                    </li>
+                  ))}
+                  {mailboxes.length > 6 ? <li className="muted">and {mailboxes.length - 6} more</li> : null}
+                </ul>
+              </>
+            ) : (
+              <p className="muted">No mailboxes yet. Add one in Instantly (Email accounts → Add new) and let it warm up for two weeks before sending.</p>
+            )
+          ) : (
+            <p className="muted">Searching is free. Each email found uses one credit from your Apollo plan.</p>
+          )}
+          {error ? <p className="form-error" role="alert">{error}</p> : null}
+          <div className="tool-actions">
+            <button type="button" className="button button-small" onClick={disconnect} disabled={pending}>Disconnect</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="muted">{state === "expired" ? "This key stopped working. Paste a new one." : info.pitch}</p>
+          <div className="add-row key-row">
+            <input
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              value={key}
+              maxLength={400}
+              placeholder={`Your ${tool === "instantly" ? "Instantly" : "Apollo"} API key`}
+              aria-label={`${tool === "instantly" ? "Instantly" : "Apollo"} API key`}
+              onChange={(event) => setKey(event.target.value)}
+              onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); connect(); } }}
+            />
+            <button type="button" className="button button-primary button-small" onClick={connect} disabled={pending || (live && key.trim().length < 10)}>
+              {pending ? "Checking…" : "Connect"}
+            </button>
+          </div>
+          <p className="form-help">{info.where} Your key is stored encrypted and only used for this workspace.</p>
+        </>
+      )}
+      {message ? <p className={message.ok ? "form-success" : "form-error"} role={message.ok ? "status" : "alert"}>{message.ok ? <Icon name="check" size={14} /> : null}{message.text}</p> : null}
+    </section>
+  );
+}
