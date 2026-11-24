@@ -26,7 +26,8 @@ export type StructuredRequest<S extends z.ZodType> = {
   tooLong?: string;
 };
 
-export type SearchRequest = { system?: string; prompt: string; maxTokens?: number };
+/** `x: true` also searches posts on X (Grok only; Claude searches the web). */
+export type SearchRequest = { system?: string; prompt: string; maxTokens?: number; x?: boolean };
 
 export type Citation = { url: string; title: string };
 

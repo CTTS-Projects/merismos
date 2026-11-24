@@ -30,6 +30,31 @@ function firstPresent(actions: MetaAction[] | undefined, types: string[]): numbe
   return 0;
 }
 
+/** Leads plus purchases from one Meta insights row's actions. */
+export function metaResults(actions: MetaAction[] | undefined): number {
+  return firstPresent(actions, LEAD_TYPES) + firstPresent(actions, PURCHASE_TYPES);
+}
+
+/**
+ * The last `days` days, oldest first, with a zero for any day the platform
+ * left out (no spend that day). `today` is a YYYY-MM-DD date. Pure.
+ */
+export function fillDays(points: { date: string; spend: number; results: number }[], days: number, today = new Date().toISOString().slice(0, 10)): { date: string; spend: number; results: number }[] {
+  const byDate = new Map<string, { spend: number; results: number }>();
+  for (const point of points) {
+    const current = byDate.get(point.date) ?? { spend: 0, results: 0 };
+    byDate.set(point.date, { spend: current.spend + point.spend, results: current.results + point.results });
+  }
+  const end = Date.parse(`${today}T00:00:00Z`);
+  const filled = [];
+  for (let offset = days - 1; offset >= 0; offset -= 1) {
+    const date = new Date(end - offset * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const value = byDate.get(date) ?? { spend: 0, results: 0 };
+    filled.push({ date, spend: Math.round(value.spend * 100) / 100, results: Math.round(value.results) });
+  }
+  return filled;
+}
+
 /** Joins Meta's campaign list with its insights rows. */
 export function toCampaigns(rows: MetaCampaignRow[], insights: MetaInsightRow[], currency: string): Campaign[] {
   const byId = new Map(insights.map((row) => [row.campaign_id, row]));

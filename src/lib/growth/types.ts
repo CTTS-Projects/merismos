@@ -1,0 +1,56 @@
+import type { Citation, RunMeta } from "../research/types.ts";
+
+/** Shapes for the Content and Best-seller plan screens. */
+
+// --- Content: what's working, then pieces made for you ----------------------
+
+export type TrendItem = { title: string; platform: string; what: string; whyItWorks: string; link: string | null };
+export type CompetitorPost = { competitor: string; platform: string; what: string; angle: string; whyItWorks: string; link: string | null };
+export type FormatIdea = { name: string; why: string };
+
+/** The one piece made for your product, riding what's working now. */
+export type HeroPiece = {
+  title: string;
+  channel: string;
+  format: string;
+  hook: string;
+  body: string;
+  callToAction: string;
+  ridesOn: string;
+  whyItShouldWork: string;
+  claimsUsed: string[];
+  unapproved: string[];
+};
+
+/** A piece built around the hero, for one channel. */
+export type ContentPiece = { channel: string; format: string; title: string; body: string; claimsUsed: string[]; unapproved: string[] };
+
+export type ContentResearch = RunMeta & {
+  company: string;
+  focus: string;
+  trends: TrendItem[];
+  competitorPosts: CompetitorPost[];
+  formats: FormatIdea[];
+  hero: HeroPiece;
+  pieces: ContentPiece[];
+  plan: { day: string; channel: string; piece: string }[];
+  sources: Citation[];
+};
+
+// --- Best-seller plan -------------------------------------------------------
+
+export type ReadinessItem = { key: string; label: string; done: boolean; href: string; detail: string };
+
+export type BestSellerPlan = RunMeta & {
+  company: string;
+  promise: { line: string; why: string };
+  bestCustomers: { who: string; why: string };
+  offer: { idea: string; why: string }[];
+  proof: { what: string; source: string }[];
+  objections: { objection: string; answer: string }[];
+  channels: { channel: string; why: string; nextStep: string }[];
+  pricing: { idea: string; why: string }[];
+  thisWeek: { action: string; why: string; where: string }[];
+  /** What the plan was built from, so the reader knows how much to trust it. */
+  basedOn: string[];
+};

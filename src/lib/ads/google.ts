@@ -1,5 +1,5 @@
-import { minorUnit } from "./audit.ts";
-import type { Campaign } from "./types.ts";
+import { fillDays, minorUnit } from "./audit.ts";
+import type { Campaign, DailyPoint } from "./types.ts";
 
 /**
  * Google Ads API over plain REST. Since 9 Sept 2026 there's no developer
@@ -296,6 +296,17 @@ export async function googleCampaignsWithStats(token: string, ref: GoogleAccount
     ),
   ]);
   return toGoogleCampaigns(rows, metrics);
+}
+
+/** Spend and conversions per day for the whole account. */
+export async function googleDailyStats(token: string, ref: GoogleAccountRef, days = 30): Promise<DailyPoint[]> {
+  const range = days <= 7 ? "LAST_7_DAYS" : days <= 14 ? "LAST_14_DAYS" : "LAST_30_DAYS";
+  const rows = await search<{ segments?: { date?: string }; metrics?: { costMicros?: string; conversions?: number } }>(
+    token,
+    ref,
+    `SELECT segments.date, metrics.cost_micros, metrics.conversions FROM customer WHERE segments.date DURING ${range}`,
+  );
+  return fillDays(rows.map((row) => ({ date: row.segments?.date ?? "", spend: Number(row.metrics?.costMicros ?? 0) / 1_000_000, results: Number(row.metrics?.conversions ?? 0) })), days);
 }
 
 export async function setGoogleCampaignStatus(token: string, ref: GoogleAccountRef, campaignId: string, status: "ENABLED" | "PAUSED"): Promise<void> {

@@ -5,8 +5,10 @@ import { Icon } from "@/components/icon";
 import { CopyButton, Progress } from "@/components/research/shared";
 import type { AdDrafts } from "@/lib/ads/types";
 
-/** "Write new ads": drafts from approved facts and customers' words, ready to copy into Ads Manager. */
-export function AdDraftsTool({ initial, live }: { initial: AdDrafts | null; live: boolean }) {
+const WHERE = { meta: "Facebook Ads Manager", google: "Google Ads", tiktok: "TikTok Ads Manager", x: "X Ads" } as const;
+
+/** "Write new ads": drafts from approved facts and customers' words, in the format of the platform on screen. */
+export function AdDraftsTool({ initial, live, platform = "meta" }: { initial: AdDrafts | null; live: boolean; platform?: keyof typeof WHERE }) {
   const [result, setResult] = useState<AdDrafts | null>(initial);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -15,7 +17,7 @@ export function AdDraftsTool({ initial, live }: { initial: AdDrafts | null; live
     setWorking(true);
     setError(null);
     try {
-      const response = await fetch("/api/ads/drafts", { method: "POST" });
+      const response = await fetch("/api/ads/drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ platform }) });
       const body = (await response.json()) as AdDrafts & { error?: string };
       if (!response.ok || body.error) throw new Error(body.error ?? "Writing ads failed.");
       setResult(body);
@@ -31,7 +33,7 @@ export function AdDraftsTool({ initial, live }: { initial: AdDrafts | null; live
       <div className="card-header">
         <div>
           <h2>New ad ideas</h2>
-          <p>Written from the facts you approved and your customers&rsquo; own words. Copy one into Facebook Ads Manager to try it.</p>
+          <p>Written from the facts you approved and your customers&rsquo; own words, in {WHERE[platform]}&rsquo;s format. Copy one in to try it.</p>
         </div>
       </div>
       <div className="tool-body">

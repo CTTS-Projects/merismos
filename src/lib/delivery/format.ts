@@ -123,19 +123,19 @@ export function escapeHtml(value: string): string {
 export function emailContent(report: ReportContent, appUrl: string): { subject: string; html: string; text: string } {
   const font = "font-family:Helvetica,Arial,sans-serif;";
   const sections = report.sections
-    .map((section) => `<h3 style="${font}font-size:16px;margin:24px 0 8px;color:#121314">${escapeHtml(section.title)}</h3><ul style="${font}font-size:15px;line-height:1.55;color:#45484d;margin:0;padding-left:20px">${section.items.map((entry) => `<li style="margin:0 0 6px">${escapeHtml(entry.text)} <span style="color:#686c72">(${LABELS[entry.label]})</span></li>`).join("")}</ul>`)
+    .map((section) => `<h3 style="${font}font-size:16px;margin:24px 0 8px;color:#1b1512">${escapeHtml(section.title)}</h3><ul style="${font}font-size:15px;line-height:1.55;color:#47413e;margin:0;padding-left:20px">${section.items.map((entry) => `<li style="margin:0 0 6px">${escapeHtml(entry.text)} <span style="color:#6a6560">(${LABELS[entry.label]})</span></li>`).join("")}</ul>`)
     .join("");
   const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f5f5f3">
 <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e3e3e0;padding:32px">
-<p style="${font}font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#2f55d4;font-weight:700;margin:0 0 12px">Merismos · week of ${escapeHtml(report.weekOf)}</p>
-<h1 style="${font}font-size:24px;line-height:1.25;color:#121314;margin:0">${escapeHtml(report.headline)}</h1>
+<p style="${font}font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#b5321e;font-weight:700;margin:0 0 12px">Merismos · week of ${escapeHtml(report.weekOf)}</p>
+<h1 style="${font}font-size:24px;line-height:1.25;color:#1b1512;margin:0">${escapeHtml(report.headline)}</h1>
 ${sections}
-<div style="background:#2f55d4;color:#ffffff;padding:16px 18px;margin-top:28px">
+<div style="background:#b5321e;color:#ffffff;padding:16px 18px;margin-top:28px">
 <p style="${font}font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin:0 0 4px;opacity:.85">Do this next</p>
 <p style="${font}font-size:17px;font-weight:700;margin:0 0 4px">${escapeHtml(report.nextTest.title)}</p>
 <p style="${font}font-size:15px;line-height:1.5;margin:0">${escapeHtml(report.nextTest.why)}</p>
 </div>
-<p style="${font}font-size:14px;margin:24px 0 0"><a href="${escapeHtml(appUrl)}/reports" style="color:#2f55d4">Open Merismos</a></p>
+<p style="${font}font-size:14px;margin:24px 0 0"><a href="${escapeHtml(appUrl)}/reports" style="color:#b5321e">Open Merismos</a></p>
 </div></body></html>`;
   const text = [
     `Merismos weekly summary · week of ${report.weekOf}`,

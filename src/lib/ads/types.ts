@@ -17,6 +17,9 @@ export type Campaign = {
   frequency: number;
 };
 
+/** One day of an account: money spent and results counted (leads or conversions). */
+export type DailyPoint = { date: string; spend: number; results: number };
+
 export type AdsSummary = {
   spend: number;
   impressions: number;
@@ -63,6 +66,8 @@ export type AdsCheck = {
   salesNote?: string;
   /** Meta only: spend split by app (Facebook, Instagram, …). */
   placements?: { name: string; spend: number }[];
+  /** The last 30 days, one point per day, oldest first. Missing if the platform didn't answer. */
+  daily?: DailyPoint[];
 };
 
 export type AdDraft = {
@@ -76,6 +81,9 @@ export type AdDraft = {
 
 export type AdDrafts = {
   mode: "live" | "development";
+  platform?: "meta" | "google" | "tiktok" | "x";
+  /** Set when these drafts replace one campaign's ads. */
+  revise?: { campaignId: string; campaignName: string };
   createdAt: string;
   drafts: AdDraft[];
   usage?: { model: string; costUsd: number };

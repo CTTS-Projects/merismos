@@ -59,6 +59,8 @@ import {
   Copy,
   Trash2,
   RefreshCw,
+  PenLine,
+  Trophy,
 } from "lucide-react";
 
 export const icons = {
@@ -122,6 +124,8 @@ export const icons = {
   copy: Copy,
   trash: Trash2,
   refresh: RefreshCw,
+  pen: PenLine,
+  trophy: Trophy,
 } as const;
 
 export type IconName = keyof typeof icons;

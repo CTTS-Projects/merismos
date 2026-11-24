@@ -1,4 +1,5 @@
-import type { Campaign } from "./types.ts";
+import { fillDays } from "./audit.ts";
+import type { Campaign, DailyPoint } from "./types.ts";
 
 /**
  * TikTok API for Business (v1.3). An advertiser connects in TikTok's own
@@ -232,6 +233,26 @@ export async function tiktokCampaignsWithStats(token: string, advertiserId: stri
     report = await readReport(["spend", "impressions", "clicks", "conversion"]);
   }
   return toTikTokCampaigns(rows, report);
+}
+
+/** Spend and conversions per day for the whole ad account. */
+export async function tiktokDailyStats(token: string, advertiserId: string, days = 30): Promise<DailyPoint[]> {
+  const end = new Date();
+  const start = new Date(end.getTime() - (days - 1) * 24 * 60 * 60 * 1000);
+  const data = await call<{ list?: { dimensions?: { stat_time_day?: string }; metrics?: Record<string, string | number | undefined> }[] }>("report/integrated/get/", {
+    token,
+    query: {
+      advertiser_id: advertiserId,
+      report_type: "BASIC",
+      data_level: "AUCTION_ADVERTISER",
+      dimensions: ["stat_time_day"],
+      metrics: ["spend", "conversion"],
+      start_date: isoDate(start),
+      end_date: isoDate(end),
+      page_size: "100",
+    },
+  });
+  return fillDays((data.list ?? []).map((row) => ({ date: String(row.dimensions?.stat_time_day ?? "").slice(0, 10), spend: Number(row.metrics?.spend ?? 0), results: Number(row.metrics?.conversion ?? 0) })), days);
 }
 
 export async function setTikTokCampaignStatus(token: string, advertiserId: string, campaignId: string, status: "ENABLE" | "DISABLE"): Promise<void> {

@@ -3,12 +3,15 @@ import Link from "next/link";
 import { chooseAdAccount, disconnectAds, disconnectHubspot } from "@/app/actions/ads";
 import { AdDraftsTool } from "@/components/ads/ad-drafts";
 import { FixButton } from "@/components/ads/fix-button";
+import { ReviseDrafts } from "@/components/ads/revise-drafts";
+import { TrendChart } from "@/components/charts/trend-chart";
 import { Icon } from "@/components/icon";
 import { PageHeader } from "@/components/primitives";
 import { adsState, LIVE_PLATFORMS, moneyFormatter, PLATFORM_NAMES, platformReady, type AdsState, type LiveAdPlatform } from "@/lib/ads/check";
+import { decideCampaigns, VERDICT_LABELS, type Decision } from "@/lib/ads/decisions";
 import { dashed } from "@/lib/ads/google";
 import { sampleAdsCheck } from "@/lib/ads/samples";
-import type { AdDrafts, AdsCheck, Campaign, Finding } from "@/lib/ads/types";
+import type { AdDrafts, AdsCheck, Campaign } from "@/lib/ads/types";
 import { latestRun } from "@/lib/data/research-store";
 import { getViewer } from "@/lib/data/viewer";
 import { DB_UPDATE_NEEDED } from "@/lib/db-update";
@@ -130,7 +133,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
 
       {check ? <Dashboard check={check} live={live} /> : null}
 
-      {state.state !== "no-workspace" && platform === "meta" ? <AdDraftsTool initial={drafts} live={aiLive && viewer.mode === "live"} /> : null}
+      {state.state !== "no-workspace" ? <AdDraftsTool initial={!drafts?.revise && (drafts?.platform === platform || (!drafts?.platform && platform === "meta")) ? drafts : null} live={aiLive && viewer.mode === "live"} platform={platform} /> : null}
 
       {state.state === "ok" || state.state === "choose-account" || state.state === "error" ? (
         <section className="card connection-card">
@@ -221,8 +224,6 @@ function ConnectCard({ platform, title, body, button, disabled = false }: { plat
   );
 }
 
-const SEVERITY = { high: "Fix first", medium: "Worth a look", good: "Good news" } as const;
-
 function Dashboard({ check, live }: { check: AdsCheck; live: boolean }) {
   const money = moneyFormatter(check.currency);
   const { summary, sales } = check;
@@ -231,6 +232,8 @@ function Dashboard({ check, live }: { check: AdsCheck; live: boolean }) {
   const counter = PLATFORM_NAMES[platform].counter;
   const placements = check.placements?.length ? check.placements.slice(0, 3).map((place) => `${place.name} ${money(place.spend)}`).join(" · ") : null;
   const costPerCustomer = sales && sales.wonDeals > 0 ? summary.spend / sales.wonDeals : null;
+  const words = { one: result.one, many: result.many.toLowerCase() };
+  const decisions = decideCampaigns(check.campaigns, money, words);
   return (
     <>
       <div className="big-numbers four">
@@ -245,13 +248,27 @@ function Dashboard({ check, live }: { check: AdsCheck; live: boolean }) {
       </div>
       {check.salesNote ? <p className="muted">HubSpot: {check.salesNote}</p> : null}
 
+      {check.daily?.length ? (
+        <section className="card chart-card">
+          <header><h2>Spend and {result.many.toLowerCase()} per day</h2><p>Last {check.days} days</p></header>
+          <TrendChart points={check.daily} currency={check.currency} resultWord={result.many} />
+        </section>
+      ) : null}
+
       <section className="card">
-        <div className="card-header"><div><h2>What to fix</h2><p>{check.findings.length ? "From your last 30 days. Nothing changes until you say yes." : "Nothing needs fixing right now."}</p></div></div>
-        {check.findings.length ? (
-          <ul className="fix-list">
-            {check.findings.map((finding) => <FindingRow key={finding.id} finding={finding} money={money} live={live} platform={platform} />)}
+        <div className="card-header">
+          <div>
+            <h2>A decision for each campaign</h2>
+            <p>From the last {check.days} days, compared with your own averages. Nothing changes until you say yes.</p>
+          </div>
+        </div>
+        {decisions.length ? (
+          <ul className="decision-list">
+            {decisions.map((decision) => <DecisionRow key={decision.campaignId} decision={decision} money={money} live={live} platform={platform} words={words} />)}
           </ul>
-        ) : null}
+        ) : (
+          <p className="tool-body muted">No campaigns have spent anything in the last {check.days} days.</p>
+        )}
       </section>
 
       <section className="card">
@@ -269,23 +286,38 @@ function Dashboard({ check, live }: { check: AdsCheck; live: boolean }) {
   );
 }
 
-function FindingRow({ finding, money, live, platform }: { finding: Finding; money: (amount: number) => string; live: boolean; platform: LiveAdPlatform }) {
-  const action = finding.action;
+function DecisionRow({ decision, money, live, platform, words }: { decision: Decision; money: (amount: number) => string; live: boolean; platform: LiveAdPlatform; words: { one: string; many: string } }) {
+  const action = decision.action;
+  const { metrics } = decision;
+  const facts = [
+    `${money(metrics.spend)} spent`,
+    `${metrics.results} ${metrics.results === 1 ? words.one : words.many}`,
+    metrics.costPerResult !== null ? `${money(metrics.costPerResult)} per ${words.one}` : null,
+    metrics.clickRate !== null ? `${(metrics.clickRate * 100).toFixed(2)}% clicked` : null,
+  ].filter(Boolean);
   return (
-    <li className={`fix-item ${finding.severity}`}>
-      <div>
-        <span className={`fix-tag ${finding.severity}`}>{SEVERITY[finding.severity]}</span>
-        <h3>{finding.title}</h3>
-        <p className="fix-campaign">{finding.campaignName}</p>
-        <p>{finding.detail}</p>
+    <li className={`decision decision-${decision.verdict}`}>
+      <div className="decision-main">
+        <div className="decision-head">
+          <span className={`verdict-tag verdict-${decision.verdict}`}>{VERDICT_LABELS[decision.verdict]}</span>
+          <strong>{decision.campaignName}</strong>
+        </div>
+        <p className="decision-headline">{decision.headline}</p>
+        {decision.reasons.length ? (
+          <ul className="decision-reasons">
+            {decision.reasons.map((reason) => <li key={reason}>{reason}</li>)}
+          </ul>
+        ) : null}
+        <p className="decision-facts">{facts.join(" · ")}</p>
+        {action?.type === "revise" ? <ReviseDrafts platform={platform} campaignId={decision.campaignId} campaignName={decision.campaignName} problem={action.problem} live={live} /> : null}
       </div>
       <div className="fix-action">
         {action?.type === "pause" ? (
-          <FixButton live={live} primary fix={{ action: "pause", campaignId: finding.campaignId, platform }} label="Pause this campaign" confirm={`Pause "${finding.campaignName}"? It stops spending straight away. You can turn it back on any time.`} />
+          <FixButton live={live} primary fix={{ action: "pause", campaignId: decision.campaignId, platform }} label="Pause this campaign" confirm={`Pause "${decision.campaignName}"? It stops spending straight away. You can turn it back on any time.`} />
         ) : action?.type === "budget" ? (
-          <FixButton live={live} primary fix={{ action: "budget", campaignId: finding.campaignId, dailyBudget: action.to, platform }} label={`Change budget to ${money(action.to)}/day`} confirm={`Change the daily budget of "${finding.campaignName}" from ${money(action.from)} to ${money(action.to)}?`} />
-        ) : action?.type === "new-ads" && platform === "meta" ? (
-          <a className="button button-small" href="#new-ads">Write fresh ads</a>
+          <FixButton live={live} primary fix={{ action: "budget", campaignId: decision.campaignId, dailyBudget: action.to, platform }} label={`Change budget to ${money(action.to)}/day`} confirm={`Change the daily budget of "${decision.campaignName}" from ${money(action.from)} to ${money(action.to)}?`} />
+        ) : action?.type === "resume" ? (
+          <FixButton live={live} fix={{ action: "resume", campaignId: decision.campaignId, platform }} label="Turn back on" confirm={`Turn "${decision.campaignName}" back on? It starts spending its budget again.`} />
         ) : null}
       </div>
     </li>

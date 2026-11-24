@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { minorUnit } from "@/lib/ads/audit";
-import { isPlatformError, PLATFORM_NAMES, type LiveAdPlatform } from "@/lib/ads/check";
+import { forgetRecentAds, isPlatformError, PLATFORM_NAMES, type LiveAdPlatform } from "@/lib/ads/check";
 import { googleCampaignsWithStats, GoogleAdsError, parseAccountId, setGoogleCampaignBudget, setGoogleCampaignStatus } from "@/lib/ads/google";
 import { googleAccessToken } from "@/lib/ads/google-auth";
 import { campaignsWithStats, setCampaignDailyBudget, setCampaignStatus } from "@/lib/ads/meta";
@@ -42,6 +42,7 @@ export async function chooseAdAccount(formData: FormData): Promise<void> {
   const context = await liveContext();
   if (!accountId.success || !context) return;
   await chooseAccount(context.supabase, context.workspaceId, platform, accountId.data);
+  forgetRecentAds(context.workspaceId, platform);
   await audit(context.supabase, context.workspaceId, `ads.${platform}.account_chosen`, { accountId: accountId.data });
   revalidatePath("/ads");
 }
@@ -51,6 +52,7 @@ export async function disconnectAds(formData: FormData): Promise<void> {
   const context = await liveContext();
   if (!context) return;
   await removeConnection(context.supabase, context.workspaceId, platform);
+  forgetRecentAds(context.workspaceId, platform);
   await audit(context.supabase, context.workspaceId, `ads.${platform}.disconnected`, {});
   revalidatePath("/ads");
 }
@@ -164,6 +166,7 @@ export async function applyAdFix(input: z.input<typeof fixSchema>): Promise<AdAc
       const ratio = fix.dailyBudget / campaign.dailyBudget;
       if (ratio > 1.5 || ratio < 0.5) return { ok: false, error: "For safety, Merismos changes a budget by at most half at a time." };
       await driver.setBudget(campaign, fix.dailyBudget);
+      forgetRecentAds(context.workspaceId, fix.platform);
       await audit(context.supabase, context.workspaceId, `ads.${fix.platform}.budget_changed`, { campaignId: campaign.id, campaignName: campaign.name, from: campaign.dailyBudget, to: fix.dailyBudget, currency });
       revalidatePath("/ads");
       return { ok: true, message: `Daily budget for "${campaign.name}" is now ${fix.dailyBudget} ${currency}.` };
@@ -171,6 +174,7 @@ export async function applyAdFix(input: z.input<typeof fixSchema>): Promise<AdAc
 
     const pausing = fix.action === "pause";
     await driver.setStatus(campaign, pausing);
+    forgetRecentAds(context.workspaceId, fix.platform);
     await audit(context.supabase, context.workspaceId, `ads.${fix.platform}.${pausing ? "campaign_paused" : "campaign_resumed"}`, { campaignId: campaign.id, campaignName: campaign.name });
     revalidatePath("/ads");
     return { ok: true, message: pausing ? `"${campaign.name}" is paused. It has stopped spending.` : `"${campaign.name}" is running again.` };

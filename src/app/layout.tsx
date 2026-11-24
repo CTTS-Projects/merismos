@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { PaletteSwitcher } from "@/components/palette-switcher";
 import { hanken } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -20,11 +19,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={hanken.variable}>
-      <body>
-        {children}
-        {/* Temporary: compare colour options. Development only. */}
-        {process.env.NODE_ENV === "development" ? <PaletteSwitcher /> : null}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

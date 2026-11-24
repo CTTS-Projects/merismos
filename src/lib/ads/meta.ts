@@ -1,6 +1,6 @@
 import { hmacHex } from "@/lib/crypto";
-import { toCampaigns, type MetaCampaignRow, type MetaInsightRow } from "./audit.ts";
-import type { Campaign } from "./types.ts";
+import { fillDays, metaResults, toCampaigns, type MetaCampaignRow, type MetaInsightRow } from "./audit.ts";
+import type { Campaign, DailyPoint } from "./types.ts";
 
 /**
  * Meta Marketing API through Facebook Login for Business. Every call sends
@@ -136,6 +136,15 @@ export async function spendByPlacement(token: string, accountId: string, days = 
     .map((row) => ({ name: PLACEMENT_NAMES[row.publisher_platform ?? ""] ?? (row.publisher_platform ?? "Other"), spend: Number(row.spend ?? 0) }))
     .filter((row) => row.spend > 0)
     .sort((a, b) => b.spend - a.spend);
+}
+
+/** Spend and results per day for the whole account. */
+export async function metaDailyStats(token: string, accountId: string, days = 30): Promise<DailyPoint[]> {
+  const preset = days <= 7 ? "last_7d" : days <= 14 ? "last_14d" : "last_30d";
+  const data = await graph<{ data: { date_start: string; spend?: string; actions?: MetaInsightRow["actions"] }[] }>(`${accountId}/insights`, token, {
+    params: { level: "account", date_preset: preset, time_increment: "1", fields: "spend,actions", limit: "100" },
+  });
+  return fillDays(data.data.map((row) => ({ date: row.date_start, spend: Number(row.spend ?? 0), results: metaResults(row.actions) })), days);
 }
 
 export async function setCampaignStatus(token: string, campaignId: string, status: "ACTIVE" | "PAUSED"): Promise<void> {

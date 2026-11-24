@@ -70,7 +70,8 @@ export function readGrokResponse(data: GrokResponse): GrokOutput {
   let refusal: string | null = null;
   let searches = 0;
   for (const item of data.output ?? []) {
-    if (item.type === "web_search_call") searches += 1;
+    // Web searches show as web_search_call; X searches as custom_tool_call.
+    if (item.type === "web_search_call" || item.type === "custom_tool_call") searches += 1;
     if (item.type !== "message") continue;
     for (const part of item.content ?? []) {
       if (part.type === "refusal") refusal = part.refusal ?? "Declined.";

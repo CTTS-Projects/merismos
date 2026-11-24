@@ -1,5 +1,6 @@
 import { oauth1Header, type OAuth1Credentials } from "./oauth1.ts";
-import type { Campaign } from "./types.ts";
+import { fillDays } from "./audit.ts";
+import type { Campaign, DailyPoint } from "./types.ts";
 
 /**
  * X Ads API v12 with OAuth 1.0a. The app's API Key and Secret (the OAuth 1.0a
@@ -173,6 +174,34 @@ export function sumMetric(value: unknown): number {
   return typeof value === "number" ? value : 0;
 }
 
+/** A stats value as one number per time bucket. */
+export function seriesOf(value: unknown): number[] {
+  if (Array.isArray(value)) return value.map((item) => (typeof item === "number" ? item : 0));
+  if (value && typeof value === "object") {
+    const object = value as Record<string, unknown>;
+    if ("metric" in object) return seriesOf(object.metric);
+    const engaged = seriesOf(object.post_engagement);
+    const viewed = seriesOf(object.post_view);
+    return engaged.map((item, index) => item + (viewed[index] ?? 0));
+  }
+  return [];
+}
+
+/** Hourly account stats from several windows, added up per UTC day. Pure, so it can be tested. */
+export function xDailyFromHourly(windows: { start: string; metrics: Record<string, unknown> }[], days: number, today?: string): DailyPoint[] {
+  const points: DailyPoint[] = [];
+  for (const window of windows) {
+    const start = Date.parse(window.start);
+    const spend = seriesOf(window.metrics.billed_charge_local_micro);
+    const conversions = ["conversion_sign_ups", "conversion_purchases", "conversion_custom"].map((name) => seriesOf(window.metrics[name]));
+    spend.forEach((micros, hour) => {
+      const date = new Date(start + hour * 60 * 60 * 1000).toISOString().slice(0, 10);
+      points.push({ date, spend: micros / 1_000_000, results: conversions.reduce((sum, series) => sum + (series[hour] ?? 0), 0) });
+    });
+  }
+  return fillDays(points, days, today);
+}
+
 /** Joins campaigns, their ad groups' objectives and the stats windows. Pure, so it can be tested. */
 export function toXCampaigns(rows: CampaignRow[], lineItems: LineItemRow[], stats: StatsRow[]): Campaign[] {
   const totals = new Map<string, { spend: number; impressions: number; clicks: number; conversions: number }>();
@@ -255,6 +284,22 @@ export async function xCampaignsWithStats(user: XUserToken, accountId: string, d
     }
   }
   return toXCampaigns(rows, lineItems.data ?? [], stats);
+}
+
+/** Spend and conversions per day for the whole ads account, from hourly stats. */
+export async function xDailyStats(user: XUserToken, accountId: string, days = 30): Promise<DailyPoint[]> {
+  const windows: { start: string; metrics: Record<string, unknown> }[] = [];
+  for (const window of statsWindows(days)) {
+    const params = { entity: "ACCOUNT", entity_ids: accountId, start_time: window.start, end_time: window.end, granularity: "HOUR", placement: "ALL_ON_TWITTER", metric_groups: "BILLING,WEB_CONVERSION" };
+    const result = await call<{ data?: StatsRow[] }>(user, "GET", `stats/accounts/${accountId}`, params).catch(async (error) => {
+      if (error instanceof XAdsError && !error.expired && /conversion|metric/i.test(error.message)) {
+        return call<{ data?: StatsRow[] }>(user, "GET", `stats/accounts/${accountId}`, { ...params, metric_groups: "BILLING" });
+      }
+      throw error;
+    });
+    windows.push({ start: window.start, metrics: result.data?.[0]?.id_data?.[0]?.metrics ?? {} });
+  }
+  return xDailyFromHourly(windows, days);
 }
 
 export async function setXCampaignStatus(user: XUserToken, accountId: string, campaignId: string, status: "ACTIVE" | "PAUSED"): Promise<void> {

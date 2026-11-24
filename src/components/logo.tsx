@@ -3,7 +3,7 @@ import Link from "next/link";
 /**
  * The Merismos mark: the apportioned square.
  * "Merismos" (μερισμός) means apportionment — a whole with one share set apart.
- * The ink body is the business; the cobalt square is the portion Merismos
+ * The ink body is the business; the cinnabar square is the portion Merismos
  * decides to allocate (a market, a budget, a next move).
  */
 export function BrandMark({ className = "brand-mark" }: { className?: string }) {

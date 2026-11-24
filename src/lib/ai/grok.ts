@@ -79,12 +79,12 @@ export async function grokStructured<S extends z.ZodType>(request: StructuredReq
   return { data: parsed.data as z.infer<S>, usage: usageOf(output, model) };
 }
 
-/** An answer with live web search, the way a person would get it from Grok. */
+/** An answer with live web search (and X search when asked), the way a person would get it from Grok. */
 export async function grokSearch(request: SearchRequest): Promise<SearchAnswer> {
   const { output, model } = await respond({
     input: input(request.system, request.prompt),
     reasoning: { effort: "low" },
-    tools: [{ type: "web_search" }],
+    tools: request.x ? [{ type: "web_search" }, { type: "x_search" }] : [{ type: "web_search" }],
     include: ["no_inline_citations"],
     ...(request.maxTokens ? { max_output_tokens: request.maxTokens } : {}),
   });

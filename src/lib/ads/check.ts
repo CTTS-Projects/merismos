@@ -4,11 +4,11 @@ import { getConnection, markExpired, type Connection } from "@/lib/data/connecti
 import { HubSpotError, salesSummary } from "@/lib/sales/hubspot";
 import { hubspotTokenFor } from "@/lib/sales/hubspot-auth";
 import { auditCampaigns, summarise } from "./audit.ts";
-import { googleApp, googleCampaignsWithStats, GoogleAdsError, parseAccountId } from "./google.ts";
+import { googleApp, googleCampaignsWithStats, googleDailyStats, GoogleAdsError, parseAccountId } from "./google.ts";
 import { googleAccessToken } from "./google-auth.ts";
-import { campaignsWithStats, MetaError, metaApp, spendByPlacement } from "./meta.ts";
-import { tiktokApp, tiktokCampaignsWithStats, TikTokError } from "./tiktok.ts";
-import { xApp, XAdsError, xCampaignsWithStats } from "./x.ts";
+import { campaignsWithStats, metaDailyStats, MetaError, metaApp, spendByPlacement } from "./meta.ts";
+import { tiktokApp, tiktokCampaignsWithStats, tiktokDailyStats, TikTokError } from "./tiktok.ts";
+import { xApp, XAdsError, xCampaignsWithStats, xDailyStats } from "./x.ts";
 import type { AdsCheck, Campaign } from "./types.ts";
 
 /** The ad platforms Merismos can connect to today. */
@@ -38,9 +38,11 @@ export type AdsState =
   | { state: "error"; connection: Connection; message: string }
   | { state: "ok"; connection: Connection; check: AdsCheck };
 
+/** $30, $55.40, $131.11: whole amounts without cents, otherwise always two digits. */
 export function moneyFormatter(currency: string): (amount: number) => string {
-  const format = new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2, minimumFractionDigits: 0 });
-  return (amount: number) => format.format(amount);
+  const whole = new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 });
+  const cents = new Intl.NumberFormat("en-US", { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (amount: number) => (Number.isInteger(Math.round(amount * 100) / 100) ? whole : cents).format(amount);
 }
 
 export function platformReady(platform: LiveAdPlatform): boolean {
@@ -59,31 +61,44 @@ function parseStored<T>(token: string, platform: string): T {
   }
 }
 
-type Loaded = { campaigns: Campaign[]; placements?: AdsCheck["placements"] };
+type Loaded = { campaigns: Campaign[]; placements?: AdsCheck["placements"]; daily?: AdsCheck["daily"] };
+
+/** The per-day chart is a nice-to-have: a platform that won't give it never breaks the page. */
+function optional<T>(work: Promise<T>, label: string): Promise<T | undefined> {
+  return work.catch((error) => {
+    console.warn(`[ads/check] ${label} unavailable:`, error instanceof Error ? error.message : error);
+    return undefined;
+  });
+}
 
 /** The campaigns (with numbers) of a connected account. */
 async function loadCampaigns(supabase: SupabaseClient, workspaceId: string, platform: LiveAdPlatform, connection: Connection, token: string, days: number): Promise<Loaded> {
   const accountId = connection.accountId!;
   if (platform === "meta") {
-    const [campaigns, placements] = await Promise.all([
+    const [campaigns, placements, daily] = await Promise.all([
       campaignsWithStats(token, accountId, connection.currency ?? "USD", days),
       // The Facebook / Instagram split is a nice-to-have: never fail the page for it.
       spendByPlacement(token, accountId, days).catch(() => undefined),
+      optional(metaDailyStats(token, accountId, days), "meta daily"),
     ]);
-    return { campaigns, placements };
+    return { campaigns, placements, daily };
   }
   if (platform === "tiktok") {
     const stored = parseStored<{ access: string }>(token, platform);
-    return { campaigns: await tiktokCampaignsWithStats(stored.access, accountId, days) };
+    const [campaigns, daily] = await Promise.all([tiktokCampaignsWithStats(stored.access, accountId, days), optional(tiktokDailyStats(stored.access, accountId, days), "tiktok daily")]);
+    return { campaigns, daily };
   }
   if (platform === "x") {
     const stored = parseStored<{ token: string; secret: string }>(token, platform);
-    return { campaigns: await xCampaignsWithStats(stored, accountId, days) };
+    const campaigns = await xCampaignsWithStats(stored, accountId, days);
+    // X's stats come in 7-day pieces, so the daily view waits for the campaign numbers.
+    return { campaigns, daily: await optional(xDailyStats(stored, accountId, days), "x daily") };
   }
   const ref = parseAccountId(accountId);
   if (!ref) throw new GoogleAdsError("The saved Google Ads account looks wrong. Pick it again.");
   const access = await googleAccessToken(supabase, workspaceId, { token, tokenExpiresAt: connection.tokenExpiresAt });
-  return { campaigns: await googleCampaignsWithStats(access, ref, days) };
+  const [campaigns, daily] = await Promise.all([googleCampaignsWithStats(access, ref, days), optional(googleDailyStats(access, ref, days), "google daily")]);
+  return { campaigns, daily };
 }
 
 export async function adsState(supabase: SupabaseClient, workspaceId: string, platform: LiveAdPlatform, days = 30): Promise<AdsState> {
@@ -103,7 +118,7 @@ export async function adsState(supabase: SupabaseClient, workspaceId: string, pl
 
   const currency = connection.currency ?? "USD";
   try {
-    const { campaigns, placements } = await loadCampaigns(supabase, workspaceId, platform, connection, token, days);
+    const { campaigns, placements, daily } = await loadCampaigns(supabase, workspaceId, platform, connection, token, days);
     let sales: AdsCheck["sales"] = null;
     let salesNote: string | undefined;
     try {
@@ -130,6 +145,7 @@ export async function adsState(supabase: SupabaseClient, workspaceId: string, pl
         sales,
         salesNote,
         placements,
+        daily,
       },
     };
   } catch (error) {
@@ -140,6 +156,28 @@ export async function adsState(supabase: SupabaseClient, workspaceId: string, pl
     if (isPlatformError(error) || error instanceof CryptoKeyError) return { state: "error", connection, message: error.message };
     throw error;
   }
+}
+
+/**
+ * Home reads every connected platform on each visit, so keep each answer for
+ * a few minutes per server. The Ads page always reads fresh.
+ */
+const recent = new Map<string, { at: number; state: AdsState }>();
+const RECENT_MS = 5 * 60 * 1000;
+
+export async function recentAdsState(supabase: SupabaseClient, workspaceId: string, platform: LiveAdPlatform): Promise<AdsState> {
+  const key = `${workspaceId}:${platform}`;
+  const hit = recent.get(key);
+  if (hit && Date.now() - hit.at < RECENT_MS) return hit.state;
+  const state = await adsState(supabase, workspaceId, platform);
+  if (state.state === "ok") recent.set(key, { at: Date.now(), state });
+  else recent.delete(key);
+  return state;
+}
+
+/** Forget the kept answer after a change, so Home shows it straight away. */
+export function forgetRecentAds(workspaceId: string, platform: LiveAdPlatform) {
+  recent.delete(`${workspaceId}:${platform}`);
 }
 
 /** Kept for callers that only know about Facebook. */
