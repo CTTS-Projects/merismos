@@ -5,7 +5,7 @@ import { AdDraftsTool } from "@/components/ads/ad-drafts";
 import { FixButton } from "@/components/ads/fix-button";
 import { Icon } from "@/components/icon";
 import { PageHeader } from "@/components/primitives";
-import { adsState, moneyFormatter, PLATFORM_NAMES, platformReady, type AdsState, type LiveAdPlatform } from "@/lib/ads/check";
+import { adsState, LIVE_PLATFORMS, moneyFormatter, PLATFORM_NAMES, platformReady, type AdsState, type LiveAdPlatform } from "@/lib/ads/check";
 import { dashed } from "@/lib/ads/google";
 import { sampleAdsCheck } from "@/lib/ads/samples";
 import type { AdDrafts, AdsCheck, Campaign, Finding } from "@/lib/ads/types";
@@ -18,15 +18,31 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Ads" };
 
+const SETUP_KEYS: Record<LiveAdPlatform, string> = {
+  meta: "META_APP_ID, META_APP_SECRET and META_LOGIN_CONFIG_ID",
+  google: "GOOGLE_ADS_CLIENT_ID and GOOGLE_ADS_CLIENT_SECRET",
+  tiktok: "TIKTOK_APP_ID and TIKTOK_APP_SECRET",
+  x: "X_ADS_CONSUMER_KEY and X_ADS_CONSUMER_SECRET",
+};
+
+const RECONNECT_WHY: Record<LiveAdPlatform, string> = {
+  meta: "This happens every couple of months, or after a password change.",
+  google: "While Google's approval is pending this happens every 7 days.",
+  tiktok: "This happens if access was removed in TikTok.",
+  x: "This happens if access was removed in X, or after a password change.",
+};
+
+const NO_DAILY_BUDGET: Record<LiveAdPlatform, string> = { meta: "Set per ad set", google: "Shared", tiktok: "Set per ad group", x: "Total only" };
+
 type Params = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function AdsPage({ searchParams }: { searchParams: Params }) {
   const params = await searchParams;
   const viewer = await getViewer();
   const aiLive = integrationStatus().ai;
-  // Google gets its own tab once its app is set up; Facebook is the default.
-  const tabs: LiveAdPlatform[] = platformReady("google") ? ["meta", "google"] : ["meta"];
-  const platform: LiveAdPlatform = params.tab === "google" && tabs.includes("google") ? "google" : "meta";
+  // Each platform whose app keys are set gets a tab; Facebook is the default.
+  const tabs = LIVE_PLATFORMS.filter((item) => item === "meta" || platformReady(item));
+  const platform: LiveAdPlatform = tabs.find((item) => item === params.tab) ?? "meta";
   const name = PLATFORM_NAMES[platform];
 
   let state: AdsState | { state: "sample" } | { state: "no-workspace" };
@@ -54,8 +70,8 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
       {tabs.length > 1 && viewer.mode === "live" ? (
         <nav className="ad-tabs" aria-label="Ad platform">
           {tabs.map((tab) => (
-            <Link key={tab} href={tab === "meta" ? "/ads" : "/ads?tab=google"} className={tab === platform ? "active" : ""} aria-current={tab === platform ? "page" : undefined}>
-              {tab === "meta" ? "Facebook & Instagram" : "Google Ads"}
+            <Link key={tab} href={tab === "meta" ? "/ads" : `/ads?tab=${tab}`} className={tab === platform ? "active" : ""} aria-current={tab === platform ? "page" : undefined}>
+              {PLATFORM_NAMES[tab].tab}
             </Link>
           ))}
         </nav>
@@ -72,7 +88,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
       ) : null}
 
       {state.state === "not-set-up" ? (
-        <ConnectCard platform={platform} title={`Connect ${name.full} ads`} body={platform === "meta" ? "Facebook isn't set up yet. Add META_APP_ID, META_APP_SECRET and META_LOGIN_CONFIG_ID (docs/07), then restart." : "Google Ads isn't set up yet. Add GOOGLE_ADS_CLIENT_ID and GOOGLE_ADS_CLIENT_SECRET (docs/07), then restart."} disabled />
+        <ConnectCard platform={platform} title={`Connect ${name.full} ads`} body={`${name.short} isn't set up yet. Add ${SETUP_KEYS[platform]} (docs/07), then restart.`} disabled />
       ) : null}
 
       {state.state === "needs-migration" ? (
@@ -80,11 +96,11 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
       ) : null}
 
       {state.state === "not-connected" ? (
-        <ConnectCard platform={platform} title={`Connect ${name.full} ads`} body={`Sign in with ${platform === "meta" ? "Facebook" : "Google"} and pick your ad account. Merismos only changes something when you press Yes.`} />
+        <ConnectCard platform={platform} title={`Connect ${name.full} ads`} body={`Sign in with ${name.signIn} and pick your ad account. Merismos only changes something when you press Yes.`} />
       ) : null}
 
       {state.state === "expired" ? (
-        <ConnectCard platform={platform} title={`Reconnect ${name.short}`} body={`${state.message} ${platform === "meta" ? "This happens every couple of months, or after a password change." : "While Google's approval is pending this happens every 7 days."} It takes one click.`} button={`Reconnect ${name.short}`} />
+        <ConnectCard platform={platform} title={`Reconnect ${name.short}`} body={`${state.message} ${RECONNECT_WHY[platform]} It takes one click.`} button={`Reconnect ${name.short}`} />
       ) : null}
 
       {state.state === "choose-account" ? (
@@ -99,7 +115,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
                   <input type="hidden" name="platform" value={platform} />
                   <input type="hidden" name="accountId" value={account.id} />
                   <button className="button" type="submit" disabled={!account.active}>
-                    {account.name} <span className="muted">· {platform === "google" ? `${dashed(account.id.split(":")[0])} · ` : ""}{account.currency}{account.active ? "" : " · not active"}</span>
+                    {account.name} <span className="muted">· {platform === "google" ? `${dashed(account.id.split(":")[0])} · ` : platform === "meta" ? "" : `${account.id} · `}{account.currency}{account.active ? "" : " · not active"}</span>
                   </button>
                 </form>
               ))}
@@ -154,10 +170,12 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
 function QueryNotice({ params }: { params: Record<string, string | string[] | undefined> }) {
   const one = (key: string) => (typeof params[key] === "string" ? (params[key] as string) : undefined);
   if (one("connected") === "meta") return <div className="inline-notice done" role="status"><Icon name="check" size={15} /><span><strong>Facebook is connected.</strong> Your numbers are below.</span></div>;
-  if (one("connected") === "google") return <div className="inline-notice done" role="status"><Icon name="check" size={15} /><span><strong>Google Ads is connected.</strong> Your numbers are below.</span></div>;
+  const connected = LIVE_PLATFORMS.find((item) => item !== "meta" && item === one("connected"));
+  if (connected) return <div className="inline-notice done" role="status"><Icon name="check" size={15} /><span><strong>{PLATFORM_NAMES[connected].short} is connected.</strong> Your numbers are below.</span></div>;
   if (one("connected") === "hubspot") return <div className="inline-notice done" role="status"><Icon name="check" size={15} /><span><strong>HubSpot is connected.</strong> Ad spend per new customer now uses your won deals.</span></div>;
   const message = one("message");
-  const platform = one("platform") === "hubspot" ? "HubSpot" : one("platform") === "google" ? "Google Ads" : "Facebook";
+  const named = LIVE_PLATFORMS.find((item) => item === one("platform"));
+  const platform = one("platform") === "hubspot" ? "HubSpot" : named ? PLATFORM_NAMES[named].short : "Facebook";
   if (one("connect") === "error" || one("connect") === "cancelled") return <div className="inline-notice strong" role="alert"><Icon name="alert" size={15} /><span><strong>{platform} isn&rsquo;t connected.</strong> {message ?? "Try again."}</span></div>;
   return null;
 }
@@ -195,7 +213,7 @@ function ConnectCard({ platform, title, body, button, disabled = false }: { plat
       </div>
       {disabled ? null : (
         <a className="button button-inverse button-large" href={`/api/connect/${platform}/start`}>
-          {button ?? `Connect ${platform === "meta" ? "Facebook" : "Google Ads"}`}
+          {button ?? `Connect ${PLATFORM_NAMES[platform].short}`}
           <Icon name="arrowRight" size={16} />
         </a>
       )}
@@ -208,7 +226,8 @@ const SEVERITY = { high: "Fix first", medium: "Worth a look", good: "Good news" 
 function Dashboard({ check, live }: { check: AdsCheck; live: boolean }) {
   const money = moneyFormatter(check.currency);
   const { summary, sales } = check;
-  const platform = check.platform === "google" ? "google" : "meta";
+  const platform: LiveAdPlatform = LIVE_PLATFORMS.find((item) => item === check.platform) ?? "meta";
+  const result = platform === "meta" ? { one: "lead", many: "Leads" } : { one: "conversion", many: "Conversions" };
   const counter = PLATFORM_NAMES[platform].counter;
   const placements = check.placements?.length ? check.placements.slice(0, 3).map((place) => `${place.name} ${money(place.spend)}`).join(" · ") : null;
   const costPerCustomer = sales && sales.wonDeals > 0 ? summary.spend / sales.wonDeals : null;
@@ -216,8 +235,8 @@ function Dashboard({ check, live }: { check: AdsCheck; live: boolean }) {
     <>
       <div className="big-numbers four">
         <div className="card big-number"><span>Spent, last {check.days} days</span><strong>{money(summary.spend)}</strong><small>{placements ?? check.accountName}</small></div>
-        <div className="card big-number"><span>{platform === "google" ? "Conversions" : "Leads"}</span><strong>{summary.leads.toLocaleString("en-US")}</strong><small>as counted by {counter}</small></div>
-        <div className="card big-number"><span>{platform === "google" ? "Cost per conversion" : "Cost per lead"}</span><strong>{summary.costPerLead === null ? "–" : money(summary.costPerLead)}</strong><small>spend ÷ leads</small></div>
+        <div className="card big-number"><span>{result.many}</span><strong>{summary.leads.toLocaleString("en-US")}</strong><small>as counted by {counter}</small></div>
+        <div className="card big-number"><span>Cost per {result.one}</span><strong>{summary.costPerLead === null ? "–" : money(summary.costPerLead)}</strong><small>spend ÷ {result.many.toLowerCase()}</small></div>
         {sales ? (
           <div className="card big-number"><span>Ad spend per new customer</span><strong>{costPerCustomer === null ? "–" : money(costPerCustomer)}</strong><small>{sales.wonDeals} deals won in HubSpot</small></div>
         ) : (
@@ -239,7 +258,7 @@ function Dashboard({ check, live }: { check: AdsCheck; live: boolean }) {
         <div className="card-header"><div><h2>Campaigns</h2><p>Biggest spend first.</p></div></div>
         <div className="table-scroll">
           <table className="data-table campaign-table">
-            <thead><tr><th>Campaign</th><th>Status</th><th>Daily budget</th><th>Spent</th><th>{platform === "google" ? "Conversions" : "Leads"}</th><th>Per {platform === "google" ? "conversion" : "lead"}</th><th><span className="sr-only">Actions</span></th></tr></thead>
+            <thead><tr><th>Campaign</th><th>Status</th><th>Daily budget</th><th>Spent</th><th>{result.many}</th><th>Per {result.one}</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {check.campaigns.map((campaign) => <CampaignRow key={campaign.id} campaign={campaign} money={money} live={live} platform={platform} />)}
             </tbody>
@@ -285,7 +304,7 @@ function CampaignRow({ campaign, money, live, platform }: { campaign: Campaign; 
     <tr>
       <td><strong>{campaign.name}</strong></td>
       <td><span className={running ? "status-pill status-accent" : "status-pill status-neutral"}>{statusLabel(campaign.effectiveStatus)}</span></td>
-      <td>{campaign.dailyBudget === null ? <span className="muted">{platform === "google" ? "Shared" : "Set per ad set"}</span> : money(campaign.dailyBudget)}</td>
+      <td>{campaign.dailyBudget === null ? <span className="muted">{NO_DAILY_BUDGET[platform]}</span> : money(campaign.dailyBudget)}</td>
       <td>{money(campaign.spend)}</td>
       <td>{campaign.leads}</td>
       <td>{campaign.leads > 0 ? money(campaign.spend / campaign.leads) : "–"}</td>

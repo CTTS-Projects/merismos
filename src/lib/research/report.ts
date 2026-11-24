@@ -25,6 +25,14 @@ export type ReportInputs = {
 
 type Section = WeeklyReport["sections"][number];
 
+/** How the summary names each ad platform and what it counts. */
+const AD_PLATFORM_WORDS: Record<string, { full: string; counter: string; result: string; title: string }> = {
+  meta: { full: "Facebook and Instagram", counter: "Facebook", result: "leads", title: "Facebook" },
+  google: { full: "Google", counter: "Google Ads", result: "conversions", title: "Google" },
+  tiktok: { full: "TikTok", counter: "TikTok", result: "conversions", title: "TikTok" },
+  x: { full: "X", counter: "X", result: "conversions", title: "X" },
+};
+
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 
 export function composeReport(inputs: ReportInputs): { sections: Section[]; nextTest: WeeklyReport["nextTest"]; headline: string } {
@@ -82,13 +90,13 @@ export function composeReport(inputs: ReportInputs): { sections: Section[]; next
   const adChecks = inputs.ads ?? [];
   for (const check of adChecks) {
     const { summary, findings, currency, days } = check;
-    const where = check.platform === "google" ? { full: "Google", counter: "Google Ads", result: "conversions" } : { full: "Facebook and Instagram", counter: "Facebook", result: "leads" };
+    const where = AD_PLATFORM_WORDS[check.platform] ?? AD_PLATFORM_WORDS.meta;
     const money = new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 });
     const items = [item(`${money.format(summary.spend)} spent on ${where.full} ads in the last ${days} days.`, "observed")];
     if (summary.leads > 0) items.push(item(`${where.counter} counts ${summary.leads} ${where.result}, about ${money.format(summary.costPerLead ?? 0)} each.`, "attributed"));
     const urgent = findings.find((finding) => finding.severity === "high");
     if (urgent) items.push(item(`${urgent.title}: ${urgent.campaignName}.`, "observed"));
-    sections.push({ title: adChecks.length > 1 ? `Ads: ${check.platform === "google" ? "Google" : "Facebook"}` : "Ads", items });
+    sections.push({ title: adChecks.length > 1 ? `Ads: ${where.title}` : "Ads", items });
   }
   const withSales = adChecks.find((check) => check.sales);
   if (withSales?.sales) {
@@ -148,7 +156,7 @@ export async function writeHeadline(sections: Section[], fallback: { headline: s
       schema: WriterSchema,
       name: "weekly_headline",
       system:
-        "You write the Monday growth report for a small business owner with no marketing background. Use only the facts given. Never state that something caused a change unless an item is labelled causal. Plain everyday words, no jargon (say \"business profile\" and \"facts\", never \"Business Twin\" or \"claims\"), no hype. The next test must be one concrete action they can take this week in Merismos; if there's little data, it's the next unfinished step (add customer reviews, compare competitors, check AI search, connect Facebook or Google ads).",
+        "You write the Monday growth report for a small business owner with no marketing background. Use only the facts given. Never state that something caused a change unless an item is labelled causal. Plain everyday words, no jargon (say \"business profile\" and \"facts\", never \"Business Twin\" or \"claims\"), no hype. The next test must be one concrete action they can take this week in Merismos; if there's little data, it's the next unfinished step (add customer reviews, compare competitors, check AI search, connect their ads).",
       prompt: `This week's facts:\n${JSON.stringify(sections, null, 1)}\n\nWrite the headline and choose the one next test.`,
       effort: "low",
       maxTokens: 1500,

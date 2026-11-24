@@ -3,11 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { minorUnit } from "@/lib/ads/audit";
-import type { LiveAdPlatform } from "@/lib/ads/check";
-import { googleCampaignsWithStats, GoogleAdsError, parseAccountId, setGoogleCampaignBudget, setGoogleCampaignStatus, type GoogleCampaign } from "@/lib/ads/google";
+import { isPlatformError, PLATFORM_NAMES, type LiveAdPlatform } from "@/lib/ads/check";
+import { googleCampaignsWithStats, GoogleAdsError, parseAccountId, setGoogleCampaignBudget, setGoogleCampaignStatus } from "@/lib/ads/google";
 import { googleAccessToken } from "@/lib/ads/google-auth";
-import { campaignsWithStats, MetaError, setCampaignDailyBudget, setCampaignStatus } from "@/lib/ads/meta";
+import { campaignsWithStats, setCampaignDailyBudget, setCampaignStatus } from "@/lib/ads/meta";
+import { setTikTokCampaignBudget, setTikTokCampaignStatus, tiktokCampaignsWithStats } from "@/lib/ads/tiktok";
 import type { Campaign } from "@/lib/ads/types";
+import { setXCampaignBudget, setXCampaignStatus, xCampaignsWithStats } from "@/lib/ads/x";
 import { CryptoKeyError } from "@/lib/crypto";
 import { audit, chooseAccount, ConnectionError, getConnection, markExpired, removeConnection } from "@/lib/data/connections";
 import { getViewer } from "@/lib/data/viewer";
@@ -23,14 +25,16 @@ async function liveContext() {
 }
 
 function describe(error: unknown): string {
-  if (error instanceof MetaError || error instanceof GoogleAdsError || error instanceof ConnectionError || error instanceof CryptoKeyError) return error.message;
+  if (isPlatformError(error) || error instanceof ConnectionError || error instanceof CryptoKeyError) return error.message;
   console.error("[actions/ads]", error);
   return "That didn't work. Try again.";
 }
 
-const platformSchema = z.enum(["meta", "google"]).catch("meta");
+const PLATFORMS = ["meta", "google", "tiktok", "x"] as const;
+const platformSchema = z.enum(PLATFORMS).catch("meta");
 // Meta: act_123…  Google: 1234567890 or 1234567890:9876543210 (account:manager).
-const ACCOUNT_ID = { meta: /^act_\d+$/, google: /^\d{10}(:\d{10})?$/ } as const;
+// TikTok: a long number. X: a short code of letters and digits.
+const ACCOUNT_ID = { meta: /^act_\d+$/, google: /^\d{10}(:\d{10})?$/, tiktok: /^\d{5,25}$/, x: /^[a-z0-9]{2,20}$/i } as const;
 
 export async function chooseAdAccount(formData: FormData): Promise<void> {
   const platform = platformSchema.parse(formData.get("platform"));
@@ -60,32 +64,82 @@ export async function disconnectHubspot(): Promise<void> {
   revalidatePath("/ads");
 }
 
-const platformField = { platform: z.enum(["meta", "google"]).default("meta") };
+const platformField = { platform: z.enum(PLATFORMS).default("meta") };
+// Meta, Google and TikTok use numbers; X uses short codes of letters and digits.
+const campaignId = z.string().regex(/^[A-Za-z0-9]{1,40}$/);
 const fixSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("pause"), campaignId: z.string().regex(/^\d+$/), ...platformField }),
-  z.object({ action: z.literal("resume"), campaignId: z.string().regex(/^\d+$/), ...platformField }),
-  z.object({ action: z.literal("budget"), campaignId: z.string().regex(/^\d+$/), dailyBudget: z.number().positive().max(1_000_000), ...platformField }),
+  z.object({ action: z.literal("pause"), campaignId, ...platformField }),
+  z.object({ action: z.literal("resume"), campaignId, ...platformField }),
+  z.object({ action: z.literal("budget"), campaignId, dailyBudget: z.number().positive().max(1_000_000), ...platformField }),
 ]);
 
-/** The connected account's campaigns, plus what's needed to change one. */
-async function connectedCampaigns(context: NonNullable<Awaited<ReturnType<typeof liveContext>>>, platform: LiveAdPlatform) {
+type Driver = {
+  campaigns: (Campaign & { budgetResource?: string | null })[];
+  currency: string;
+  setStatus: (campaign: Campaign, pausing: boolean) => Promise<void>;
+  setBudget: (campaign: Campaign & { budgetResource?: string | null }, amount: number) => Promise<void>;
+  /** Why a campaign without a daily budget can't be changed here. */
+  noDailyBudget: string;
+};
+
+function stored<T>(token: string): T {
+  return JSON.parse(token) as T;
+}
+
+/** The connected account's campaigns, and how to change one, for any platform. */
+async function connectedDriver(context: NonNullable<Awaited<ReturnType<typeof liveContext>>>, platform: LiveAdPlatform): Promise<Driver | null> {
   const found = await getConnection(context.supabase, context.workspaceId, platform);
   if (!found.connection || !found.connection.accountId) return null;
   const { connection, token } = found;
+  const accountId = connection.accountId!;
   const currency = connection.currency ?? "USD";
+
   if (platform === "meta") {
-    const campaigns: (Campaign & { budgetResource?: string | null })[] = await campaignsWithStats(token, connection.accountId!, currency);
-    return { platform, token, currency, campaigns, ref: null };
+    return {
+      campaigns: await campaignsWithStats(token, accountId, currency),
+      currency,
+      setStatus: (campaign, pausing) => setCampaignStatus(token, campaign.id, pausing ? "PAUSED" : "ACTIVE"),
+      setBudget: (campaign, amount) => setCampaignDailyBudget(token, campaign.id, amount * minorUnit(currency)),
+      noDailyBudget: "This campaign's budget is set on its ad sets, so change it in Ads Manager.",
+    };
   }
-  const ref = parseAccountId(connection.accountId!);
+  if (platform === "tiktok") {
+    const { access } = stored<{ access: string }>(token);
+    return {
+      campaigns: await tiktokCampaignsWithStats(access, accountId),
+      currency,
+      setStatus: (campaign, pausing) => setTikTokCampaignStatus(access, accountId, campaign.id, pausing ? "DISABLE" : "ENABLE"),
+      setBudget: (campaign, amount) => setTikTokCampaignBudget(access, accountId, campaign.id, amount),
+      noDailyBudget: "This campaign's budget is set on its ad groups or for its whole run, so change it in TikTok Ads Manager.",
+    };
+  }
+  if (platform === "x") {
+    const user = stored<{ token: string; secret: string }>(token);
+    return {
+      campaigns: await xCampaignsWithStats(user, accountId),
+      currency,
+      setStatus: (campaign, pausing) => setXCampaignStatus(user, accountId, campaign.id, pausing ? "PAUSED" : "ACTIVE"),
+      setBudget: (campaign, amount) => setXCampaignBudget(user, accountId, campaign.id, amount),
+      noDailyBudget: "This campaign only has a total budget, so change it in X Ads.",
+    };
+  }
+  const ref = parseAccountId(accountId);
   if (!ref) throw new GoogleAdsError("The saved Google Ads account looks wrong. Pick it again.");
   const access = await googleAccessToken(context.supabase, context.workspaceId, { token, tokenExpiresAt: connection.tokenExpiresAt });
-  const campaigns: GoogleCampaign[] = await googleCampaignsWithStats(access, ref);
-  return { platform, token: access, currency, campaigns, ref };
+  return {
+    campaigns: await googleCampaignsWithStats(access, ref),
+    currency,
+    setStatus: (campaign, pausing) => setGoogleCampaignStatus(access, ref, campaign.id, pausing ? "PAUSED" : "ENABLED"),
+    setBudget: async (campaign, amount) => {
+      if (!campaign.budgetResource) throw new GoogleAdsError("This campaign's budget can't be changed from here. Change it in Google Ads.");
+      await setGoogleCampaignBudget(access, ref, campaign.budgetResource, amount, currency);
+    },
+    noDailyBudget: "This campaign shares its budget with others, so change it in Google Ads.",
+  };
 }
 
 /**
- * Applies one change the person approved on screen (Facebook or Google):
+ * Applies one change the person approved on screen (any ad platform):
  * pause, resume or a new daily budget. Checks the campaign belongs to the
  * connected account, caps a budget change at half up or down, and records it
  * in the audit log.
@@ -97,38 +151,31 @@ export async function applyAdFix(input: z.input<typeof fixSchema>): Promise<AdAc
   const context = await liveContext();
   if (!context) return { ok: false, error: "Sign in to make changes." };
 
-  const name = fix.platform === "meta" ? "Facebook" : "Google Ads";
+  const name = PLATFORM_NAMES[fix.platform].short;
   try {
-    const loaded = await connectedCampaigns(context, fix.platform);
-    if (!loaded) return { ok: false, error: `Connect ${name} first.` };
-    const { token, currency, campaigns, ref } = loaded;
+    const driver = await connectedDriver(context, fix.platform);
+    if (!driver) return { ok: false, error: `Connect ${name} first.` };
+    const { currency, campaigns } = driver;
     const campaign = campaigns.find((item) => item.id === fix.campaignId);
     if (!campaign) return { ok: false, error: "That campaign isn't in your connected ad account." };
 
     if (fix.action === "budget") {
-      if (!campaign.dailyBudget) {
-        return { ok: false, error: fix.platform === "meta" ? "This campaign's budget is set on its ad sets, so change it in Ads Manager." : "This campaign shares its budget with others, so change it in Google Ads." };
-      }
+      if (!campaign.dailyBudget) return { ok: false, error: driver.noDailyBudget };
       const ratio = fix.dailyBudget / campaign.dailyBudget;
       if (ratio > 1.5 || ratio < 0.5) return { ok: false, error: "For safety, Merismos changes a budget by at most half at a time." };
-      if (fix.platform === "meta") await setCampaignDailyBudget(token, campaign.id, fix.dailyBudget * minorUnit(currency));
-      else {
-        if (!campaign.budgetResource || !ref) return { ok: false, error: "This campaign's budget can't be changed from here. Change it in Google Ads." };
-        await setGoogleCampaignBudget(token, ref, campaign.budgetResource, fix.dailyBudget, currency);
-      }
+      await driver.setBudget(campaign, fix.dailyBudget);
       await audit(context.supabase, context.workspaceId, `ads.${fix.platform}.budget_changed`, { campaignId: campaign.id, campaignName: campaign.name, from: campaign.dailyBudget, to: fix.dailyBudget, currency });
       revalidatePath("/ads");
       return { ok: true, message: `Daily budget for "${campaign.name}" is now ${fix.dailyBudget} ${currency}.` };
     }
 
     const pausing = fix.action === "pause";
-    if (fix.platform === "meta") await setCampaignStatus(token, campaign.id, pausing ? "PAUSED" : "ACTIVE");
-    else await setGoogleCampaignStatus(token, ref!, campaign.id, pausing ? "PAUSED" : "ENABLED");
+    await driver.setStatus(campaign, pausing);
     await audit(context.supabase, context.workspaceId, `ads.${fix.platform}.${pausing ? "campaign_paused" : "campaign_resumed"}`, { campaignId: campaign.id, campaignName: campaign.name });
     revalidatePath("/ads");
     return { ok: true, message: pausing ? `"${campaign.name}" is paused. It has stopped spending.` : `"${campaign.name}" is running again.` };
   } catch (error) {
-    if ((error instanceof MetaError || error instanceof GoogleAdsError) && error.expired) await markExpired(context.supabase, context.workspaceId, fix.platform);
+    if (isPlatformError(error) && error.expired) await markExpired(context.supabase, context.workspaceId, fix.platform);
     return { ok: false, error: describe(error) };
   }
 }

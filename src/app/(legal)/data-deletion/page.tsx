@@ -25,6 +25,12 @@ export default async function DataDeletionPage() {
         <li>Or, in your Google Account: Security → Your connections to third-party apps and services, find Merismos and remove its access.</li>
       </ol>
 
+      <h2>Remove your TikTok or X connection</h2>
+      <ol>
+        <li>In Merismos, open <strong>Ads</strong>, choose the <strong>TikTok</strong> or <strong>X</strong> tab and press <strong>Disconnect</strong>. We delete the stored access straight away.</li>
+        <li>Or, in X: Settings and privacy → Security and account access → Apps and sessions → Connected apps, find Merismos and revoke access.</li>
+      </ol>
+
       <h2>Delete everything</h2>
       <p>Email <a href={`mailto:${email}?subject=Delete%20my%20Merismos%20data`}>{email}</a> from the address you sign in with and ask us to delete your account. We delete your workspace, its research, drafts, connections and audit history within 30 days and confirm by email.</p>
     </article>

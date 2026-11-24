@@ -4,12 +4,12 @@ import { useState, useTransition } from "react";
 import { applyAdFix } from "@/app/actions/ads";
 import { Icon } from "@/components/icon";
 
-type Platform = { platform: "meta" | "google" };
+type Platform = { platform: "meta" | "google" | "tiktok" | "x" };
 type Fix = ({ action: "pause" | "resume"; campaignId: string } | { action: "budget"; campaignId: string; dailyBudget: number }) & Platform;
 
 /**
  * One approved change. The first click asks for confirmation in plain words;
- * only "Yes" sends it to Facebook or Google. In Example mode nothing is sent.
+ * only "Yes" sends it to the ad platform. In Example mode nothing is sent.
  */
 export function FixButton({ fix, label, confirm, live, primary = false }: { fix: Fix; label: string; confirm: string; live: boolean; primary?: boolean }) {
   const [asking, setAsking] = useState(false);

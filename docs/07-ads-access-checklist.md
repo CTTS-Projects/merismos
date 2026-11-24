@@ -161,7 +161,9 @@ If a platform rejects the `http://localhost` address, register only the https on
 
 ---
 
-## 4. TikTok (Phase 4)
+## 4. TikTok (built)
+
+**In Merismos:** Ads → **TikTok** tab → **Connect TikTok**. It reads campaign numbers and can pause, turn on or change a daily budget after you press Yes. TikTok only returns people to an https address, so connect it on merismos.io. The **App ID** is a long number (not the 40-character Secret).
 
 **Steps**
 
@@ -194,7 +196,9 @@ If a platform rejects the `http://localhost` address, register only the https on
 
 ---
 
-## 5. X (Phase 4)
+## 5. X (built)
+
+**In Merismos:** Ads → **X** tab → **Connect X**. It reads 30 days of campaign numbers and can pause, turn on or change a daily budget after you press Yes. The keys must be the **OAuth 1.0a API Key and Secret** (Keys and tokens → Consumer Keys), not the OAuth 2.0 Client ID and Secret. The X login you connect with needs the Account administrator or Ad manager role on the ads account.
 
 **Steps**
 

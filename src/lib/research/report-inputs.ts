@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { adsState, platformReady, type LiveAdPlatform } from "@/lib/ads/check";
+import { adsState, LIVE_PLATFORMS, platformReady } from "@/lib/ads/check";
 import { getKnowledge } from "@/lib/data/knowledge";
 import { latestRun, recentRuns } from "@/lib/data/research-store";
 import type { ReportInputs } from "./report.ts";
@@ -16,7 +16,7 @@ export async function gatherReportInputs(workspaceId: string, client?: SupabaseC
   ]);
   const ads: NonNullable<ReportInputs["ads"]> = [];
   if (client) {
-    const platforms = (["meta", "google"] as LiveAdPlatform[]).filter(platformReady);
+    const platforms = LIVE_PLATFORMS.filter(platformReady);
     for (const platform of platforms) {
       try {
         const state = await adsState(client, workspaceId, platform);
