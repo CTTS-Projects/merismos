@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merismos Walkthrough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a document page in the product's own skin. Sticky contents on the left, stories on the right, sharp 2px corners, one cinnabar accent. */
+:root {
+  --canvas: #f6f2ec;
+  --surface: #ffffff;
+  --sunken: #fbfaf7;
+  --line: #e3dfd9;
+  --line-strong: #d1ccc7;
+  --ink: #1b1512;
+  --ink-2: #47413e;
+  --ink-3: #6a6560;
+  --accent: #b5321e;
+  --accent-strong: #8a2617;
+  --accent-weak: #faf1ef;
+  --accent-line: #f0d6d2;
+  --on-accent: #ffffff;
+  --on-ink: #f6f2ec;
+  --radius: 2px;
+  --font: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #141110; --surface: #1c1816; --sunken: #191513; --line: #2f2825; --line-strong: #40372f;
+    --ink: #f3eee8; --ink-2: #d2cbc4; --ink-3: #a69e97;
+    --accent: #e0563f; --accent-strong: #f08a78; --accent-weak: #2a1714; --accent-line: #4a231c;
+    --on-accent: #140f0e; --on-ink: #141110; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --canvas: #141110; --surface: #1c1816; --sunken: #191513; --line: #2f2825; --line-strong: #40372f;
+  --ink: #f3eee8; --ink-2: #d2cbc4; --ink-3: #a69e97;
+  --accent: #e0563f; --accent-strong: #f08a78; --accent-weak: #2a1714; --accent-line: #4a231c;
+  --on-accent: #140f0e; --on-ink: #141110; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { background: var(--canvas); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.wrap { margin: 0 auto; max-width: 1160px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Top */
+.top { border-bottom: 1px solid var(--line); padding-block: 28px 36px; }
+.brand { align-items: center; display: inline-flex; gap: 9px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.brand svg { height: 22px; width: 22px; }
+.brand .body { fill: var(--ink); }
+.brand .share { fill: var(--accent); }
+.top h1 { font-size: clamp(34px, 5vw, 52px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; margin: 36px 0 14px; text-wrap: balance; }
+.lede { color: var(--ink-2); font-size: 19px; line-height: 1.55; margin: 0; max-width: 62ch; }
+.lede strong { color: var(--ink); font-weight: 600; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; margin: 22px 0 0; padding: 0; color: var(--ink-3); font-size: 14px; font-variant-numeric: tabular-nums; }
+.facts strong { color: var(--ink); font-weight: 600; }
+
+/* The owner's path */
+.path { display: grid; gap: 1px; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 30px; background: var(--line); border: 1px solid var(--line); }
+.path a { background: var(--surface); display: grid; gap: 2px; padding: 12px 14px 14px; text-decoration: none; min-width: 0; }
+.path a:hover { background: var(--sunken); }
+.path span { color: var(--ink-3); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.path strong { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.path a.new strong::after { background: var(--accent); color: var(--on-accent); content: "New"; font-size: 11px; font-weight: 700; margin-left: 6px; padding: 1px 5px; vertical-align: 2px; }
+
+/* Body grid */
+.layout { display: grid; gap: 48px; grid-template-columns: 210px minmax(0, 1fr); padding-block: 36px 80px; }
+.toc { align-self: start; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); }
+.toc p { color: var(--ink-3); font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+.toc ol { display: grid; gap: 1px; list-style: none; margin: 0; padding: 0; }
+.toc a { border-left: 2px solid transparent; color: var(--ink-2); display: flex; font-size: 14px; gap: 8px; padding: 5px 0 5px 10px; text-decoration: none; }
+.toc a span { color: var(--ink-3); font-variant-numeric: tabular-nums; min-width: 18px; }
+.toc a:hover { color: var(--ink); }
+.toc a.on { border-left-color: var(--accent); color: var(--ink); font-weight: 600; }
+
+main, .toc, .stories, .story, .key, .table { min-width: 0; }
+.toc ol { max-width: 100%; }
+section.part { border-top: 1px solid var(--line); padding-top: 34px; margin-top: 46px; }
+section.part:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.part > h2 { align-items: baseline; display: flex; font-size: 28px; font-weight: 600; gap: 12px; letter-spacing: -0.025em; line-height: 1.2; margin: 0 0 8px; }
+.part > h2 .n { color: var(--accent); font-variant-numeric: tabular-nums; }
+.part > .intro { color: var(--ink-2); margin: 0 0 22px; max-width: 66ch; }
+h3.sub { font-size: 18px; font-weight: 600; margin: 30px 0 12px; }
+
+/* Stories */
+.stories { display: grid; gap: 14px; }
+.story { background: var(--surface); border: 1px solid var(--line); padding: 20px 22px; }
+.story header { align-items: baseline; display: flex; gap: 12px; }
+.sid { color: var(--ink-3); flex: 0 0 auto; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.story h4 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; margin: 0; }
+.want { border-left: 3px solid var(--line-strong); color: var(--ink-2); font-style: italic; margin: 10px 0 12px; padding-left: 12px; }
+.story ul, .story ol.plain { margin: 0; padding-left: 20px; }
+.story li { margin: 5px 0; max-width: 70ch; }
+.story li::marker { color: var(--ink-3); }
+.story p { margin: 10px 0 0; max-width: 70ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px !important; }
+.meta span { background: var(--sunken); border: 1px solid var(--line); color: var(--ink-2); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; padding: 2px 8px; }
+
+/* Things you see in the app */
+.ui { border: 1px solid var(--line-strong); color: var(--ink); font-size: 0.88em; font-weight: 600; padding: 1px 6px; white-space: nowrap; }
+.yes { background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent); font-size: 0.88em; font-weight: 600; padding: 1px 6px; white-space: nowrap; }
+code { background: var(--sunken); border: 1px solid var(--line); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.86em; padding: 0 4px; }
+
+/* Six steps strip */
+.steps { counter-reset: none; display: grid; gap: 1px; grid-template-columns: repeat(6, minmax(0, 1fr)); background: var(--line); border: 1px solid var(--line); list-style: none; margin: 0 0 18px; padding: 0; }
+.steps li { background: var(--surface); display: grid; gap: 2px; padding: 12px; }
+.steps span { color: var(--ink-3); font-size: 12px; font-weight: 700; }
+.steps strong { font-size: 14px; font-weight: 600; line-height: 1.3; }
+
+/* Tables */
+.table { border: 1px solid var(--line); margin-top: 14px; overflow-x: auto; }
+table { border-collapse: collapse; min-width: 560px; width: 100%; }
+th { background: var(--sunken); border-bottom: 1px solid var(--line); color: var(--ink-3); font-size: 13px; font-weight: 600; padding: 10px 14px; text-align: left; }
+td { border-bottom: 1px solid var(--line); font-size: 15px; padding: 11px 14px; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 8px; white-space: nowrap; }
+.tag.act { background: var(--accent); color: var(--on-accent); }
+.tag.fix { background: var(--accent-weak); color: var(--accent-strong); box-shadow: inset 0 0 0 1px var(--accent-line); }
+.tag.more { background: var(--ink); color: var(--on-ink); }
+.tag.keep { box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink-2); }
+.tag.wait { background: var(--sunken); color: var(--ink-3); box-shadow: inset 0 0 0 1px var(--line); }
+.example { background: var(--sunken); border-left: 3px solid var(--ink); color: var(--ink-2); margin-top: 14px !important; padding: 10px 14px; }
+
+/* Keys */
+.keys { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
+.key { background: var(--surface); border: 1px solid var(--line); display: grid; gap: 8px; align-content: start; padding: 18px 20px; }
+.key h4 { font-size: 17px; font-weight: 600; margin: 0; }
+.key .who { color: var(--ink-3); font-size: 13px; font-weight: 600; }
+.key p { color: var(--ink-2); margin: 0; }
+.key.gate { border-color: var(--accent-line); background: var(--accent-weak); }
+.key.gate .who { color: var(--accent-strong); }
+
+/* Trust list and limits */
+.grid-list { display: grid; gap: 1px; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--line); border: 1px solid var(--line); list-style: none; margin: 0; padding: 0; }
+.grid-list li { background: var(--surface); padding: 16px 18px; }
+.grid-list strong { display: block; font-size: 15px; margin-bottom: 4px; }
+.grid-list span { color: var(--ink-2); font-size: 15px; }
+.limits { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.limits li { background: var(--surface); border: 1px solid var(--line); padding: 14px 18px; }
+.limits strong { font-weight: 600; }
+
+footer.end { border-top: 1px solid var(--line); color: var(--ink-3); font-size: 14px; padding-block: 24px 40px; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .toc { position: static; }
+  .toc ol { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
+  .toc a { border: 1px solid var(--line); border-left-width: 1px; background: var(--surface); padding: 5px 10px; white-space: nowrap; }
+  .toc a.on { border-color: var(--accent); }
+  .path { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .path a:last-child { grid-column: span 2; }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .top { padding-block: 20px 28px; }
+  .top h1 { margin-top: 26px; }
+  .lede { font-size: 17px; }
+  .path { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .keys, .grid-list { grid-template-columns: minmax(0, 1fr); }
+  .story { padding: 16px; }
+  .part > h2 { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="body" d="M3 3h11v7h7v11H3V3Z"/><rect class="share" x="16" y="3" width="5" height="5"/></svg>
+      merismos
+    </span>
+    <h1>What Merismos does</h1>
+    <p class="lede">A marketing assistant for small businesses. It studies the business, its customers, its competitors and its ads, then tells the owner the one thing to do next, in plain words. <strong>It suggests; the owner decides.</strong> Nothing is posted, sent or changed until the owner presses Yes.</p>
+    <ul class="facts">
+      <li>As of <strong>24 November 2026</strong></li>
+      <li><strong>34</strong> user stories</li>
+      <li>Live at <strong>merismos.io</strong></li>
+    </ul>
+    <nav class="path" aria-label="The owner's path">
+      <a href="#get-in"><span>1</span><strong>Get in</strong></a>
+      <a href="#home"><span>2</span><strong>Home</strong></a>
+      <a href="#steps"><span>3</span><strong>Six steps</strong></a>
+      <a href="#ads"><span>4</span><strong>Ads</strong></a>
+      <a href="#outreach" class="new"><span>5</span><strong>Outreach</strong></a>
+      <a href="#content"><span>6</span><strong>Content</strong></a>
+      <a href="#best-seller"><span>7</span><strong>Best-seller plan</strong></a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <nav class="toc" aria-label="Contents">
+    <p>Contents</p>
+    <ol>
+      <li><a href="#get-in"><span>1</span>Getting in</a></li>
+      <li><a href="#home"><span>2</span>Home</a></li>
+      <li><a href="#steps"><span>3</span>The six steps</a></li>
+      <li><a href="#ads"><span>4</span>Ads</a></li>
+      <li><a href="#outreach"><span>5</span>Outreach</a></li>
+      <li><a href="#content"><span>6</span>Content</a></li>
+      <li><a href="#best-seller"><span>7</span>Best-seller plan</a></li>
+      <li><a href="#help"><span>8</span>Help</a></li>
+      <li><a href="#trust"><span>9</span>Trust</a></li>
+      <li><a href="#running"><span>10</span>Running Merismos</a></li>
+      <li><a href="#limits"><span>11</span>Not built yet</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section class="part" id="get-in">
+      <h2><span class="n">1</span>Finding Merismos and getting in</h2>
+      <p class="intro">Three people appear in these stories: <strong>the owner</strong>, who runs a small business and does their own marketing; <strong>a team member</strong> in the same workspace; and <strong>you</strong>, running Merismos.</p>
+      <div class="stories">
+        <article class="story">
+          <header><span class="sid">1.1</span><h4>See what it is in one screen</h4></header>
+          <p class="want">As an owner, I want to understand what Merismos does in a few seconds, so I can decide whether to try it.</p>
+          <ul>
+            <li>merismos.io is one screen: &ldquo;Know your next marketing move&rdquo;, one line explaining it, and the Merismos mark building itself from small squares, with example next moves rotating beside it.</li>
+            <li>Privacy, Terms and Contact sit in the footer. Google and Meta check for these.</li>
+          </ul>
+        </article>
+        <article class="story">
+          <header><span class="sid">1.2</span><h4>Join the waiting list</h4></header>
+          <p class="want">As an owner, I want to leave my email, so I&rsquo;m told when I can start.</p>
+          <ul>
+            <li>While sign-ups are limited, the page shows one email box and <span class="ui">Get early access</span>.</li>
+            <li>The request is saved privately and an email goes to your contact address.</li>
+            <li>When sign-ups open, the box becomes a <span class="ui">Get started</span> button.</li>
+          </ul>
+        </article>
+        <article class="story">
+          <header><span class="sid">1.3</span><h4>Sign in</h4></header>
+          <p class="want">As an owner, I want my own account, so my business&rsquo;s data is private.</p>
+          <ul>
+            <li>Email and password. Each person belongs to a workspace (their business). Everything is saved to that workspace, and only its members can see it. The database enforces this.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="part" id="home">
+      <h2><span class="n">2</span>Home: the picture at a glance</h2>
+      <div class="stories">
+        <article class="story">
+          <header><span class="sid">2.1</span><h4>Know what to do next</h4></header>
+          <p class="want">As an owner, I want the next step in front of me, so I never wonder where to start.</p>
+          <ul><li>A red banner shows the next unfinished step (for example 1 of 6), why it matters, and a <span class="ui">Start</span> button.</li></ul>
+        </article>
+        <article class="story">
+          <header><span class="sid">2.2</span><h4>See how my marketing is doing</h4></header>
+          <p class="want">As an owner, I want my last 30 days in pictures, so I can tell in seconds if things are getting better or worse.</p>
+          <ul>
+            <li><strong>Four tiles</strong>: money spent, results (leads or conversions), cost per result, and how often AI assistants name the business. Each shows the change on last week and a small trend line.</li>
+            <li><strong>Spend and results per day</strong> across every connected ad platform. Hover, or use the arrow keys, to read any day; <span class="ui">Show the numbers</span> opens the table.</li>
+            <li><strong>Where the money goes</strong>, by platform or by biggest campaign.</li>
+            <li><strong>What to do with your ads</strong>: how many campaigns to pause, revise or give more money, and the top three.</li>
+            <li><strong>Best-seller readiness</strong>, <strong>Trending in your market</strong> and <strong>Why customers buy</strong>.</li>
+          </ul>
+          <p>Before anything is connected, Home shows clearly labelled example numbers.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="part" id="steps">
+      <h2><span class="n">3</span>The six steps</h2>
+      <p class="intro">A guided path. Each step uses what the earlier ones found, so it works best in order, but any step can be opened at any time.</p>
+      <ol class="steps">
+        <li><span>Step 1</span><strong>Your business</strong></li>
+        <li><span>Step 2</span><strong>Customers</strong></li>
+        <li><span>Step 3</span><strong>Competitors</strong></li>
+        <li><span>Step 4</span><strong>AI search</strong></li>
+        <li><span>Step 5</span><strong>Website check</strong></li>
+        <li><span>Step 6</span><strong>Weekly summary</strong></li>
+      </ol>
+      <div class="stories">
+        <article class="story">
+          <header><span class="sid">3.1</span><h4>Get a business profile without writing one</h4></header>
+          <p class="want">As an owner, I want Merismos to learn my business from my website, so I don&rsquo;t fill in forms.</p>
+          <ul><li>The owner types their website address. Merismos reads the site and writes a short profile: what it sells, who buys it, their problem, what they get, how it&rsquo;s sold, and the best customer groups to go after.</li></ul>
+          <p class="meta"><span>About a minute</span><span>5–15 cents</span></p>
+        </article>
+        <article class="story">
+          <header><span class="sid">3.2</span><h4>Approve the facts Merismos may use</h4></header>
+          <p class="want">As an owner, I want to confirm every fact before it&rsquo;s used in marketing, so nothing untrue goes out under my name.</p>
+          <ul>
+            <li>Every fact comes with the page it was found on and the exact quote. The owner marks each one approved or <span class="ui">Not true</span>.</li>
+            <li><strong>Only approved facts are ever stated</strong> in ads, emails, content or plans. Anything else is written as a question or in customers&rsquo; own words.</li>
+            <li>&ldquo;We&rsquo;ll never say this about you&rdquo; lists claims to avoid, for example &ldquo;guaranteed payment&rdquo;.</li>
+          </ul>
+        </article>
+        <article class="story">
+          <header><span class="sid">3.3</span><h4>Learn what customers love and what annoys them</h4></header>
+          <p class="want">As an owner, I want to see patterns in my reviews and notes, so I fix the right things and use customers&rsquo; own words.</p>
+          <ul><li>Upload review exports (CSV or text) or paste notes. Merismos finds the top reasons to buy, the top complaints with how many mention each, quotes checked word for word against the source, and ready-to-use lines for ads.</li></ul>
+          <p class="meta"><span>1–3 minutes</span><span>5–50 cents</span></p>
+        </article>
+        <article class="story">
+          <header><span class="sid">3.4</span><h4>Find the right competitors</h4></header>
+          <p class="want">As an owner, I want to find the competitors that matter to me, so I&rsquo;m not compared with the wrong companies.</p>
+          <ul>
+            <li><span class="ui">Find competitors</span> with three filters: <strong>where they sell</strong> (a country, region or city), <strong>size</strong> (any, about my size, or the big names) and <strong>kind</strong> (the same kind of product, other ways to solve the same problem, or both).</li>
+            <li>Up to eight come back, each with a name and a one-line reason. The owner ticks up to four to compare, or types their own.</li>
+          </ul>
+        </article>
+        <article class="story">
+          <header><span class="sid">3.5</span><h4>See where I can stand out</h4></header>
+          <p class="want">As an owner, I want to know how competitors sell themselves and what they don&rsquo;t say, so I can claim an angle they&rsquo;ve left open.</p>
+          <ul>
+            <li>For each competitor: how they describe themselves, who they sell to, pricing, strengths, what they don&rsquo;t say, and the proof they show, with quotes checked against their site.</li>
+            <li><strong>How you can stand out</strong>: angles to own, each with the reason, plus what not to copy.</li>
+          </ul>
+          <p class="meta"><span>About 2 minutes</span><span>5–40 cents</span></p>
+        </article>
+        <article class="story">
+          <header><span class="sid">3.6</span><h4>Find out if AI assistants recommend me</h4></header>
+          <p class="want">As an owner, I want to know whether AI assistants mention my business when buyers ask, because more buyers now ask them before they search.</p>
+          <ul><li>Merismos writes the questions buyers ask (editable), asks Grok, and Claude when that key is set, with live web search. It reports how often the business is named, which competitors are named instead, which websites the answers rely on, and the questions where the business is missing.</li></ul>
+          <p class="meta"><span>Cost shown first</span><span>Usually about 20 cents</span></p>
+        </article>
+        <article class="story">
+          <header><span class="sid">3.7</span><h4>Make sure my numbers can be trusted</h4></header>
+          <p class="want">As an owner, I want to know my website records visits and sign-ups correctly, before I spend on ads.</p>
+          <ul><li>Merismos loads the site and checks the tracking tags (Google tag, Meta pixel, TikTok pixel, consent and others), and lists what&rsquo;s missing, duplicated or broken, most serious first.</li></ul>
+          <p class="meta"><span>About 30 seconds</span><span>Free</span></p>
+        </article>
+        <article class="story">
+          <header><span class="sid">3.8</span><h4>One short report every Monday</h4></header>
+          <p class="want">As an owner, I want a weekly summary in the place I already read, so I keep up without logging in.</p>
+          <ul>
+            <li>What changed in AI search, customers and competitors, ad spend and results on every connected platform, sales from HubSpot, tracking problems, and one thing to try next.</li>
+            <li>Sent to email addresses, Slack, Microsoft Teams or Google Chat, several at once. <span class="ui">Send a test</span> checks each one.</li>
+            <li>It writes itself every Monday at 8:00 UTC, or on demand with <span class="ui">Write it and send it</span>.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="part" id="ads">
+      <h2><span class="n">4</span>Ads</h2>
+      <p class="intro">Facebook and Instagram, Google Ads, TikTok and X, each on its own tab.</p>
+      <div class="stories">
+        <article class="story">
+          <header><span class="sid">4.1</span><h4>Connect my ad accounts myself</h4></header>
+          <p class="want">As an owner, I want to connect my own ad accounts with my own login, so Merismos can read them without me sharing passwords.</p>
+          <ul>
+            <li>Each tab has a Connect button. The owner signs in on the platform&rsquo;s own page, picks the ad account (Google manager accounts are handled), and comes back.</li>
+            <li>Connections are encrypted and belong to the workspace. Disconnect deletes the stored access straight away.</li>
+            <li>Instagram ads come with Facebook (same ad account). The Spent tile shows the split, for example &ldquo;Facebook $2,290 · Instagram $1,410&rdquo;.</li>
+          </ul>
+        </article>
+        <article class="story">
+          <header><span class="sid">4.2</span><h4>See what each campaign costs and brings in</h4></header>
+          <p class="want">As an owner, I want every campaign&rsquo;s spend, results and cost per result in one place, so I can compare them fairly.</p>
+          <ul>
+            <li>Tiles for spend, results, cost per result, and either click rate or, with HubSpot connected, ad spend per new customer.</li>
+            <li>A day-by-day chart for the platform and a table of every campaign: status, daily budget, spend, results, cost per result.</li>
+          </ul>
+        </article>
+        <article class="story">
+          <header><span class="sid">4.3</span><h4>Get a clear decision for every campaign</h4></header>
+          <p class="want">As an owner, I want to be told plainly whether to pause, continue or change each campaign, with the reasons, so I stop guessing.</p>
+          <p>Each campaign gets one decision, judged against the account&rsquo;s own averages over 30 days.</p>
+          <div class="table">
+            <table>
+              <thead><tr><th>Decision</th><th>When</th><th>What the owner can do</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag act">Pause</span></td><td>Spending real money with no results, or results costing over 3× the average</td><td><span class="ui">Pause this campaign</span></td></tr>
+                <tr><td><span class="tag fix">Revise</span></td><td>Seen 4+ times, about half the usual share click, or results cost 1.5–3× the average</td><td><span class="ui">Write new versions</span></td></tr>
+                <tr><td><span class="tag more">Give it more</span></td><td>The cheapest results, at 3 or more</td><td><span class="ui">Change budget</span> (+20%)</td></tr>
+                <tr><td><span class="tag keep">Keep going</span></td><td>Results cost about what&rsquo;s expected</td><td>Nothing</td></tr>
+                <tr><td><span class="tag wait">Too early</span></td><td>Fewer than 1,000 people have seen it</td><td>Wait a few days</td></tr>
+                <tr><td><span class="tag wait">Paused</span></td><td>Already off; flagged if it did well</td><td><span class="ui">Turn back on</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="example">Every decision lists 2–4 reasons with the numbers behind them. For example: &ldquo;$690 spent in 30 days, 19% of all your ad money. Your other campaigns get a lead for about $55.40, so this has had the money for 12 of them.&rdquo;</p>
+        </article>
+        <article class="story">
+          <header><span class="sid">4.4</span><h4>Revise tired ads with new content</h4></header>
+          <p class="want">As an owner, I want fresh versions of a campaign&rsquo;s ads written for me, so I can fix a tired campaign without starting over.</p>
+          <ul>
+            <li><span class="ui">Write new versions</span> on a Revise decision writes six replacements aimed at that campaign&rsquo;s problem, in the platform&rsquo;s format: Facebook text, Google 30 and 90-character lines, a TikTok spoken script, an X post. Each uses only approved facts and copies in one click.</li>
+            <li><span class="ui">New ad ideas</span> at the bottom of each tab writes six fresh ads from approved facts and customers&rsquo; words.</li>
+          </ul>
+          <p class="meta"><span>About a minute</span><span>2–5 cents</span></p>
+        </article>
+        <article class="story">
+          <header><span class="sid">4.5</span><h4>Approve changes safely</h4></header>
+          <p class="want">As an owner, I want every change to wait for my OK, so Merismos never spends or stops anything on its own.</p>
+          <ul>
+            <li>Every button asks first, in plain words. Only <span class="yes">Yes, do it</span> sends the change.</li>
+            <li>A budget moves by at most half, up or down, at a time. The campaign must belong to the connected account. Every change goes in the audit log.</li>
+          </ul>
+        </article>
+        <article class="story">
+          <header><span class="sid">4.6</span><h4>See what a customer really costs</h4></header>
+          <p class="want">As an owner, I want ad spend measured against won deals, not just leads, so I know what a customer actually costs.</p>
+          <ul><li><span class="ui">Connect HubSpot</span> (read-only) adds new contacts, contacts from paid social, and won deals. The Ads page and weekly summary then show ad spend per new customer.</li></ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="part" id="outreach">
+      <h2><span class="n">5</span>Outreach</h2>
+      <p class="intro">Cold email to the people most likely to buy, sent from the owner&rsquo;s own mailboxes through their own Instantly account. Nothing is sent until every check passes and the owner says yes.</p>
+      <div class="stories">
+        <article class="story">
+          <header><span class="sid">5.1</span><h4>Send from my own mailboxes</h4></header>
+          <p class="want">As an owner, I want cold emails to go out from my own mailboxes, so replies come to me and my main domain stays safe.</p>
+          <ul>
+            <li>The owner pastes their own Instantly API key. Merismos checks it, lists every mailbox with its warm-up score, and says plainly which can&rsquo;t send and why, for example &ldquo;Warm-up is paused&rdquo; or &ldquo;Too many bounces&rdquo;.</li>
+            <li>Instantly does the sending: it warms mailboxes up, protects against bounces and adds the one-click unsubscribe header Gmail and Yahoo require.</li>
+            <li>The key is stored encrypted for that workspace only. Disconnect forgets it and changes nothing in Instantly.</li>
+          </ul>
+        </article>
+        <article class="story">
+          <header><span class="sid">5.2</span><h4>Find the right people to email</h4></header>
+          <p class="want">As an owner, I want a list of people who match my buyer, so I&rsquo;m not emailing strangers at random.</p>
+          <ul>
+            <li><strong>Find people</strong>, with the owner&rsquo;s own Apollo account: job titles, seniority, where they are, company size and what their company does. The buyer from Your business is shown as a reminder.</li>
+            <li>Searching is free, and only people with a verified email are shown. The owner ticks who they want and presses <span class="ui">Get emails</span>. Emails Apollo can&rsquo;t verify are dropped.</li>
+            <li><strong>Paste my own list</strong> works without Apollo: one person per line, or a CSV with a header row.</li>
+            <li>Repeats, the do-not-email list and the owner&rsquo;s own domain are removed automatically. Up to 500 people per campaign, saved as the owner goes.</li>
+          </ul>
+          <p class="meta"><span>Search free</span><span>About 1 Apollo credit per email</span></p>
+        </article>
+        <article class="story">
+          <header><span class="sid">5.3</span><h4>Get emails written for me</h4></header>
+          <p class="want">As an owner, I want short, honest emails written from what&rsquo;s true about my business, so I don&rsquo;t sound like spam.</p>
+          <ul>
+            <li><span class="ui">Write my emails</span> writes a first email and two follow-ups (3 and 4 days later) from approved facts, customers&rsquo; own words and the angles competitors leave open.</li>
+            <li>Under 110 words, one small ask, no pretending to know the person, no hype, no tracking links. <code>{{firstName}}</code> and <code>{{companyName}}</code> are filled in for each person. Follow-ups go as replies in the same thread.</li>
+            <li>Every email is editable. Placeholders Instantly can&rsquo;t fill, and unapproved facts, are flagged.</li>
+            <li>Merismos adds the owner&rsquo;s name, company, postal address and a one-word way to stop under every email.</li>
+          </ul>
+          <p class="meta"><span>About 20 seconds</span><span>About 1 cent</span></p>
+        </article>
+        <article class="story">
+          <header><span class="sid">5.4</span><h4>Check everything, then say yes</h4></header>
+          <p class="want">As an owner, I want a checklist before anything is sent, so I can&rsquo;t send something broken or unlawful by mistake.</p>
+          <ul>
+            <li>Pick the mailboxes, emails per mailbox a day (10, 20 or 30) and the time zone. Emails go Monday to Friday, 9am to 5pm there. Merismos says how many working days it takes to reach everyone.</li>
+            <li>Must pass: Instantly connected, every chosen mailbox able to send, people on the list, a subject on the first email, no broken placeholders, name and postal address present, and a tick confirming these are contacts the owner may email and every request to stop will be honoured.</li>
+            <li><span class="ui">Start sending</span> asks once more, for example &ldquo;Start sending to 48 people from 2 mailboxes? Up to 40 emails a day, on weekdays.&rdquo; Only <span class="yes">Yes, start sending</span> creates the campaign in Instantly, adds the people and starts it.</li>
+            <li>Anyone already in that Instantly workspace is skipped, so nobody gets two sequences. Open and click tracking stay off. Sending stops for a person when they reply, and for their whole company once anyone there replies.</li>
+          </ul>
+        </article>
+        <article class="story">
+          <header><span class="sid">5.5</span><h4>Know how each campaign is doing, and what to do</h4></header>
+          <p class="want">As an owner, I want each campaign&rsquo;s numbers and a plain next step, so I know when to stop, change or keep going.</p>
+          <ul><li>People, emailed, replied (with the rate), bounced and asked to stop, read from Instantly every couple of minutes. <span class="ui">Pause</span>, <span class="ui">Resume</span> and <span class="ui">Pause all sending</span> each ask first and are logged.</li></ul>
+          <div class="table">
+            <table>
+              <thead><tr><th>When</th><th>What Merismos says</th></tr></thead>
+              <tbody>
+                <tr><td>Fewer than 30 people emailed</td><td><span class="tag wait">Too early</span> Check again later</td></tr>
+                <tr><td>Over 3% bounced</td><td><span class="tag act">Pause it</span> Bounces hurt every mailbox you send from</td></tr>
+                <tr><td>Over 2% asked to stop</td><td><span class="tag act">Pause it</span> Pick people closer to your buyer</td></tr>
+                <tr><td>Under 1% replied after 100 people</td><td><span class="tag act">Change it</span> New first email or a different group</td></tr>
+                <tr><td>5% or more replied</td><td><span class="tag more">Keep going</span> Add more people like these</td></tr>
+                <tr><td>Instantly stopped it</td><td><span class="tag act">Fix it</span> Open Instantly; nothing sends until then</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="story">
+          <header><span class="sid">5.6</span><h4>Answer replies quickly</h4></header>
+          <p class="want">As an owner, I want replies sorted with an answer ready, so interested people hear back the same day.</p>
+          <ul>
+            <li><span class="ui">Replies</span> sorts each reply: interested, has a question, not now, wrong person, not interested, asked to stop, out of office. Interested people and questions come first.</li>
+            <li>Replies worth answering get a suggested answer, using only approved facts and the owner&rsquo;s booking link. The owner edits it and presses <span class="yes">Send this answer</span>; it goes from the same mailbox, in the same thread.</li>
+            <li><strong>Anyone who asks to stop is added to the do-not-email list and Instantly&rsquo;s block list straight away.</strong></li>
+          </ul>
+        </article>
+        <article class="story">
+          <header><span class="sid">5.7</span><h4>Keep people off every list</h4></header>
+          <p class="want">As an owner, I want a list of people and companies never to email, such as customers and competitors.</p>
+          <ul><li>The <strong>Do-not-email list</strong> takes emails and whole domains. Saving it also adds new entries to Instantly&rsquo;s block list.</li></ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="part" id="content">
+      <h2><span class="n">6</span>Content</h2>
+      <div class="stories">
+        <article class="story">
+          <header><span class="sid">6.1</span><h4>See what&rsquo;s working in my market right now</h4></header>
+          <p class="want">As an owner, I want to see the posts my buyers engage with and what my competitors post, so my content rides real interest instead of guesses.</p>
+          <ul>
+            <li>Filters: <strong>competitors to watch</strong> (up to 6), <strong>where to look</strong> (X, LinkedIn, Instagram, TikTok, YouTube, Facebook, blogs and news), <strong>how recent</strong> (7, 30 or 90 days), and an optional focus.</li>
+            <li>Returns trending posts with why each took off, what competitors are posting with the angle (to learn from, never to copy), and formats that work right now.</li>
+            <li>Every link was returned by the search itself; Merismos drops any link it can&rsquo;t trace back.</li>
+          </ul>
+        </article>
+        <article class="story">
+          <header><span class="sid">6.2</span><h4>Get one standout piece made for my product</h4></header>
+          <p class="want">As an owner, I want one piece of content made for my business that rides what&rsquo;s trending, so I have something worth posting this week.</p>
+          <ul><li><strong>Your piece for this week</strong>: the hook, the full post or script, the call to action, what it rides on, and why it should work. Copies in one click.</li></ul>
+        </article>
+        <article class="story">
+          <header><span class="sid">6.3</span><h4>Get a week of content around it</h4></header>
+          <p class="want">As an owner, I want the same idea adapted for each channel, with a posting plan, so I&rsquo;m not starting from a blank page every day.</p>
+          <ul>
+            <li><strong>Built around it</strong>: five to seven ready-to-post pieces (an X post, a LinkedIn post, an Instagram carousel, a TikTok script, an email, a blog outline, an ad) and this week&rsquo;s posting plan by day.</li>
+            <li>Only approved facts; anything else is flagged before posting.</li>
+          </ul>
+          <p class="meta"><span>About 2 minutes</span><span>20–40 cents</span></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="part" id="best-seller">
+      <h2><span class="n">7</span>Best-seller plan</h2>
+      <div class="stories">
+        <article class="story">
+          <header><span class="sid">7.1</span><h4>Know what&rsquo;s in place to sell well</h4></header>
+          <p class="want">As an owner, I want a checklist of what makes a product sell, so I can see the gaps.</p>
+          <ul><li>Eight checks: profile approved; at least 3 approved facts; why customers buy; an angle competitors don&rsquo;t own; AI assistants name you (30%+); tracking sound; ads bringing results; content riding a trend. Each open check links to the page that fixes it.</li></ul>
+        </article>
+        <article class="story">
+          <header><span class="sid">7.2</span><h4>Get a plan to become the product people pick</h4></header>
+          <p class="want">As an owner, I want a plain plan built from all my evidence, so I know how to make mine the obvious choice.</p>
+          <ul>
+            <li><strong>Your promise</strong>: one line a buyer would repeat, and why.</li>
+            <li><strong>This week</strong>: three actions, each with a button to where it&rsquo;s done.</li>
+            <li><strong>Sell to these people first</strong> and <strong>proof to show</strong>.</li>
+            <li><strong>Offer</strong> and <strong>price and packaging</strong> ideas to test, not promises.</li>
+            <li><strong>Where to sell</strong>, best first, and <strong>what buyers worry about, and what to say</strong>.</li>
+          </ul>
+          <p class="meta"><span>About a minute</span><span>3–5 cents</span></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="part" id="help">
+      <h2><span class="n">8</span>Help</h2>
+      <div class="stories">
+        <article class="story">
+          <header><span class="sid">8.1</span><h4>Get answers without asking anyone</h4></header>
+          <p class="want">As an owner, I want answers to common questions in one place.</p>
+          <ul><li>The six steps, then plain answers on approvals, connecting each ad platform, Outreach, costs, Content, the ad decisions and the Best-seller plan. The test calculator (is my A/B test big enough?) is linked from there.</li></ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="part" id="trust">
+      <h2><span class="n">9</span>Trust, built in</h2>
+      <ul class="grid-list">
+        <li><strong>Facts</strong><span>Only approved facts are stated. Quotes are checked word for word. Anything unapproved is flagged.</span></li>
+        <li><strong>Changes</strong><span>Nothing changes in an ad account without Yes. Budgets move by at most half. Every change is logged.</span></li>
+        <li><strong>Email</strong><span>No email goes out without Yes. Name, postal address and a way to say no on every email. Stop requests are honoured automatically.</span></li>
+        <li><strong>Privacy</strong><span>Each workspace is walled off by the database. Connections are encrypted. Nothing is sold or used to train AI.</span></li>
+        <li><strong>Legal pages</strong><span>Privacy, terms and data deletion are live, including Google&rsquo;s Limited Use statement.</span></li>
+        <li><strong>Costs</strong><span>Each paid action shows its time and cost first. Up to 40 research jobs per workspace a day.</span></li>
+      </ul>
+    </section>
+
+    <section class="part" id="running">
+      <h2><span class="n">10</span>For you, running Merismos</h2>
+      <div class="stories">
+        <article class="story">
+          <header><span class="sid">10.1</span><h4>Ship without touching the database</h4></header>
+          <p class="want">As the platform owner, I want database changes to apply themselves, so I never paste SQL.</p>
+          <ul><li>Every production deploy runs any new files in <code>supabase/migrations/</code> first, once each, in order. Preview deploys skip it. A failure stops the deploy and the live site keeps running.</li></ul>
+        </article>
+        <article class="story">
+          <header><span class="sid">10.2</span><h4>Your keys, and your customers&rsquo; accounts</h4></header>
+          <p class="want">As the platform owner, I want to know what my keys do, and what my customers bring themselves.</p>
+          <div class="keys">
+            <div class="key">
+              <span class="who">You add once · customers never see them</span>
+              <h4>App keys</h4>
+              <p>Meta, Google, TikTok, X and HubSpot. They identify Merismos to each platform and give access to nobody&rsquo;s ads. Every customer connects their own account through them, with their own login.</p>
+            </div>
+            <div class="key">
+              <span class="who">Billed to you, used for everyone</span>
+              <h4>Service keys</h4>
+              <p>xAI, Firecrawl and Resend. AI research, website reading and summary emails run on your account, so price your plans with that in mind.</p>
+            </div>
+            <div class="key">
+              <span class="who">Each customer brings their own</span>
+              <h4>Customers&rsquo; own keys</h4>
+              <p>Instantly and Apollo. There&rsquo;s no Merismos app to approve: each customer pastes their own keys on the Outreach screen and pays for those plans. You add nothing.</p>
+            </div>
+            <div class="key gate">
+              <span class="who">Decides who can connect</span>
+              <h4>Platform approvals</h4>
+              <p>Until each platform approves the app, only people you add as testers can connect ads: Meta app roles, Google test users, and TikTok and X while in review.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="part" id="limits">
+      <h2><span class="n">11</span>Not built yet, and current limits</h2>
+      <ul class="limits">
+        <li><strong>LinkedIn Ads and Microsoft Ads</strong> wait on platform approvals.</li>
+        <li><strong>Outside customers on ad platforms</strong> need each platform&rsquo;s sign-off: Meta App Review, Google verification then Basic or Standard access (Explorer allows 2,880 operations a day across all customers), TikTok app review, and X Ads API access.</li>
+        <li><strong>Outreach</strong> has one email version per step (no A/B variants yet), books meetings through the owner&rsquo;s own link rather than counting them from Cal.com, and doesn&rsquo;t yet check HubSpot before emailing. Add customers to the do-not-email list for now.</li>
+        <li><strong>TikTok and X</strong> only return people to an https address, so they connect on merismos.io, not on a local copy.</li>
+        <li><strong>Google test connections</strong> last 7 days while the Google app is in Testing.</li>
+        <li><strong>Content links</strong> come from live search; posts can still be deleted after they&rsquo;re found.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<footer class="end">
+  <div class="wrap">Merismos · merismos.io · Walkthrough as of 24 November 2026</div>
+</footer>
+
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
+  if (!("IntersectionObserver" in window) || !links.length) return;
+  var byId = {};
+  links.forEach(function (link) { byId[link.getAttribute("href").slice(1)] = link; });
+  var visible = {};
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) { visible[entry.target.id] = entry.isIntersecting; });
+    var first = Object.keys(byId).find(function (id) { return visible[id]; });
+    if (!first) return;
+    links.forEach(function (link) { link.classList.toggle("on", link === byId[first]); });
+  }, { rootMargin: "-10% 0px -70% 0px" });
+  Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) observer.observe(el); });
+})();
+</script>
+</body>
+</html>

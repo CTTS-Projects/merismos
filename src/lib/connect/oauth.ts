@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import type { ConnectionPlatform } from "@/lib/data/connections";
+import { callbackUrl } from "./redirect.ts";
 
 /**
  * The short-lived cookie that ties a platform's sign-in back to the person
@@ -14,15 +15,15 @@ type Pending = { state: string; redirectUri: string; secret?: string };
 const cookieName = (platform: ConnectionPlatform) => `merismos_oauth_${platform}`;
 
 /**
- * Where the platform sends people back. APP_URL wins when set (production).
- * Locally, 127.0.0.1 becomes localhost because platforms only accept
- * plain-http redirects to localhost; the callback bounces back to 127.0.0.1.
+ * Where the platform sends people back: APP_URL, else the live site's main
+ * domain (merismos.io, even when opened on www), else the address in use.
+ * See callbackBase for the rules.
  */
 export function redirectUriFor(request: Request, platform: ConnectionPlatform): string {
-  const configured = process.env.APP_URL?.trim().replace(/\/$/, "");
-  const origin = new URL(requestOrigin(request));
-  const local = origin.hostname === "127.0.0.1" ? `http://localhost${origin.port ? `:${origin.port}` : ""}` : origin.origin;
-  return `${configured || local}/api/connect/${platform}/callback`;
+  return callbackUrl(
+    { appUrl: process.env.APP_URL, vercelEnv: process.env.VERCEL_ENV, productionHost: process.env.VERCEL_PROJECT_PRODUCTION_URL, origin: requestOrigin(request) },
+    platform,
+  );
 }
 
 /**

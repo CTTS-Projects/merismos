@@ -30,6 +30,10 @@ http://localhost:3000/api/connect/<platform>/callback
 
 If a platform rejects the `http://localhost` address, register only the https one. We'll test that platform on the deployed site.
 
+The live site always sends `https://merismos.io/...` as the return address, even when someone opened `www.merismos.io` (it uses `APP_URL`, or Vercel's main domain when `APP_URL` is empty). Adding the `https://www.merismos.io/...` version as well does no harm.
+
+**Check before testing in the browser**: `npm run check:connect` tests the Google, TikTok and X keys in `.env.local` from your computer, and says which Google return addresses are registered and whether X accepts its return address. It never prints a key.
+
 ---
 
 ## 1. Google Ads (built)
