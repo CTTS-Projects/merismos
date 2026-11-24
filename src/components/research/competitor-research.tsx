@@ -9,29 +9,52 @@ import { Progress, QuoteMark, RunMetaLine } from "./shared";
 
 const MAX = 4;
 
+type Suggestion = { domain: string; name: string; why: string; kind: "direct" | "indirect" | "" };
+type Filters = { where: string; size: "any" | "similar" | "leaders"; kind: "both" | "direct" | "indirect" };
+
 export function CompetitorTool({ initial, saved, live }: { initial: CompetitorResearch | null; saved: string[]; live: boolean }) {
   const [domains, setDomains] = useState<string[]>(saved.length ? saved.slice(0, MAX) : [""]);
   const [result, setResult] = useState<CompetitorResearch | null>(initial);
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [suggesting, setSuggesting] = useState(false);
+  const [filters, setFilters] = useState<Filters>({ where: "", size: "any", kind: "both" });
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
 
   const filled = domains.map((domain) => domain.trim()).filter(Boolean);
+  const chosen = new Set(filled.map((domain) => domain.toLowerCase().replace(/^www\./, "")));
 
   async function suggest() {
     setSuggesting(true);
     setError(null);
     try {
-      const response = await fetch("/api/research/competitors/suggest", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-      const data = (await response.json()) as { domains?: string[]; error?: string };
-      if (!response.ok || !data.domains) throw new Error(data.error ?? "Couldn't suggest competitors.");
-      if (data.domains.length === 0) throw new Error("No competitors found. Add them yourself.");
-      setDomains([...new Set([...filled, ...data.domains])].slice(0, MAX));
+      const response = await fetch("/api/research/competitors/suggest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(filters) });
+      const data = (await response.json()) as { suggestions?: Suggestion[]; error?: string };
+      if (!response.ok || !data.suggestions) throw new Error(data.error ?? "Couldn't suggest competitors.");
+      if (data.suggestions.length === 0) throw new Error("No competitors matched. Loosen the filters or add them yourself.");
+      setSuggestions(data.suggestions);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Couldn't suggest competitors.");
     } finally {
       setSuggesting(false);
     }
+  }
+
+  /** Ticks a suggestion in or out of the list to compare (up to four). */
+  function toggle(domain: string) {
+    if (chosen.has(domain)) {
+      setDomains((current) => {
+        const next = current.filter((value) => value.trim().toLowerCase().replace(/^www\./, "") !== domain);
+        return next.length ? next : [""];
+      });
+      return;
+    }
+    if (filled.length >= MAX) {
+      setError(`You can compare up to ${MAX} at a time. Untick one first.`);
+      return;
+    }
+    setError(null);
+    setDomains([...filled, domain]);
   }
 
   async function run() {
@@ -54,12 +77,50 @@ export function CompetitorTool({ initial, saved, live }: { initial: CompetitorRe
     <>
       <section className="card tool-input">
         <div className="card-header">
-          <div><h2>Your competitors&rsquo; websites</h2><p>Add up to {MAX}. Not sure who they are? Press &ldquo;Find competitors for me&rdquo;.</p></div>
-          <button type="button" className="button" onClick={() => void suggest()} disabled={suggesting || progress !== null}>
-            <Icon name="search" size={15} />{suggesting ? "Searching…" : "Find competitors for me"}
-          </button>
+          <div><h2>Your competitors&rsquo; websites</h2><p>Add up to {MAX}, or let Merismos find them for you.</p></div>
         </div>
         <div className="tool-body">
+          <div className="filter-row" role="group" aria-label="Find competitors">
+            <label className="field">
+              <span>Where they sell</span>
+              <input value={filters.where} maxLength={80} placeholder="Anywhere, or e.g. Nigeria" onChange={(event) => setFilters({ ...filters, where: event.target.value })} />
+            </label>
+            <label className="field">
+              <span>Size</span>
+              <select value={filters.size} onChange={(event) => setFilters({ ...filters, size: event.target.value as Filters["size"] })}>
+                <option value="any">Any size</option>
+                <option value="similar">About my size</option>
+                <option value="leaders">The big names</option>
+              </select>
+            </label>
+            <label className="field">
+              <span>Kind</span>
+              <select value={filters.kind} onChange={(event) => setFilters({ ...filters, kind: event.target.value as Filters["kind"] })}>
+                <option value="both">Both kinds</option>
+                <option value="direct">Same kind of product</option>
+                <option value="indirect">Other ways to solve the same problem</option>
+              </select>
+            </label>
+            <button type="button" className="button" onClick={() => void suggest()} disabled={suggesting || progress !== null}>
+              <Icon name="search" size={15} />{suggesting ? "Searching…" : "Find competitors"}
+            </button>
+          </div>
+          {suggestions.length ? (
+            <ul className="suggestion-list" aria-label="Suggested competitors">
+              {suggestions.map((item) => (
+                <li key={item.domain}>
+                  <label className={chosen.has(item.domain) ? "is-on" : ""}>
+                    <input type="checkbox" checked={chosen.has(item.domain)} onChange={() => toggle(item.domain)} />
+                    <span>
+                      <strong>{item.name || item.domain}</strong>
+                      <small>{item.domain}{item.kind ? ` · ${item.kind === "direct" ? "same kind of product" : "other way to solve it"}` : ""}</small>
+                      {item.why ? <em>{item.why}</em> : null}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <div className="domain-list">
             {domains.map((domain, index) => (
               <div className="domain-row" key={index}>

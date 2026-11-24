@@ -2,7 +2,7 @@ import * as z from "zod/v4";
 import { addUsage, generate, searchAnswer, type Usage } from "@/lib/ai";
 import { unapprovedClaims } from "@/lib/ads/draft-check";
 import { keepFoundLink } from "./links.ts";
-import type { ContentResearch } from "./types";
+import { CONTENT_PLATFORMS, type ContentFilters, type ContentResearch } from "./types";
 
 /**
  * Content in two steps. First, a live search of the web and X for what's
@@ -25,6 +25,9 @@ export type ContentContext = {
   anglesToOwn: string[];
   /** Optional: a topic or product the owner wants to focus on. */
   focus: string;
+  /** Where to look and how far back. Missing means every platform, last 30 days. */
+  platforms?: ContentFilters["platforms"];
+  days?: ContentFilters["days"];
 };
 
 const RESEARCH_SYSTEM = `You research social media and marketing content for a small business. Search the web and X for real, recent posts and campaigns. Report only what you actually find. Give the full link for every post or page you mention. Never invent posts, people, numbers or links. If likes, views or shares are visible, report them; if not, say "engagement not shown". Write plainly.`;
@@ -34,15 +37,18 @@ function list(items: string[], empty: string): string {
 }
 
 export function researchPrompt(context: ContentContext): string {
+  const platforms = context.platforms?.length ? context.platforms : [...CONTENT_PLATFORMS];
+  const where = platforms.join(", ");
+  const days = context.days ?? 30;
   return `Business: ${context.company}${context.domain ? ` (${context.domain})` : ""}
 What it sells: ${context.summary || "not given"}
 Who buys: ${context.buyer || "not given"}
 Customer groups: ${context.segments.join(", ") || "not given"}
-Competitors: ${context.competitors.join(", ") || "find the two or three closest ones yourself"}
+Competitors to watch: ${context.competitors.join(", ") || "find the two or three closest ones yourself"}
 ${context.focus ? `Focus on: ${context.focus}\n` : ""}
-Research, from the last 30 days where possible:
-1. Five trending topics or posts that this business's buyers are engaging with right now, on X, LinkedIn, TikTok, Instagram, YouTube or blogs. For each: the link, the platform, what the post or trend is, and why it took off.
-2. Up to six recent posts, ads or campaigns by the competitors. For each: the competitor, the link, the platform, what they said and the angle they took.
+Only look on: ${where}. Only posts from the last ${days} days.
+1. Five trending topics or posts that this business's buyers are engaging with right now. For each: the link, the platform, what the post or trend is, and why it took off.
+2. Up to six recent posts, ads or campaigns by the competitors listed${context.competitors.length ? " (only these competitors)" : ""}. For each: the competitor, the link, the platform, what they said and the angle they took.
 3. Three content formats that are working right now for businesses like this one, and why.`;
 }
 
@@ -92,6 +98,8 @@ ${list(context.hooks.slice(0, 10), "- (no customer research yet)")}
 Angles competitors leave open:
 ${list(context.anglesToOwn, "- (no competitor comparison yet)")}
 
+Channels the owner cares about: ${(context.platforms?.length ? context.platforms : CONTENT_PLATFORMS).join(", ")}
+
 Research notes from today's search (the only source for trends, competitor posts and links):
 ${research.text}
 
@@ -106,6 +114,7 @@ ${list(research.citations.map((citation) => citation.url), "- (none listed separ
     result: {
       company: context.company,
       focus: context.focus,
+      filters: { competitors: context.competitors, platforms: context.platforms?.length ? context.platforms : [...CONTENT_PLATFORMS], days: context.days ?? 30 },
       trends: data.trends.slice(0, 6).map((item) => ({ ...item, link: link(item.link) })),
       competitorPosts: data.competitorPosts.slice(0, 6).map((item) => ({ ...item, link: link(item.link) })),
       formats: data.formats.slice(0, 4),

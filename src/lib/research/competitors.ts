@@ -4,6 +4,9 @@ import { readWebsite, ReaderError, type ReadPage } from "@/lib/analysis/reader";
 import { findQuote } from "@/lib/analysis/text";
 import { normalizeWebsiteUrl } from "@/lib/analysis/url-safety";
 import { ResearchError, escapeAttr } from "./common.ts";
+import { parseSuggestions, suggestPrompt, type CompetitorFilters, type CompetitorSuggestion } from "./competitor-suggest.ts";
+
+export type { CompetitorFilters, CompetitorSuggestion };
 import type { CompetitorProfile, CompetitorResearch, Usage } from "./types.ts";
 
 /**
@@ -137,17 +140,10 @@ export function finalizeCompetitors(
 }
 
 /** Suggests competitor domains with web search; the person confirms them before anything is read. */
-export async function suggestCompetitors(company: string, domain: string, summary: string): Promise<{ domains: string[]; usage?: Usage }> {
-  const { text, usage } = await searchAnswer({
-    prompt: `Find up to six direct competitors of ${company} (${domain}). ${summary}\n\nUse web search. End your answer with one line in exactly this form:\nDOMAINS: competitor1.com, competitor2.com`,
-    maxTokens: 3000,
-  });
-  const line = text.match(/DOMAINS:\s*(.+)/i)?.[1] ?? "";
-  const own = domain.replace(/^www\./, "");
-  const domains = [...new Set(line.split(/[,\s]+/).map((item) => item.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "")))]
-    .filter((item) => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(item) && item !== own)
-    .slice(0, 6);
-  return { domains, usage };
+export async function suggestCompetitors(company: string, domain: string, summary: string, filters: CompetitorFilters = {}): Promise<{ suggestions: CompetitorSuggestion[]; domains: string[]; usage?: Usage }> {
+  const { text, usage } = await searchAnswer({ prompt: suggestPrompt(company, domain, summary, filters), maxTokens: 3000 });
+  const suggestions = parseSuggestions(text, domain);
+  return { suggestions, domains: suggestions.map((item) => item.domain), usage };
 }
 
 function sameDomain(a: string, b: string): boolean {

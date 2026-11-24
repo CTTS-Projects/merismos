@@ -25,9 +25,15 @@ export type HeroPiece = {
 /** A piece built around the hero, for one channel. */
 export type ContentPiece = { channel: string; format: string; title: string; body: string; claimsUsed: string[]; unapproved: string[] };
 
+/** Where the search looks. Kept with the result so the screen remembers it. */
+export const CONTENT_PLATFORMS = ["X", "LinkedIn", "Instagram", "TikTok", "YouTube", "Facebook", "Blogs and news"] as const;
+export type ContentPlatform = (typeof CONTENT_PLATFORMS)[number];
+export type ContentFilters = { competitors: string[]; platforms: ContentPlatform[]; days: 7 | 30 | 90 };
+
 export type ContentResearch = RunMeta & {
   company: string;
   focus: string;
+  filters?: ContentFilters;
   trends: TrendItem[];
   competitorPosts: CompetitorPost[];
   formats: FormatIdea[];
