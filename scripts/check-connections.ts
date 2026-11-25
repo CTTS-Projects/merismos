@@ -53,19 +53,38 @@ async function google() {
   if (error === "invalid_grant") ok("Client ID and Secret are a valid pair");
   else bad(`Google rejected the Client ID and Secret (${error ?? token.status})`, "Copy both again from the same OAuth client. A new secret replaces the old one.");
 
-  const addresses = [...LIVE, "http://localhost:3000"].map((origin) => `${origin}/api/connect/google/callback`);
-  for (const address of addresses) {
+  /** "" when Google accepts the address, otherwise Google's reason. */
+  const refusal = async (address: string) => {
     const url = `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({ client_id: clientId, redirect_uri: address, response_type: "code", scope: "https://www.googleapis.com/auth/adwords", state: "check" })}`;
     const response = await fetch(url, { redirect: "manual", headers: { "User-Agent": "Mozilla/5.0 merismos-check" } });
     const location = response.headers.get("location") ?? "";
-    let reason = "";
+    if (!location.includes("/signin/oauth/error")) return "";
     const authError = new URL(location, "https://accounts.google.com").searchParams.get("authError");
-    if (authError) reason = Buffer.from(authError.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8").match(/[a-z_]{6,}/)?.[0] ?? "error";
-    if (location.includes("/signin/oauth/error")) {
-      const required = address.startsWith(base) || address.startsWith("http://localhost");
-      if (required) bad(`${address} is not registered (${reason})`, "Add it under Authorized redirect URIs (not JavaScript origins) on this OAuth client, then wait 5 minutes.");
-      else note(`${address} is not registered (optional: add it too, so www works)`);
-    } else ok(`${address} is registered`);
+    return (authError && Buffer.from(authError.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8").match(/[a-z_]{6,}/)?.[0]) || "error";
+  };
+  /** Common slips: https for localhost, http for the live site, a trailing slash, www or not. */
+  const nearMisses = (address: string) => {
+    const swapped = address.startsWith("https://") ? address.replace("https://", "http://") : address.replace("http://", "https://");
+    const www = address.includes("://www.") ? address.replace("://www.", "://") : address.replace("://", "://www.");
+    return [swapped, `${address}/`, `${swapped}/`, www].filter((value) => value !== address);
+  };
+
+  const addresses = [...LIVE, "http://localhost:3000"].map((origin) => `${origin}/api/connect/google/callback`);
+  for (const address of addresses) {
+    const reason = await refusal(address);
+    if (!reason) {
+      ok(`${address} is registered`);
+      continue;
+    }
+    const required = address.startsWith(base) || address.startsWith("http://localhost");
+    if (!required) {
+      note(`${address} is not registered (optional: add it too, so www works)`);
+      continue;
+    }
+    let close = "";
+    for (const variant of nearMisses(address)) if (!(await refusal(variant))) close = variant;
+    if (close) bad(`${address} is not registered, but ${close} is`, `Edit that entry so it reads exactly ${address}, then Save.`);
+    else bad(`${address} is not registered (${reason})`, "Add it under Authorized redirect URIs (not JavaScript origins) on this OAuth client, then wait 5 minutes.");
   }
 }
 
@@ -103,7 +122,15 @@ async function x() {
     const response = await fetch(url, { method: "POST", headers: { Authorization: oauth1Header("POST", url, { consumerKey, consumerSecret }, {}, { oauth_callback: callback }) } });
     const text = await response.text();
     if (response.ok && text.includes("oauth_callback_confirmed=true")) ok(`Keys work, and X accepts ${callback}`);
-    else if (/"code":\s*32/.test(text)) return bad("X didn't accept the API Key and Secret (code 32)", "Copy them again from Keys and tokens → API Key and Secret. Regenerating makes the old pair stop working.");
+    else if (/"code":\s*32/.test(text)) {
+      const shaped = /^[A-Za-z0-9]{25}$/.test(consumerKey) && /^[A-Za-z0-9]{50}$/.test(consumerSecret);
+      return bad(
+        "X didn't accept the API Key and Secret together (code 32)",
+        shaped
+          ? "Both look like OAuth 1.0a keys, so they're likely from different regenerations. Press Regenerate once under API Key and Secret and copy both values from that same screen."
+          : "Copy them again from Keys and tokens → API Key and Secret (25 and 50 characters).",
+      );
+    }
     else if (/"code":\s*415/.test(text) || /Callback URL not approved/i.test(text)) {
       if (origin === base) bad(`X doesn't accept ${callback}`, "Add it, exactly, to the app's callback URLs in console.x.com (User authentication settings).");
       else note(`X doesn't accept ${callback} (optional)`);
