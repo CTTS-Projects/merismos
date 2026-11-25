@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { chooseAdAccount, disconnectAds, disconnectHubspot } from "@/app/actions/ads";
 import { AdDraftsTool } from "@/components/ads/ad-drafts";
+import { ConnectLink } from "@/components/ads/connect-link";
 import { FixButton } from "@/components/ads/fix-button";
 import { ReviseDrafts } from "@/components/ads/revise-drafts";
 import { TrendChart } from "@/components/charts/trend-chart";
@@ -197,7 +198,7 @@ function PlatformStrip({ items, current, live }: { items: StripItem[]; current: 
               {item.status}
             </span>
             {item.detail ? <span className="platform-tile-detail">{item.detail}</span> : null}
-            {item.action ? <a className="button button-primary button-small platform-tile-action" href={item.action.href}>{item.action.label}</a> : null}
+            {item.action ? <ConnectLink className="button button-primary button-small platform-tile-action" href={item.action.href}>{item.action.label}</ConnectLink> : null}
           </div>
         );
       })}
@@ -219,7 +220,7 @@ function QueryNotice({ params }: { params: Record<string, string | string[] | un
 }
 
 function HubSpotCard({ state }: { state: HubSpotState }) {
-  const connect = (label: string) => <a className="button button-small" href="/api/connect/hubspot/start">{label}</a>;
+  const connect = (label: string) => <ConnectLink className="button button-small" href="/api/connect/hubspot/start">{label}</ConnectLink>;
   const body: Record<HubSpotState["state"], React.ReactNode> = {
     "not-set-up": <span className="muted">Connect HubSpot to see what a customer really costs, not just a lead. Set up the Merismos HubSpot app first (docs/07, section 7).</span>,
     "service-key": <span className="muted">Using the HubSpot key in .env.local, which suits one company. Once the Merismos HubSpot app is set up, each business connects its own HubSpot here.</span>,
@@ -250,10 +251,10 @@ function ConnectCard({ platform, title, body, button, disabled = false }: { plat
         <p>{body}</p>
       </div>
       {disabled ? null : (
-        <a className="button button-inverse button-large" href={`/api/connect/${platform}/start`}>
+        <ConnectLink className="button button-inverse button-large" href={`/api/connect/${platform}/start`}>
           {button ?? `Connect ${PLATFORM_NAMES[platform].short}`}
           <Icon name="arrowRight" size={16} />
-        </a>
+        </ConnectLink>
       )}
     </section>
   );
