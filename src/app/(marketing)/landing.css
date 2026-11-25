@@ -98,6 +98,11 @@
 
 /* Footer ------------------------------------------------------------------- */
 
+.lp-data { color: var(--ink-3); font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
+.lp-data p { margin: 0; max-width: 640px; text-wrap: pretty; }
+.lp-data a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.lp-data a:hover { color: var(--ink); }
+
 .lp-foot { align-items: center; border-top: 1px solid var(--line); color: var(--ink-3); display: flex; font-size: 14px; gap: 16px; height: 64px; justify-content: space-between; }
 .lp-foot nav { display: flex; gap: 22px; }
 .lp-foot a:hover { color: var(--ink); }

@@ -10,6 +10,6 @@ export function legalDetails() {
     company: company || "[Your company's legal name]",
     email: email || "[contact email]",
     complete: Boolean(company && email),
-    updated: "24 November 2026",
+    updated: "25 November 2026",
   };
 }
