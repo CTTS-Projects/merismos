@@ -3,6 +3,7 @@ import Link from "next/link";
 import { chooseAdAccount, disconnectAds, disconnectHubspot } from "@/app/actions/ads";
 import { AdDraftsTool } from "@/components/ads/ad-drafts";
 import { ConnectLink } from "@/components/ads/connect-link";
+import { ConnectReturn } from "@/components/ads/connect-return";
 import { FixButton } from "@/components/ads/fix-button";
 import { ReviseDrafts } from "@/components/ads/revise-drafts";
 import { TrendChart } from "@/components/charts/trend-chart";
@@ -69,6 +70,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
 
   return (
     <div className="page research-page ads-page">
+      <ConnectReturn />
       <PageHeader
         title="Ads"
         description="What each campaign costs and brings in. Nothing changes until you say yes."

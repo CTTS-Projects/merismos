@@ -53,3 +53,16 @@ test("google: errors become one plain sentence", () => {
   assert.match(describeGoogleError(429, failure({ quotaError: "RESOURCE_EXHAUSTED" })).message, /daily limit/);
   assert.equal(describeGoogleError(403, failure({ authorizationError: "USER_PERMISSION_DENIED" })).expired, false);
 });
+
+test("google: a refused login says why instead of calling it expired", () => {
+  const unauthenticated = (authenticationError: string) => ({ error: { code: 401, message: "Request is missing required authentication credential.", status: "UNAUTHENTICATED", details: [{ errors: [{ errorCode: { authenticationError }, message: "m" }] }] } });
+  const noAds = describeGoogleError(401, unauthenticated("NOT_ADS_USER"));
+  assert.equal(noAds.expired, false);
+  assert.match(noAds.message, /doesn't have a Google Ads account/);
+  assert.match(describeGoogleError(401, unauthenticated("TWO_STEP_VERIFICATION_NOT_ENROLLED")).message, /2-Step Verification/);
+  const other = describeGoogleError(401, unauthenticated("ORGANIZATION_NOT_APPROVED"));
+  assert.equal(other.expired, false);
+  assert.match(other.message, /ORGANIZATION_NOT_APPROVED/);
+  assert.equal(describeGoogleError(401, unauthenticated("OAUTH_TOKEN_EXPIRED")).expired, true);
+  assert.equal(describeGoogleError(401, unauthenticated("OAUTH_TOKEN_REVOKED")).expired, true);
+});

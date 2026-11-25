@@ -96,7 +96,7 @@ Record, in this order, without cuts:
 4. Click into the address bar and move through the address slowly until `client_id=813371823502-2cjbdtp1ifol4a7d065sbfrjbrb7dmp8.apps.googleusercontent.com` is fully visible. Hold it for 3 seconds. **Reviewers reject videos that skip this.**
 5. Show the language menu at the bottom-left of Google's page reading **English**.
 6. Choose your Google account. If the unverified warning appears, click through it. On the consent screen, hold for 5 seconds so "Merismos" and the Google Ads permission line are clearly visible. Click **Allow** (or **Continue**).
-7. Back in Merismos, pick the ad account. Show the campaign table: daily budget, spent, results.
+7. The Google tab closes by itself. Back in Merismos, pick the ad account. Show the campaign table: daily budget, spent, results.
 8. On one campaign, click **Pause**, read the confirmation, and press Yes. Show that it now says Paused. Then click **Turn on** and confirm, to put it back.
 9. Optional: show a suggestion with **Change budget**, open it, and cancel.
 10. Show the **Disconnect** option for Google Ads.

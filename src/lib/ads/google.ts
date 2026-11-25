@@ -54,6 +54,8 @@ export function googleLoginUrl(redirectUri: string, state: string): string {
 
 export type GoogleTokens = { access: string; refresh: string; expiresAt: string };
 
+const EXPIRED = "Your Google connection has expired. Reconnect Google Ads.";
+
 async function tokenRequest(fields: Record<string, string>): Promise<GoogleTokens & { scope: string }> {
   const app = requireApp();
   let response: Response;
@@ -70,9 +72,13 @@ async function tokenRequest(fields: Record<string, string>): Promise<GoogleToken
   }
   const data = (await response.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; expires_in?: number; scope?: string; error?: string; error_description?: string };
   if (!response.ok || !data.access_token) {
-    // invalid_grant: the person removed access, or (while the Google app is in
-    // Testing) the 7-day limit on test connections passed.
-    if (data.error === "invalid_grant") throw new GoogleAdsError("Your Google connection has expired. Reconnect Google Ads.", true);
+    if (data.error === "invalid_grant") {
+      // On a fresh sign-in the one-time code was refused (used twice, or too old).
+      if (fields.grant_type === "authorization_code") throw new GoogleAdsError("Google didn't accept the sign-in code. Press Connect again.");
+      // On a refresh: the person removed access, or (while the Google app is in
+      // Testing) the 7-day limit on test connections passed.
+      throw new GoogleAdsError(EXPIRED, true);
+    }
     throw new GoogleAdsError(`Google didn't accept the sign-in${data.error_description ? `: ${data.error_description.slice(0, 160)}` : ` (${response.status})`}.`);
   }
   return {
@@ -128,9 +134,19 @@ export function describeGoogleError(status: number, body: GoogleFailure): Google
   const code = first?.errorCode ? Object.values(first.errorCode)[0] : undefined;
   const message = first?.message ?? error?.message ?? `HTTP ${status}`;
 
-  if (status === 401 || (first?.errorCode && "authenticationError" in first.errorCode)) {
-    return new GoogleAdsError("Your Google connection has expired. Reconnect Google Ads.", true);
+  // Google answers 401 for problems with the login itself, not only for old
+  // tokens, so only token problems count as "expired".
+  const auth = first?.errorCode?.authenticationError;
+  if (auth === "NOT_ADS_USER") {
+    return new GoogleAdsError("This Google login doesn't have a Google Ads account. Connect with the login you use at ads.google.com, or create an ad account there first.");
   }
+  if (auth === "TWO_STEP_VERIFICATION_NOT_ENROLLED" || auth === "ADVANCED_PROTECTION_NOT_ENROLLED") {
+    return new GoogleAdsError("Google needs 2-Step Verification on this Google login before apps can use Google Ads. Turn it on at myaccount.google.com/security, then connect again.");
+  }
+  if (auth && !auth.startsWith("OAUTH_TOKEN")) {
+    return new GoogleAdsError(`Google turned down this login (${auth}): ${message.slice(0, 160)}`);
+  }
+  if (status === 401 || auth) return new GoogleAdsError(EXPIRED, true);
   if (code === "CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION" || code === "ACTION_NOT_PERMITTED" || code === "DEVELOPER_TOKEN_NOT_APPROVED") {
     return new GoogleAdsError("Google only lets Merismos use test accounts so far. In Google Cloud, open Google Ads API → Overview and apply for Explorer access (docs/07, Google step 7).");
   }
@@ -204,7 +220,8 @@ export async function listGoogleAccounts(token: string): Promise<GoogleAdAccount
       [details] = (await search<CustomerRow>(token, { customerId: id, loginCustomerId: null }, "SELECT customer.id, customer.descriptive_name, customer.currency_code, customer.manager, customer.status FROM customer LIMIT 1", 1)).map((row) => row.customer);
     } catch (error) {
       // An account that can't be opened (cancelled, no permission) is skipped, not fatal.
-      if (error instanceof GoogleAdsError && !error.expired && !/Explorer|switched off/.test(error.message)) continue;
+      // Problems with the login or the project stop here, so their message shows.
+      if (error instanceof GoogleAdsError && !error.expired && !/Explorer|switched off|2-Step|turned down this login|doesn't have a Google Ads/.test(error.message)) continue;
       throw error;
     }
     if (!details) continue;

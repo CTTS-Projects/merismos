@@ -81,9 +81,13 @@ export function hopToLoopback(request: Request): Response | null {
   return redirectTo(`http://127.0.0.1${origin.port ? `:${origin.port}` : ""}${url.pathname}${url.search}`);
 }
 
-/** Sends the person back to the Ads screen with a short message. */
+/**
+ * Sends the person back to the Ads screen with a short message. Connect runs
+ * in its own tab, so this goes through /connect/done, which hands the message
+ * to the Ads tab that started it and closes (src/lib/connect/handoff.ts).
+ */
 export function backToAds(request: Request, params: Record<string, string>): Response {
-  const url = new URL("/ads", requestOrigin(request));
+  const url = new URL("/connect/done", requestOrigin(request));
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value.slice(0, 300));
   return NextResponse.redirect(url, 303);
 }
