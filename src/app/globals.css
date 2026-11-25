@@ -5362,10 +5362,23 @@ code {
 .home-step.current { border-left: 3px solid var(--accent); padding-left: 17px; }
 .home-step.current .home-step-state { color: var(--accent); }
 
-.ad-tabs { border-bottom: 1px solid var(--line); display: flex; gap: 4px; margin-bottom: 4px; }
-.ad-tabs a { border-bottom: 2px solid transparent; color: var(--ink-3); font-size: 16px; font-weight: 600; margin-bottom: -1px; padding: 10px 14px; }
-.ad-tabs a:hover { color: var(--ink); }
-.ad-tabs a.active { border-bottom-color: var(--accent); color: var(--ink); }
+/* Ads: every platform at the top, with its state and the one button it needs. */
+.platform-strip { display: grid; gap: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.platform-tile { align-content: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); display: grid; gap: 4px; min-width: 0; padding: 14px 16px; position: relative; }
+.platform-tile:hover { border-color: var(--line-strong); }
+.platform-tile.current { border-color: var(--ink); box-shadow: inset 0 3px 0 var(--accent); }
+.platform-tile-name { color: var(--ink); font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
+a.platform-tile-name::after { content: ""; inset: 0; position: absolute; }
+a.platform-tile-name:focus-visible { outline: none; }
+.platform-tile:has(a.platform-tile-name:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.platform-tile-status { align-items: center; color: var(--ink-3); display: inline-flex; font-size: 14px; font-weight: 600; gap: 5px; }
+.platform-tile.tone-done .platform-tile-status { color: var(--ink); }
+.platform-tile.tone-act .platform-tile-status { color: var(--accent-strong); }
+.platform-tile-detail { color: var(--ink-3); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.platform-tile-action { justify-self: start; margin-top: 6px; position: relative; z-index: 1; }
+@media (max-width: 760px) {
+  .platform-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 /* ==========================================================================
    Charts (24 Nov 2026). One accent series; grey only for context. Thin marks,

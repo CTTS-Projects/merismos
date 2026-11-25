@@ -138,7 +138,7 @@ Before anything is connected, Home shows clearly labelled example numbers.
 **Story 4.1: Connect my ad accounts myself**
 *As an owner, I want to connect my own ad accounts with my own login, so Merismos can read them without me sharing passwords.*
 
-- The Ads page has a tab per platform: **Facebook & Instagram**, **Google Ads**, **TikTok** and **X**. Each has a Connect button. The owner signs in on the platform's own page, picks the ad account (Google manager accounts are handled), and returns.
+- The top of the Ads page has a box per platform: **Facebook & Instagram**, **Google Ads**, **TikTok** and **X**. Each says whether it's connected, and the ones that aren't have a **Connect** button. Clicking a box shows that platform's numbers. The owner signs in on the platform's own page, picks the ad account (Google manager accounts are handled), and returns.
 - Connections are encrypted and belong to the workspace. Disconnect deletes the stored access straight away.
 - Instagram ads come with Facebook (same ad account). The Spent tile shows the split, for example "Facebook $2,290 · Instagram $1,410".
 
@@ -168,7 +168,7 @@ Every decision lists 2–4 reasons with the numbers behind them, for example: "$
 *As an owner, I want fresh versions of a campaign's ads written for me, so I can fix a tired campaign without starting over.*
 
 - **Write new versions** on a Revise decision writes six replacements aimed at that campaign's problem, in the right format for the platform (Facebook text, Google 30/90-character lines, a TikTok spoken script, an X post). Each uses only approved facts and can be copied in one click. About a minute, 2–5 cents.
-- **New ad ideas**, at the bottom of each tab, writes six fresh ads for that platform from approved facts and customers' words.
+- **New ad ideas**, at the bottom of each platform's page, writes six fresh ads for that platform from approved facts and customers' words.
 
 **Story 4.5: Approve changes safely**
 *As an owner, I want every change to wait for my OK, so Merismos never spends or stops anything on its own.*

@@ -12,6 +12,7 @@ import { decideCampaigns, VERDICT_LABELS, type Decision } from "@/lib/ads/decisi
 import { dashed } from "@/lib/ads/google";
 import { sampleAdsCheck } from "@/lib/ads/samples";
 import type { AdDrafts, AdsCheck, Campaign } from "@/lib/ads/types";
+import { connectionSummaries, type ConnectionSummary } from "@/lib/data/connections";
 import { latestRun } from "@/lib/data/research-store";
 import { getViewer } from "@/lib/data/viewer";
 import { DB_UPDATE_NEEDED } from "@/lib/db-update";
@@ -43,22 +44,24 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
   const params = await searchParams;
   const viewer = await getViewer();
   const aiLive = integrationStatus().ai;
-  // Each platform whose app keys are set gets a tab; Facebook is the default.
-  const tabs = LIVE_PLATFORMS.filter((item) => item === "meta" || platformReady(item));
-  const platform: LiveAdPlatform = tabs.find((item) => item === params.tab) ?? "meta";
+  // Every platform is always listed at the top; Facebook is the default.
+  const platform: LiveAdPlatform = (viewer.mode === "live" && LIVE_PLATFORMS.find((item) => item === params.tab)) || "meta";
   const name = PLATFORM_NAMES[platform];
 
   let state: AdsState | { state: "sample" } | { state: "no-workspace" };
   let drafts: AdDrafts | null = null;
   let hubspot: HubSpotState | null = null;
+  let connected: Awaited<ReturnType<typeof connectionSummaries>> = {};
   if (viewer.mode !== "live") state = { state: "sample" };
   else if (!viewer.workspace) state = { state: "no-workspace" };
   else {
     const supabase = await createSupabaseServerClient();
     state = supabase ? await adsState(supabase, viewer.workspace.id, platform) : { state: "sample" };
     hubspot = supabase ? await hubspotState(supabase, viewer.workspace.id) : null;
+    connected = supabase ? await connectionSummaries(supabase, viewer.workspace.id) : {};
     drafts = (await latestRun<AdDrafts>(viewer.workspace.id, "ad_drafts"))?.result ?? null;
   }
+  const strip = LIVE_PLATFORMS.map((item) => platformStatus(item, viewer.mode === "live" ? connected[item] : item === "meta" ? "sample" : undefined, viewer.mode === "live"));
 
   const check = state.state === "ok" ? state.check : state.state === "sample" ? sampleAdsCheck() : null;
   const live = state.state === "ok";
@@ -70,15 +73,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
         description="What each campaign costs and brings in. Nothing changes until you say yes."
       />
 
-      {tabs.length > 1 && viewer.mode === "live" ? (
-        <nav className="ad-tabs" aria-label="Ad platform">
-          {tabs.map((tab) => (
-            <Link key={tab} href={tab === "meta" ? "/ads" : `/ads?tab=${tab}`} className={tab === platform ? "active" : ""} aria-current={tab === platform ? "page" : undefined}>
-              {PLATFORM_NAMES[tab].tab}
-            </Link>
-          ))}
-        </nav>
-      ) : null}
+      {state.state !== "no-workspace" ? <PlatformStrip items={strip} current={platform} live={viewer.mode === "live"} /> : null}
 
       <QueryNotice params={params} />
 
@@ -167,6 +162,46 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
       {hubspot ? <HubSpotCard state={hubspot} /> : null}
 
     </div>
+  );
+}
+
+type StripItem = { platform: LiveAdPlatform; status: string; detail?: string; action?: { label: string; href: string }; tone: "done" | "act" | "quiet" };
+
+/** One line per platform: is it connected, and the one button that gets it there. */
+function platformStatus(platform: LiveAdPlatform, connection: ConnectionSummary | "sample" | undefined, live: boolean): StripItem {
+  const connect = (label: string) => ({ label, href: `/api/connect/${platform}/start` });
+  if (connection === "sample") return { platform, status: "Example numbers", tone: "quiet" };
+  if (!platformReady(platform)) return { platform, status: "Not set up yet", detail: "Its app keys are missing", tone: "quiet" };
+  if (!live) return { platform, status: "Not connected", detail: "Sign in to connect", tone: "quiet" };
+  if (!connection) return { platform, status: "Not connected", action: connect("Connect"), tone: "act" };
+  if (connection.status === "expired") return { platform, status: "Stopped working", action: connect("Reconnect"), tone: "act" };
+  if (!connection.accountChosen) return { platform, status: "Pick an ad account", tone: "act" };
+  return { platform, status: "Connected", detail: connection.accountName ?? undefined, tone: "done" };
+}
+
+function PlatformStrip({ items, current, live }: { items: StripItem[]; current: LiveAdPlatform; live: boolean }) {
+  return (
+    <nav className="platform-strip" aria-label="Ad platforms">
+      {items.map((item) => {
+        const label = PLATFORM_NAMES[item.platform].tab;
+        const here = item.platform === current;
+        return (
+          <div key={item.platform} className={`platform-tile tone-${item.tone}${here ? " current" : ""}`}>
+            {live ? (
+              <Link className="platform-tile-name" href={item.platform === "meta" ? "/ads" : `/ads?tab=${item.platform}`} aria-current={here ? "page" : undefined}>{label}</Link>
+            ) : (
+              <span className="platform-tile-name">{label}</span>
+            )}
+            <span className="platform-tile-status">
+              {item.tone === "done" ? <Icon name="check" size={14} /> : null}
+              {item.status}
+            </span>
+            {item.detail ? <span className="platform-tile-detail">{item.detail}</span> : null}
+            {item.action ? <a className="button button-primary button-small platform-tile-action" href={item.action.href}>{item.action.label}</a> : null}
+          </div>
+        );
+      })}
+    </nav>
   );
 }
 

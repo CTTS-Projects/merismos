@@ -49,6 +49,16 @@ function toConnection(row: Row): Connection {
   };
 }
 
+export type ConnectionSummary = { status: Connection["status"]; accountName: string | null; accountChosen: boolean };
+
+/** Every platform this workspace has connected, without reading any token. Empty when the table can't be read. */
+export async function connectionSummaries(supabase: SupabaseClient, workspaceId: string): Promise<Partial<Record<ConnectionPlatform, ConnectionSummary>>> {
+  const { data, error } = await supabase.from("connections").select("platform, status, account_id, account_name").eq("workspace_id", workspaceId);
+  if (error || !data) return {};
+  const rows = data as Pick<Row, "platform" | "status" | "account_id" | "account_name">[];
+  return Object.fromEntries(rows.map((row) => [row.platform, { status: row.status, accountName: row.account_name, accountChosen: Boolean(row.account_id) }]));
+}
+
 /** The connection plus its decrypted token, or null. setupNeeded means the connections table is missing. */
 export async function getConnection(supabase: SupabaseClient, workspaceId: string, platform: ConnectionPlatform): Promise<{ connection: Connection; token: string } | { connection: null; setupNeeded: boolean }> {
   const { data, error } = await supabase.from("connections").select("*").eq("workspace_id", workspaceId).eq("platform", platform).maybeSingle();

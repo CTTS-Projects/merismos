@@ -40,7 +40,7 @@ The live site always sends `https://merismos.io/...` as the return address, even
 
 **What changed this year:** Google retired developer tokens on 9 Sept 2026. Access now belongs to your Google Cloud project.
 
-**In Merismos:** Ads → **Google Ads** tab → **Connect Google Ads**. It reads campaign numbers through Google Ads API v26 and can pause, turn on or change a budget after you press Yes, by at most half at a time. Accounts under a manager (MCC) account are listed automatically. While the Google app is in Testing, the connection lasts 7 days, then needs one click to reconnect.
+**In Merismos:** Ads → **Connect** on the **Google Ads** box at the top. It reads campaign numbers through Google Ads API v26 and can pause, turn on or change a budget after you press Yes, by at most half at a time. Accounts under a manager (MCC) account are listed automatically. While the Google app is in Testing, the connection lasts 7 days, then needs one click to reconnect.
 
 **First, the ad account** (skip if you have one: the 10-digit ID shows top right in Google Ads):
 
@@ -167,7 +167,7 @@ The live site always sends `https://merismos.io/...` as the return address, even
 
 ## 4. TikTok (built)
 
-**In Merismos:** Ads → **TikTok** tab → **Connect TikTok**. It reads campaign numbers and can pause, turn on or change a daily budget after you press Yes. TikTok only returns people to an https address, so connect it on merismos.io. The **App ID** is a long number (not the 40-character Secret).
+**In Merismos:** Ads → **Connect** on the **TikTok** box at the top. It reads campaign numbers and can pause, turn on or change a daily budget after you press Yes. TikTok only returns people to an https address, so connect it on merismos.io. The **App ID** is a long number (not the 40-character Secret).
 
 **Steps**
 
@@ -202,7 +202,7 @@ The live site always sends `https://merismos.io/...` as the return address, even
 
 ## 5. X (built)
 
-**In Merismos:** Ads → **X** tab → **Connect X**. It reads 30 days of campaign numbers and can pause, turn on or change a daily budget after you press Yes. The keys must be the **OAuth 1.0a API Key and Secret** (Keys and tokens → Consumer Keys), not the OAuth 2.0 Client ID and Secret. The X login you connect with needs the Account administrator or Ad manager role on the ads account.
+**In Merismos:** Ads → **Connect** on the **X** box at the top. It reads 30 days of campaign numbers and can pause, turn on or change a daily budget after you press Yes. The keys must be the **OAuth 1.0a API Key and Secret** (Keys and tokens → Consumer Keys), not the OAuth 2.0 Client ID and Secret. The X login you connect with needs the Account administrator or Ad manager role on the ads account.
 
 **Steps**
 
