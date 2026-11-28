@@ -66,3 +66,19 @@ test("honours robots.txt for all crawlers", () => {
   assert.equal(isPathAllowed("/private/press", rules), true);
   assert.equal(isPathAllowed("/files/deck.pdf", rules), false);
 });
+
+test("answers stand in for a website: each one is quotable and checked like a page", async () => {
+  const { ANSWERS_SOURCE, ANSWER_QUESTIONS, answersToText, emptyAnswers, isAnswersSource } = await import("./answers.ts");
+  const answers = { ...emptyAnswers(), name: "Ada’s Kitchen", offer: "Lunch boxes delivered to offices every weekday.", customers: "Office managers at firms with 20 to 100 staff." };
+  const text = answersToText(answers);
+  // Only answered questions appear, each under its question.
+  assert.match(text, /^Business name\nAda’s Kitchen\n\nWhat do you sell\?\nLunch boxes/);
+  assert.doesNotMatch(text, /What do you charge/);
+  const page = [{ url: ANSWERS_SOURCE, text }];
+  assert.equal(findQuote("lunch boxes delivered to offices every weekday", page, ANSWERS_SOURCE).verified, true);
+  assert.equal(findQuote("Over 500 offices trust us every single day", page, ANSWERS_SOURCE).verified, false);
+  assert.equal(isAnswersSource(ANSWERS_SOURCE), true);
+  assert.equal(isAnswersSource("https://acme.com/"), false);
+  // The four things a profile can't do without are required.
+  assert.deepEqual(ANSWER_QUESTIONS.filter((question) => question.required).map((question) => question.key), ["name", "offer", "customers", "problem"]);
+});

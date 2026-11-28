@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isAnswersSource } from "@/lib/analysis/answers";
 import type { ClaimCategory } from "@/lib/analysis/types";
 
 export type TwinRecord = {
@@ -16,6 +17,8 @@ export type TwinRecord = {
   neverClaim: string[];
   approvedAt: string | null;
   createdAt: string;
+  /** Built from the owner's answers because the business has no website. */
+  fromAnswers?: boolean;
 };
 
 export type ClaimRecord = {
@@ -46,7 +49,7 @@ export async function getKnowledge(workspaceId: string, client?: SupabaseClient)
 
   const { data: twins } = await supabase
     .from("business_twins")
-    .select("*")
+    .select("*, analyses(url)")
     .eq("workspace_id", workspaceId)
     .neq("status", "superseded")
     .order("version", { ascending: false })
@@ -82,6 +85,7 @@ export async function getKnowledge(workspaceId: string, client?: SupabaseClient)
       neverClaim: shown.never_claim ?? [],
       approvedAt: shown.approved_at,
       createdAt: shown.created_at,
+      fromAnswers: isAnswersSource((Array.isArray(shown.analyses) ? shown.analyses[0] : shown.analyses)?.url),
     },
     activeVersion,
     claims: (claims ?? []).map((row) => {

@@ -37,7 +37,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <BrandMark className="banner-mark" />
         <p className="eyebrow">How Merismos works</p>
         <ol>
-          <li><span>1</span><div><strong>Learn</strong><small>We read your website and write a short profile of your business.</small></div></li>
+          <li><span>1</span><div><strong>Learn</strong><small>We read your website, or a few answers from you, and write a short profile of your business.</small></div></li>
           <li><span>2</span><div><strong>Approve</strong><small>You confirm what&rsquo;s true before anything uses it.</small></div></li>
           <li><span>3</span><div><strong>Grow</strong><small>Clear suggestions for your ads and marketing, each waiting for your yes.</small></div></li>
         </ol>

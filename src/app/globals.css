@@ -5714,3 +5714,45 @@ a.platform-tile-name:focus-visible { outline: none; }
 .connect-done { align-content: center; background: var(--canvas); color: var(--ink); display: grid; gap: 14px; justify-items: start; margin: 0 auto; max-width: 440px; min-height: 100vh; padding: 32px 16px; }
 .connect-done h1 { font-size: 28px; letter-spacing: -0.02em; margin: 0; }
 .connect-done p { color: var(--ink-2); line-height: 1.5; margin: 0; }
+
+/* No website: the questions that stand in for reading a site ---------------- */
+
+.empty-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+.no-website { align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); display: flex; gap: 16px; justify-content: space-between; margin-top: 12px; padding: 16px 24px; }
+.no-website > div { display: grid; gap: 2px; }
+.no-website strong { font-size: 15px; }
+.no-website span { color: var(--ink-2); font-size: 14px; line-height: 1.45; }
+.no-website .button { flex: 0 0 auto; }
+
+.questions-card { max-width: 760px; }
+.questions-progress { margin-bottom: 24px; }
+.questions-progress p { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 10px; }
+.questions-progress p span { color: var(--ink-3); font-size: 14px; font-weight: 600; }
+.questions-progress p strong { font-size: 20px; letter-spacing: -0.01em; }
+.questions-progress ol { display: grid; gap: 6px; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+.questions-progress li { background: var(--line); height: 4px; }
+.questions-progress li.done { background: var(--accent); }
+
+.question { margin-bottom: 22px; }
+.url-stage .question label { margin-bottom: 6px; }
+.question-optional { color: var(--ink-3); font-weight: 400; }
+.question-hint { color: var(--ink-3); font-size: 14px; line-height: 1.45; margin: 0 0 8px; }
+.question input,
+.question textarea { background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--ink); font: inherit; font-size: 16px; outline: 0; padding: 10px 12px; transition: border-color 150ms ease; width: 100%; }
+.question input { height: 44px; }
+.question textarea { line-height: 1.5; min-height: 84px; resize: vertical; }
+.question input:focus,
+.question textarea:focus { border-color: var(--accent); }
+.question input::placeholder,
+.question textarea::placeholder { color: var(--ink-4); }
+.question .toggle-chips { margin-top: 10px; }
+
+.questions-actions { align-items: center; display: flex; gap: 12px; margin-top: 4px; }
+.questions-actions .button-primary { margin-left: auto; }
+.questions-switch { align-items: center; border-top: 1px solid var(--line); color: var(--ink-2); display: flex; flex-wrap: wrap; font-size: 14px; gap: 10px 12px; justify-content: space-between; margin-top: 22px; padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .no-website { align-items: stretch; flex-direction: column; padding: 16px; }
+  .questions-actions .button-primary { flex: 1; justify-content: center; }
+}

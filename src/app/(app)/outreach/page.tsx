@@ -86,7 +86,7 @@ export default async function OutreachPage() {
     <div className="page research-page outreach-page">
       <PageHeader title="Outreach" description="Email the people most likely to buy, from your own mailboxes. Nothing is sent until you say yes." />
       {!props.live ? (
-        <div className="inline-notice" role="status"><Icon name="layers" size={15} /><span><strong>This is an example.</strong> {viewer.mode === "live" ? "Analyse your website in New workspace first, then connect your own Instantly." : "Sign in, then connect your own Instantly to send for real."}</span></div>
+        <div className="inline-notice" role="status"><Icon name="layers" size={15} /><span><strong>This is an example.</strong> {viewer.mode === "live" ? "Finish Your business first (from your website or a few answers), then connect your own Instantly." : "Sign in, then connect your own Instantly to send for real."}</span></div>
       ) : null}
       {setupNeeded ? <div className="inline-notice strong" role="alert"><Icon name="alert" size={15} /><span>{DB_UPDATE_NEEDED}</span></div> : null}
       <OutreachTool {...props} />

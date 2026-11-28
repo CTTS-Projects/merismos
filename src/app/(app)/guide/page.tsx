@@ -7,6 +7,7 @@ import { STEPS } from "@/lib/steps";
 export const metadata: Metadata = { title: "Help" };
 
 const QUESTIONS: { q: string; a: string; link?: { href: string; label: string } }[] = [
+  { q: "I don't have a website. Can I still use Merismos?", a: "Yes. On step 1, press “Answer a few questions”. You say what you sell, who buys it and why, in four short steps, and Merismos writes your profile from your answers. Every fact it uses is checked against what you typed. The website check is skipped until you have a site.", link: { href: "/onboarding?start=questions", label: "Answer the questions" } },
   { q: "Will Merismos send anything or spend money without asking me?", a: "No. It reads and suggests. On the Ads screen, a change such as pausing a campaign only happens after you press “Yes, do it”. Outreach only sends after you press “Yes, start sending”. Every change is recorded." },
   { q: "How do I connect my Facebook and Instagram ads?", a: "Open Ads and press Connect Facebook. Sign in with the Facebook account that runs your ads and tick your ad account. Instagram ads run from the same ad account, so they're included, and the Ads screen shows how much went to each. Facebook asks you to reconnect every couple of months; Merismos tells you when." },
   { q: "How do I connect Google Ads?", a: "Open Ads and press Connect on the Google Ads box at the top. Sign in with the Google login you use at ads.google.com and pick the ad account. Accounts under a manager account show up too." },

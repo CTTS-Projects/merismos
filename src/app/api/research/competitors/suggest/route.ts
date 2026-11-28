@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   const twin = context.saved ? await twinContext(context.workspace) : null;
   const company = twin?.company || parsed.data?.company || "";
   const domain = twin?.domain || parsed.data?.domain || "";
-  if (!company && !domain) return Response.json({ error: "Analyse your website first, or enter your company name." }, { status: 400 });
+  if (!company && !domain) return Response.json({ error: "Finish Your business first, or enter your company name." }, { status: 400 });
   try {
     const filters = { where: parsed.data?.where, size: parsed.data?.size, kind: parsed.data?.kind };
     const { suggestions, domains, usage } = await suggestCompetitors(company || domain, domain, twin?.summary ?? "", filters);

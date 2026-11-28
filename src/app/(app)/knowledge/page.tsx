@@ -4,6 +4,7 @@ import { setClaimStatus } from "@/app/actions/knowledge";
 import { ApproveTwinButton } from "@/components/approve-twin-button";
 import { Icon } from "@/components/icon";
 import { EmptyState, PageHeader, StatusPill } from "@/components/primitives";
+import { isAnswersSource } from "@/lib/analysis/answers";
 import { getKnowledge, type ClaimRecord, type KnowledgeData } from "@/lib/data/knowledge";
 import { getViewer } from "@/lib/data/viewer";
 
@@ -17,13 +18,18 @@ export default async function BusinessPage() {
   if (!data) {
     return (
       <div className="page research-page">
-        <PageHeader title="Your business" description="Start with your website. We read it and write a short profile." />
+        <PageHeader title="Your business" description="Start with your website, or answer a few questions if you don’t have one. We write a short profile for you to check." />
         <section className="card">
           <EmptyState
             icon="globe"
             title="No profile yet"
-            body="Type your website address on the next screen. It takes about a minute, and nothing is sent to anyone."
-            action={<Link className="button button-primary" href="/onboarding">Read my website <Icon name="arrowRight" size={15} /></Link>}
+            body="Type your website address, or answer a few short questions if you don’t have a website yet. It takes about a minute, and nothing is sent to anyone."
+            action={
+              <div className="empty-actions">
+                <Link className="button button-primary" href="/onboarding?start=website">Read my website <Icon name="arrowRight" size={15} /></Link>
+                <Link className="button" href="/onboarding?start=questions"><Icon name="pen" size={15} />No website? Answer a few questions</Link>
+              </div>
+            }
           />
         </section>
       </div>
@@ -52,16 +58,20 @@ function BusinessView({ data, example = false }: { data: KnowledgeData; example?
   const isDraft = twin.status === "draft";
   const approved = claims.filter((claim) => claim.status === "approved").length;
   const waiting = claims.filter((claim) => claim.status === "inferred").length;
+  const fromAnswers = Boolean(twin.fromAnswers);
+  const where = fromAnswers ? "in your answers" : "on your site";
 
   return (
     <div className="page research-page business-page">
       <PageHeader
         title={twin.companyName}
-        description="What we learned from your website. Check it’s right."
+        description={fromAnswers ? "What we took from your answers. Check it’s right." : "What we learned from your website. Check it’s right."}
         actions={
           example ? null : (
             <>
-              <Link className="button" href="/onboarding"><Icon name="refresh" size={15} />Read my website again</Link>
+              {fromAnswers
+                ? <Link className="button" href="/onboarding?start=questions"><Icon name="pen" size={15} />Edit your answers</Link>
+                : <Link className="button" href="/onboarding?start=website"><Icon name="refresh" size={15} />Read my website again</Link>}
               {isDraft ? <ApproveTwinButton twinId={twin.id} /> : null}
             </>
           )
@@ -103,7 +113,7 @@ function BusinessView({ data, example = false }: { data: KnowledgeData; example?
           <div><h2>Facts we can use in your marketing</h2><p>{approved} approved{waiting ? `, ${waiting} waiting for you` : ""}. Only approved facts are ever used.</p></div>
         </div>
         {claims.length === 0 ? (
-          <EmptyState icon="book" title="No facts found yet" body="Your website didn't state much we could quote. Add customer results or clear product details to your site, then read it again." />
+          <EmptyState icon="book" title="No facts found yet" body={fromAnswers ? "Your answers didn’t include much we could quote. Add things like how long you’ve been running, how many customers you have or your reviews, then try again." : "Your website didn't state much we could quote. Add customer results or clear product details to your site, then read it again."} />
         ) : (
           <ul className="fact-rows">
             {claims.map((claim) => (
@@ -111,8 +121,12 @@ function BusinessView({ data, example = false }: { data: KnowledgeData; example?
                 <div>
                   <strong>{claim.statement}</strong>
                   <small>
-                    {claim.source ? <>Found on <a className="source-link" href={claim.source.url} target="_blank" rel="noreferrer">{pageName(claim.source.url)}<Icon name="external" size={11} /></a></> : "Our guess, not on your site"}
-                    {claim.quote && !claim.quoteVerified ? " · we couldn’t find these exact words on your site" : ""}
+                    {claim.source && isAnswersSource(claim.source.url)
+                      ? "From your answers"
+                      : claim.source
+                        ? <>Found on <a className="source-link" href={claim.source.url} target="_blank" rel="noreferrer">{pageName(claim.source.url)}<Icon name="external" size={11} /></a></>
+                        : `Our guess, not ${where}`}
+                    {claim.quote && !claim.quoteVerified ? ` · we couldn’t find these exact words ${where}` : ""}
                   </small>
                 </div>
                 <FactState claim={claim} example={example} />
@@ -124,7 +138,7 @@ function BusinessView({ data, example = false }: { data: KnowledgeData; example?
 
       {segments.length > 0 ? (
         <section className="card">
-          <div className="card-header"><div><h2>Best customers to go after</h2><p>Our suggestions, based on your website. You&rsquo;ll be able to change them later.</p></div></div>
+          <div className="card-header"><div><h2>Best customers to go after</h2><p>Our suggestions, based on your {fromAnswers ? "answers" : "website"}. You&rsquo;ll be able to change them later.</p></div></div>
           <ul className="fact-rows">
             {segments.map((segment) => (
               <li key={segment.id} className="fact-row">

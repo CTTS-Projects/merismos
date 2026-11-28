@@ -2,7 +2,8 @@ import { z } from "zod";
 import { developmentAnalysis } from "@/lib/analysis/development";
 import { AiError } from "@/lib/ai";
 import { extractBusinessTwin, finalizeDraft } from "@/lib/analysis/extract";
-import { readWebsite, ReaderError } from "@/lib/analysis/reader";
+import { ANSWER_QUESTIONS, ANSWERS_SOURCE, answersToText, MAX_ANSWER_CHARS, type BusinessAnswers } from "@/lib/analysis/answers";
+import { readWebsite, ReaderError, type ReadPage, type ReadResult } from "@/lib/analysis/reader";
 import type { AnalysisResult, AnalyzeEvent } from "@/lib/analysis/types";
 import { normalizeWebsiteUrl } from "@/lib/analysis/url-safety";
 import { completeAnalysis, ensureWorkspace, failAnalysis, startAnalysis, StoreError } from "@/lib/data/analysis-store";
@@ -12,22 +13,42 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 // Reading a site and drafting the twin usually takes 30–90 seconds.
 export const maxDuration = 300;
 
-const requestSchema = z.object({ url: z.string().max(2048) });
+const answerText = z.string().trim().max(MAX_ANSWER_CHARS).default("");
+const answersSchema = z.object(Object.fromEntries(ANSWER_QUESTIONS.map((question) => [question.key, answerText]))) as unknown as z.ZodType<BusinessAnswers>;
+const requestSchema = z.union([z.object({ url: z.string().max(2048) }), z.object({ answers: answersSchema })]);
 
 /**
  * POST /api/analyze → streams newline-delimited JSON events:
  * progress events while it reads, analyses, checks and saves, then a result
  * (or an error). Without an AI key it returns the development sample.
+ *
+ * Send { url } to read a website, or { answers } when the business has no
+ * website: the answers then stand in for the site's pages.
  */
 export async function POST(request: Request) {
   const body: unknown = await request.json().catch(() => null);
   const parsed = requestSchema.safeParse(body);
-  const home = parsed.success ? normalizeWebsiteUrl(parsed.data.url) : null;
-  if (!home) return Response.json({ error: "Enter a valid company website, such as acme.com." }, { status: 400 });
-  const domain = home.hostname.replace(/^www\./, "");
+
+  let input: { source: "website"; home: URL; domain: string } | { source: "answers"; answers: BusinessAnswers; domain: "" };
+  if (parsed.success && "answers" in parsed.data) {
+    const answers = parsed.data.answers;
+    const missing = ANSWER_QUESTIONS.find((question) => question.required && !answers[question.key]);
+    if (missing) return Response.json({ error: `Answer “${missing.label}” first.` }, { status: 400 });
+    input = { source: "answers", answers, domain: "" };
+  } else {
+    const home = parsed.success && "url" in parsed.data ? normalizeWebsiteUrl(parsed.data.url) : null;
+    if (!home) return Response.json({ error: "Enter a valid company website, such as acme.com." }, { status: 400 });
+    input = { source: "website", home, domain: home.hostname.replace(/^www\./, "") };
+  }
+  const domain = input.domain;
 
   const integrations = integrationStatus();
   if (!integrations.ai) {
+    if (input.source === "answers") {
+      const name = input.answers.name;
+      const sample = { ...developmentAnalysis(name), domain: "", companyName: name, source: "answers" as const, answers: input.answers };
+      return stream(async (send) => send({ type: "result", analysis: sample }));
+    }
     return stream(async (send) => send({ type: "result", analysis: developmentAnalysis(domain) }));
   }
 
@@ -50,8 +71,8 @@ export async function POST(request: Request) {
 
     if (supabase && user) {
       try {
-        workspaceId = await ensureWorkspace(supabase, user.id, domain);
-        analysisId = await startAnalysis(supabase, workspaceId, home.toString());
+        workspaceId = await ensureWorkspace(supabase, user.id, input.source === "answers" ? { name: input.answers.name, domain: null } : { name: domain, domain });
+        analysisId = await startAnalysis(supabase, workspaceId, input.source === "answers" ? ANSWERS_SOURCE : input.home.toString());
       } catch (error) {
         if (error instanceof StoreError && /reached \d+ analyses/.test(error.message)) throw error;
         saveNote = error instanceof Error ? error.message : "Couldn't save to the database.";
@@ -63,21 +84,31 @@ export async function POST(request: Request) {
     }
 
     try {
-      send({ type: "progress", stage: "reading", message: "Reading your website" });
-      const read = await readWebsite(home, (message) => send({ type: "progress", stage: "reading", message }));
-      if (read.pages.length === 0) throw new ReaderError("No readable pages were found on that website.");
+      let read: ReadResult | { reader?: undefined; note?: undefined; pages: ReadPage[] };
+      if (input.source === "answers") {
+        send({ type: "progress", stage: "reading", message: "Reading your answers" });
+        read = { pages: [{ url: ANSWERS_SOURCE, title: "Your answers", text: answersToText(input.answers) }] };
+      } else {
+        send({ type: "progress", stage: "reading", message: "Reading your website" });
+        read = await readWebsite(input.home, (message) => send({ type: "progress", stage: "reading", message }));
+        if (read.pages.length === 0) throw new ReaderError("No readable pages were found on that website.");
+      }
 
       send({
         type: "progress",
         stage: "analysing",
-        message: `Read ${read.pages.length} page${read.pages.length === 1 ? "" : "s"}. Drafting the Business Twin`,
+        message: input.source === "answers" ? "Drafting the Business Twin" : `Read ${read.pages.length} page${read.pages.length === 1 ? "" : "s"}. Drafting the Business Twin`,
       });
-      const { draft, usage } = await extractBusinessTwin(domain, read.pages);
+      const { draft, usage } = await extractBusinessTwin(domain, read.pages, input.source);
 
       send({ type: "progress", stage: "checking", message: "Checking every claim against its source" });
+      const finished = finalizeDraft(domain, draft, read.pages);
       const result: Omit<AnalysisResult, "saved"> = {
         mode: "live",
-        ...finalizeDraft(domain, draft, read.pages),
+        source: input.source,
+        ...finished,
+        // The owner typed their name; keep it exactly.
+        ...(input.source === "answers" ? { companyName: input.answers.name, answers: input.answers } : {}),
         pages: read.pages.map((page) => ({ url: page.url, title: page.title })),
         reader: read.reader,
         readerNote: read.note,

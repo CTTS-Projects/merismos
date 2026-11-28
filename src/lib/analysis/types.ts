@@ -1,5 +1,7 @@
 // Shared between the analysis API and the onboarding screen (no server-only imports).
 
+import type { BusinessAnswers } from "./answers.ts";
+
 export type ClaimCategory = "offer" | "proof" | "customer" | "differentiator" | "pricing" | "company";
 
 export type AnalysisClaim = {
@@ -25,6 +27,11 @@ export type AnalysisSegment = {
 
 export type AnalysisResult = {
   mode: "live" | "development";
+  /** "answers": no website, built from the owner's answers to a few questions. */
+  source?: "website" | "answers";
+  /** Kept so the questions can be shown again, filled in, for editing. */
+  answers?: BusinessAnswers;
+  /** Empty when the business has no website. */
   domain: string;
   companyName: string;
   summary: string;

@@ -2,6 +2,7 @@ import {
   CircleQuestionMark,
   Activity,
   ArrowDownRight,
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   BarChart3,
@@ -66,6 +67,7 @@ import {
 export const icons = {
   activity: Activity,
   arrowDownRight: ArrowDownRight,
+  arrowLeft: ArrowLeft,
   arrowRight: ArrowRight,
   arrowUpRight: ArrowUpRight,
   barChart: BarChart3,

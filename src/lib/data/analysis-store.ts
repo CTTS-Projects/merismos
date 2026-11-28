@@ -15,7 +15,8 @@ function fail(error: { message: string; code?: string } | null, action: string):
 }
 
 /** Finds the person's workspace, creating one named after the domain if needed. */
-export async function ensureWorkspace(supabase: SupabaseServerClient, userId: string, domain: string): Promise<string> {
+/** A business without a website has no domain; its workspace is named after the business. */
+export async function ensureWorkspace(supabase: SupabaseServerClient, userId: string, created: { name: string; domain: string | null }): Promise<string> {
   const { data, error } = await supabase
     .from("workspace_members")
     .select("workspace_id")
@@ -26,9 +27,9 @@ export async function ensureWorkspace(supabase: SupabaseServerClient, userId: st
   if (error) fail(error, "load your workspace");
   if (data?.workspace_id) return data.workspace_id as string;
 
-  const created = await supabase.rpc("create_workspace", { p_name: domain, p_domain: domain });
-  if (created.error) fail(created.error, "create your workspace");
-  return created.data as string;
+  const made = await supabase.rpc("create_workspace", { p_name: created.name, p_domain: created.domain });
+  if (made.error) fail(made.error, "create your workspace");
+  return made.data as string;
 }
 
 export async function startAnalysis(supabase: SupabaseServerClient, workspaceId: string, url: string): Promise<string> {
@@ -167,7 +168,9 @@ export async function completeAnalysis(
     .eq("id", analysisId);
 
   // Name the workspace after the company the first time we learn it.
-  await supabase.from("workspaces").update({ name: result.companyName }).eq("id", workspaceId).eq("name", result.domain);
+  if (result.domain) await supabase.from("workspaces").update({ name: result.companyName }).eq("id", workspaceId).eq("name", result.domain);
+  // A business that started without a website gets its address once it has one.
+  if (result.domain) await supabase.from("workspaces").update({ domain: result.domain }).eq("id", workspaceId).is("domain", null);
 
   await supabase.from("audit_events").insert({
     workspace_id: workspaceId,
