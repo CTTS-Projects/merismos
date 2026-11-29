@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merismos setup guide: ad accounts and email</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 20mm 17mm; }
+  :root { --ink: #1b1512; --ink-2: #4a423c; --ink-3: #7a7068; --line: #d9d2c9; --paper: #ffffff; --tint: #f4f0ea; --red: #b5321e; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10.2pt; line-height: 1.5; }
+  a { color: var(--red); text-decoration: none; }
+  p { margin: 0 0 8pt; }
+  strong { font-weight: 650; }
+  code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.9pt; background: var(--tint); padding: 0.5pt 3pt; overflow-wrap: anywhere; }
+  pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.9pt; background: var(--tint); padding: 7pt 9pt; margin: 0 0 9pt; white-space: pre-wrap; word-break: break-all; break-inside: avoid; }
+
+  /* Cover */
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
+  .cover-mark { display: flex; align-items: center; gap: 10pt; font-size: 15pt; font-weight: 700; letter-spacing: -0.01em; }
+  .cover-mark svg { width: 26pt; height: 26pt; }
+  .cover h1 { font-size: 34pt; line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 14pt; margin-top: 0 !important; border: 0; padding: 0; break-before: auto; }
+  .cover .lead { font-size: 13pt; color: var(--ink-2); max-width: 135mm; }
+  .cover-bar { border-top: 4pt solid var(--red); padding-top: 10pt; display: flex; justify-content: space-between; font-size: 9.5pt; color: var(--ink-3); }
+
+  /* Parts and sections */
+  h1 { break-before: auto; break-after: avoid; margin-top: 30pt !important; font-size: 22pt; line-height: 1.15; letter-spacing: -0.015em; margin: 0 0 12pt; padding-top: 8pt; border-top: 4pt solid var(--red); }
+  h1 .num { color: var(--red); margin-right: 6pt; }
+  h2 { font-size: 13.5pt; margin: 18pt 0 6pt; break-after: avoid; letter-spacing: -0.005em; }
+  h2 .num { color: var(--red); margin-right: 4pt; }
+  h3 { font-size: 10.8pt; margin: 12pt 0 4pt; break-after: avoid; }
+  .intro { font-size: 11pt; color: var(--ink-2); margin-bottom: 12pt; }
+
+  /* Steps */
+  ol, ul { margin: 0 0 9pt; padding-left: 17pt; }
+  li { margin: 0 0 4pt; }
+  li > ul, li > ol { margin-top: 3pt; margin-bottom: 3pt; }
+  ol.steps { list-style: none; counter-reset: step; padding-left: 0; }
+  ol.steps > li { counter-increment: step; position: relative; padding-left: 24pt; margin-bottom: 7pt; break-inside: avoid; }
+  ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0.5pt; width: 16pt; height: 16pt; background: var(--ink); color: #fff; font-size: 8.5pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 3pt 0 11pt; font-size: 9.2pt; }
+  th, td { border: 0.75pt solid var(--line); padding: 4.5pt 6pt; text-align: left; vertical-align: top; }
+  th { background: var(--tint); font-weight: 650; }
+  tr { break-inside: avoid; }
+  td.yes { color: #1f6b3a; font-weight: 650; }
+  td.no { color: var(--red); font-weight: 650; }
+
+  /* Notes */
+  .note, .warn, .done-box { padding: 7pt 10pt; margin: 4pt 0 11pt; break-inside: avoid; border-left: 3pt solid var(--ink); background: var(--tint); }
+  .warn { border-left-color: var(--red); }
+  .note p:last-child, .warn p:last-child, .done-box p:last-child { margin-bottom: 0; }
+  .label { font-weight: 700; }
+  .warn .label { color: var(--red); }
+
+  /* Paste blocks */
+  blockquote { margin: 3pt 0 10pt; padding: 7pt 10pt; border: 0.75pt solid var(--line); background: #fff; font-size: 9.4pt; break-inside: avoid; }
+  blockquote p { margin-bottom: 5pt; }
+
+  /* Checklists */
+  ul.check { list-style: none; padding-left: 0; }
+  ul.check > li { position: relative; padding-left: 17pt; break-inside: avoid; }
+  ul.check > li::before { content: ""; position: absolute; left: 0; top: 2.5pt; width: 9pt; height: 9pt; border: 1pt solid var(--ink); }
+
+  .toc { columns: 2; column-gap: 12mm; font-size: 10pt; margin: 0; padding: 0; list-style: none; }
+  .toc li { margin-bottom: 3pt; break-inside: avoid; }
+  .toc .n { color: var(--red); font-weight: 700; display: inline-block; width: 16pt; }
+  .small { font-size: 8.8pt; color: var(--ink-3); }
+  .keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ===================================================================== -->
+<section class="cover">
+  <div class="cover-mark">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#1b1512"/><g transform="translate(12 12) scale(1.6667)"><path d="M3 3h11v7h7v11H3V3Z" fill="#f6f2ec"/><rect x="16" y="3" width="5" height="5" fill="#b5321e"/></g></svg>
+    merismos
+  </div>
+  <div>
+    <h1>Setting up ad accounts and email, start to finish</h1>
+    <p class="lead">Every key, setting, test account and approval needed so that other businesses can connect their Facebook &amp; Instagram, Google Ads, TikTok and X ad accounts to Merismos and see all their ad details, plus everything needed for Merismos to send email.</p>
+  </div>
+  <div>
+    <ol class="toc">
+      <li><span class="n">1</span>How it fits together</li>
+      <li><span class="n">2</span>Before any platform: Vercel, sign-up, test people</li>
+      <li><span class="n">3</span>Facebook &amp; Instagram (Meta)</li>
+      <li><span class="n">4</span>Google Ads</li>
+      <li><span class="n">5</span>TikTok</li>
+      <li><span class="n">6</span>X</li>
+      <li><span class="n">7</span>Email</li>
+      <li><span class="n">8</span>Testing with test accounts</li>
+      <li><span class="n">9</span>Progress tracker and timings</li>
+      <li><span class="n">10</span>When something goes wrong</li>
+    </ol>
+    <div class="cover-bar" style="margin-top:14mm"><span>merismos.io</span><span>Written 29 November 2026</span></div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<h1><span class="num">1</span>How it fits together</h1>
+<p class="intro">Two kinds of access are involved. Keep them apart in your head and the rest of this guide is straightforward.</p>
+
+<table>
+  <thead><tr><th style="width:24%"></th><th>App keys (yours)</th><th>Each business's own login</th></tr></thead>
+  <tr><td><strong>What it is</strong></td><td>The ID and secret that identify <em>Merismos</em> to Meta, Google, TikTok, X and Resend.</td><td>The business owner signs in to their own Facebook, Google, TikTok or X account and allows Merismos in.</td></tr>
+  <tr><td><strong>Who sets it up</strong></td><td>You, once.</td><td>Each business, by pressing <strong>Connect</strong> on the Ads screen. It takes about a minute.</td></tr>
+  <tr><td><strong>Where it lives</strong></td><td>Vercel → Environment Variables (and your computer's <code>.env.local</code> for local checks).</td><td>Saved encrypted in the database, one connection per platform per workspace.</td></tr>
+  <tr><td><strong>Who can see it</strong></td><td>Nobody but you. Never paste it in a chat or an email.</td><td>Nobody. Merismos only uses it to read that business's ads and make the changes they approve.</td></tr>
+</table>
+
+<p>A business can only connect once the platform trusts the Merismos app. Every platform starts the app in a restricted "test" state, then opens it to everyone after a review. That is the main work in this guide.</p>
+
+<h2>Where each platform stands today</h2>
+<p class="small">Checked on 29 November 2026 with <code>npm run check:connect</code> and read-only calls. Your Vercel values weren't visible to this check: confirm they match.</p>
+<table>
+  <thead><tr><th style="width:17%">Platform</th><th style="width:19%">App keys</th><th style="width:28%">Who can connect today</th><th>What opens it to every business</th></tr></thead>
+  <tr><td><strong>Facebook &amp; Instagram</strong></td><td class="yes">Valid</td><td>Only you. The app is in Development mode and you're its only role holder. Anyone else sees "App not active".</td><td>Fill in App settings → Basic, App Review for advanced access, switch to Live, then Full access tier (section 3).</td></tr>
+  <tr><td><strong>Google Ads</strong></td><td class="yes">Valid; return addresses registered</td><td>People on the test-user list. Their connection stops after 7 days.</td><td>Brand and data-access verification, then Publish app (section 4).</td></tr>
+  <tr><td><strong>TikTok</strong></td><td class="yes">Accepted</td><td>Depends on whether TikTok has approved the app. Check My Apps (section 5).</td><td>TikTok approves the developer app.</td></tr>
+  <tr><td><strong>X</strong></td><td class="yes">Valid; return addresses accepted</td><td>Nobody yet, you included.</td><td>X approves Ads API Standard Access (section 6).</td></tr>
+  <tr><td><strong>Email</strong></td><td class="yes">Set on your computer</td><td>n/a</td><td>Resend domain verified and both values in Vercel (section 7).</td></tr>
+</table>
+
+<h2>The order to work in</h2>
+<p>Approvals take days or weeks, and nothing in Merismos needs to change while you wait. So start every approval first, and add test people while they run.</p>
+<ol class="steps">
+  <li><strong>Day 1, about 2 hours:</strong> section 2 (Vercel, sign-up list). Meta Basic settings and testers (3.1–3.4). Google test users (4.3). Check TikTok's review status (5.2). Submit X's Ads API form (6.3). Check email (section 7).</li>
+  <li><strong>Day 1–3:</strong> test with your test people (section 8). Their real use also builds up the Meta call count needed in step 3.9.</li>
+  <li><strong>Day 2–4:</strong> record the Meta and Google screencasts and submit both reviews (3.5–3.7 and 4.4).</li>
+  <li><strong>As approvals arrive:</strong> switch Meta to Live, publish Google, then test once more with someone who isn't on any test list.</li>
+</ol>
+
+<!-- ===================================================================== -->
+<h1><span class="num">2</span>Before any platform: Vercel, sign-up and test people</h1>
+<p class="intro">Do this section once. It covers where every key goes, who can create a Merismos account, and the return addresses every platform asks for.</p>
+
+<h2><span class="num">2.1</span>How to add or change a key in Vercel</h2>
+<ol class="steps">
+  <li>Go to <a href="https://vercel.com">vercel.com</a>, signed in to the account that owns merismos.io (team <strong>henrys-projects</strong>), and open the project <strong>merismos</strong>.</li>
+  <li>Open <strong>Settings → Environment Variables</strong>.</li>
+  <li>To add one: type the <strong>Key</strong> (the exact name from the table in 2.2), paste the <strong>Value</strong>, tick <strong>Production</strong> and <strong>Preview</strong>, and press <strong>Save</strong>. To change one, use the <strong>⋯</strong> menu on its row → <strong>Edit</strong>.</li>
+  <li><strong>Redeploy, or the change won't take effect.</strong> Go to <strong>Deployments</strong>, open the <strong>⋯</strong> menu on the top (newest) production deployment → <strong>Redeploy</strong> → <strong>Redeploy</strong>. Wait for <strong>Ready</strong>, about 2 minutes.</li>
+  <li>Put the same value in <code>.env.local</code> on your computer if you want <code>npm run check:connect</code> to test it.</li>
+</ol>
+<div class="warn"><p><span class="label">Never change <code>CONNECTOR_ENCRYPTION_KEY</code>.</span> It locks the saved connections. A new value means every business has to reconnect every platform.</p></div>
+
+<h2><span class="num">2.2</span>Every value Merismos needs</h2>
+<table>
+  <thead><tr><th style="width:30%">Name in Vercel</th><th>What it is and where it comes from</th><th style="width:10%">Secret?</th></tr></thead>
+  <tr><td colspan="3" style="background:#fbf9f6"><strong>Site and safety</strong></td></tr>
+  <tr><td><code>APP_URL</code></td><td><code>https://merismos.io</code>. Vercel only, not <code>.env.local</code>. Platforms send people back to this address.</td><td>No</td></tr>
+  <tr><td><code>CONNECTOR_ENCRYPTION_KEY</code></td><td>Encrypts saved connections. Already set; never change it.</td><td><strong>Yes</strong></td></tr>
+  <tr><td><code>CRON_SECRET</code></td><td>Lets Vercel run the daily job (connection check every morning, weekly summary on Mondays, 08:00 UTC). Already set.</td><td><strong>Yes</strong></td></tr>
+  <tr><td><code>COMPANY_LEGAL_NAME</code><br><code>CONTACT_EMAIL</code></td><td>Shown on /privacy, /terms and /data-deletion. Meta, Google and X reviewers read those pages.</td><td>No</td></tr>
+  <tr><td><code>ALLOWED_EMAILS</code></td><td>Who may create a Merismos account. See 2.3.</td><td>No</td></tr>
+  <tr><td colspan="3" style="background:#fbf9f6"><strong>Database (added by the Vercel–Supabase connection)</strong></td></tr>
+  <tr><td><code>NEXT_PUBLIC_SUPABASE_URL</code><br><code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code><br><code>SUPABASE_SECRET_KEY</code><br><code>POSTGRES_URL_NON_POOLING</code></td><td>Sign-in, saving and database updates on each deploy. Note: your <code>.env.local</code> currently points at an older database, not the live one.</td><td>Secret key and Postgres URL: <strong>yes</strong></td></tr>
+  <tr><td colspan="3" style="background:#fbf9f6"><strong>Ad platforms</strong></td></tr>
+  <tr><td><code>META_APP_ID</code><br><code>META_APP_SECRET</code><br><code>META_LOGIN_CONFIG_ID</code></td><td>Section 3.2.</td><td>Secret: <strong>yes</strong></td></tr>
+  <tr><td><code>GOOGLE_ADS_CLIENT_ID</code><br><code>GOOGLE_ADS_CLIENT_SECRET</code></td><td>Section 4.2.</td><td>Secret: <strong>yes</strong></td></tr>
+  <tr><td><code>TIKTOK_APP_ID</code><br><code>TIKTOK_APP_SECRET</code></td><td>Section 5.3. The App ID is a long number, not the 40-character code.</td><td>Secret: <strong>yes</strong></td></tr>
+  <tr><td><code>X_ADS_CONSUMER_KEY</code><br><code>X_ADS_CONSUMER_SECRET</code></td><td>Section 6.2. The OAuth 1.0a API Key and Secret, not the OAuth 2.0 Client ID.</td><td>Secret: <strong>yes</strong></td></tr>
+  <tr><td colspan="3" style="background:#fbf9f6"><strong>Email</strong></td></tr>
+  <tr><td><code>RESEND_API_KEY</code><br><code>EMAIL_FROM</code></td><td>Section 7.</td><td>Key: <strong>yes</strong></td></tr>
+</table>
+
+<h2><span class="num">2.3</span>Let test people create a Merismos account</h2>
+<p><code>ALLOWED_EMAILS</code> is set, so only the emails on that list can sign up. Anyone else is turned away before they reach the Ads screen. You have two choices:</p>
+<ul>
+  <li><strong>While testing (recommended):</strong> add each test person's email to the list, comma-separated with no spaces, for example <code>you@yourcompany.com,tester1@gmail.com,tester2@company.com</code>. Save and redeploy (2.1).</li>
+  <li><strong>When you open to everyone:</strong> delete the variable (or empty its value), save and redeploy. Anyone can then sign up.</li>
+</ul>
+<p>Each test person then:</p>
+<ol class="steps">
+  <li>Opens <strong>merismos.io/login</strong> → <strong>Create account</strong> with the exact email you added, and a password.</li>
+  <li>Finishes <strong>step 1, Your business</strong>: either <strong>Read my website</strong>, or <strong>No website? Answer a few questions</strong>. Ads can't be connected until step 1 is approved, because each connection belongs to a business.</li>
+  <li>Opens <strong>Ads</strong> and presses <strong>Connect</strong> on each platform box once you've added them to that platform's test list (sections 3–6).</li>
+</ol>
+
+<h2><span class="num">2.4</span>Return addresses to register on each platform</h2>
+<p>After a person signs in on a platform, it sends them back to one of these addresses. Each must be registered exactly: <code>https</code>, no trailing slash.</p>
+<table>
+  <thead><tr><th style="width:14%">Platform</th><th>Address(es)</th><th style="width:31%">Where it goes</th></tr></thead>
+  <tr><td>Meta</td><td><code>https://merismos.io/api/connect/meta/callback</code></td><td>Facebook Login for Business → Settings → Valid OAuth Redirect URIs</td></tr>
+  <tr><td>Google</td><td><code>https://merismos.io/api/connect/google/callback</code><br><code>https://www.merismos.io/api/connect/google/callback</code><br><code>http://localhost:3000/api/connect/google/callback</code> (only for your computer; currently mistyped as https)</td><td>Google Auth Platform → Clients → your client → Authorized redirect URIs</td></tr>
+  <tr><td>TikTok</td><td><code>https://merismos.io/api/connect/tiktok/callback</code></td><td>My Apps → your app → Advertiser redirect URL</td></tr>
+  <tr><td>X</td><td><code>https://merismos.io/api/connect/x/callback</code><br><code>https://www.merismos.io/api/connect/x/callback</code></td><td>console.x.com → app → User authentication settings → Callback URI</td></tr>
+</table>
+
+<h2><span class="num">2.5</span>The check tool</h2>
+<p>On your computer, in the Merismos folder, run <code>npm run check:connect</code>. It tests the Meta, Google, TikTok and X keys in <code>.env.local</code>: whether each key pair is real, whether the return addresses are registered, and which Meta settings are still empty. It never prints a key. Run it after changing any key, and compare its ✓ and ✗ lines with this guide.</p>
+
+<h2><span class="num">2.6</span>Pages the reviewers will read</h2>
+<p>Open each one and check it shows your company name and contact email: <a href="https://www.merismos.io/privacy">merismos.io/privacy</a>, <a href="https://www.merismos.io/terms">merismos.io/terms</a>, <a href="https://www.merismos.io/data-deletion">merismos.io/data-deletion</a>. If one says "Draft", set <code>COMPANY_LEGAL_NAME</code> and <code>CONTACT_EMAIL</code> in Vercel and redeploy.</p>
+
+<!-- ===================================================================== -->
+<h1><span class="num">3</span>Facebook &amp; Instagram (Meta)</h1>
+<p class="intro">What Merismos does with it: reads each campaign's spend, reach, clicks and results for 30 days, the Facebook/Instagram split and the daily trend. After the owner presses Yes, it can also pause a campaign, turn it back on, or change its daily budget.</p>
+
+<div class="warn"><p><span class="label">Why others see "App not active".</span> The Merismos app on Meta is in Development mode. In that mode, only people with a role on the app can sign in, and today that's only you. Meta stops everyone else before they reach Merismos.</p></div>
+
+<h2><span class="num">3.1</span>What you need first</h2>
+<ul class="check">
+  <li>A Facebook account that is an <strong>Admin</strong> of the Merismos app at <a href="https://developers.facebook.com/apps">developers.facebook.com/apps</a> (you are).</li>
+  <li>A <strong>verified business portfolio</strong> at business.facebook.com (yours is verified).</li>
+  <li>At least one ad account inside that portfolio, ideally with one campaign, even a paused one, so the screencast shows real numbers.</li>
+</ul>
+
+<h2><span class="num">3.2</span>The three keys (already set; for reference)</h2>
+<table>
+  <thead><tr><th style="width:28%">Name</th><th>Where to find it</th></tr></thead>
+  <tr><td><code>META_APP_ID</code></td><td>developers.facebook.com → <strong>My Apps</strong> → Merismos → <strong>App settings → Basic</strong> → App ID.</td></tr>
+  <tr><td><code>META_APP_SECRET</code></td><td>Same page → App secret → <strong>Show</strong> (Facebook asks for your password).</td></tr>
+  <tr><td><code>META_LOGIN_CONFIG_ID</code></td><td><strong>Facebook Login for Business → Configurations</strong> → your configuration → Configuration ID.</td></tr>
+</table>
+<p>The configuration must be: Login variation <strong>General</strong>; Token type <strong>User access token</strong>; Assets <strong>Ad accounts</strong>; Permissions <strong>ads_read</strong>, <strong>ads_management</strong>, <strong>business_management</strong>. If you ever make a new one, put its new ID in Vercel and redeploy.</p>
+
+<h2><span class="num">3.3</span>Fill in App settings → Basic</h2>
+<p>Meta won't review the app or let it go Live until these are filled in. On 29 November they were all empty except the contact email.</p>
+<ol class="steps">
+  <li>Open developers.facebook.com → My Apps → <strong>Merismos</strong> → <strong>App settings → Basic</strong>.</li>
+  <li>Fill in these fields:
+    <table>
+  <thead><tr><th style="width:40%">Field</th><th>Value</th></tr></thead>
+      <tr><td>App domains</td><td><code>merismos.io</code></td></tr>
+      <tr><td>Privacy policy URL</td><td><code>https://merismos.io/privacy</code></td></tr>
+      <tr><td>Terms of service URL</td><td><code>https://merismos.io/terms</code></td></tr>
+      <tr><td>User data deletion → Data deletion instructions URL</td><td><code>https://merismos.io/data-deletion</code></td></tr>
+      <tr><td>Category</td><td>Business and pages</td></tr>
+      <tr><td>App icon (1024 × 1024)</td><td>Upload <code>docs/meta-review/merismos-icon-1024.png</code> from the Merismos folder</td></tr>
+    </table>
+  </li>
+  <li>Scroll to the bottom and press <strong>Save changes</strong>.</li>
+  <li>Scroll down to <strong>Business portfolio</strong> (on some dashboards it's a separate <strong>Verification</strong> page in the left menu). Pick your verified portfolio and save. Meta needs this link before it grants ads permissions.</li>
+  <li>Open <strong>Facebook Login for Business → Settings</strong>. Under <strong>Valid OAuth Redirect URIs</strong>, make sure <code>https://merismos.io/api/connect/meta/callback</code> is there. Press <strong>Save changes</strong>.</li>
+  <li>On your computer run <code>npm run check:connect</code>. All the Facebook lines should show ✓.</li>
+</ol>
+
+<h2><span class="num">3.4</span>Add test accounts (works today, about 5 minutes each)</h2>
+<p>Testers can connect while the app is still in Development mode. Use this for pilot businesses and for your own second account.</p>
+<h3>You do</h3>
+<ol class="steps">
+  <li>developers.facebook.com → My Apps → <strong>Merismos</strong> → <strong>App roles → Roles</strong>.</li>
+  <li>Press <strong>Add People</strong> (or <strong>Add Testers</strong>). Choose the role <strong>Tester</strong>. Don't choose Developer or Admin, which can change the app's settings.</li>
+  <li>Type the person's Facebook name (if you're friends) or their numeric Facebook ID, select them and press <strong>Add</strong>. They show as "Pending" until they accept.</li>
+</ol>
+<h3>The test person does</h3>
+<ol class="steps">
+  <li>Opens <a href="https://developers.facebook.com/requests">developers.facebook.com/requests</a>, signed in to Facebook, and presses <strong>Accept</strong>. If Meta first asks them to register as a developer, it's free: accept the terms and verify a phone or email.</li>
+  <li>Makes sure their Facebook login can open the ad account they want to connect. For an ad account in a business portfolio: Business settings → <strong>Accounts → Ad accounts</strong> → the account → <strong>Assign people</strong> → themselves. Choose <strong>Full control</strong> or <strong>Partial access → Manage campaigns</strong>. "View performance" only allows reading: pausing and budget changes will then fail.</li>
+  <li>Has a Merismos account (2.3), then goes to <strong>Ads</strong> and presses <strong>Connect</strong> on <strong>Facebook &amp; Instagram</strong>. A Facebook tab opens.</li>
+  <li>In Facebook's window, presses <strong>Continue</strong>, ticks the <strong>business</strong> and the <strong>ad account</strong>, then presses <strong>Continue</strong> or <strong>Save</strong>. The tab closes by itself and Merismos shows "Facebook is connected" with the numbers.</li>
+</ol>
+<div class="note"><p>Testers stay valid after the app goes Live. A Facebook connection lasts about 60 days. Merismos warns the workspace's owners by email 10 days before it stops, and the Facebook box shows the date. Reconnecting takes one click.</p></div>
+
+<h2><span class="num">3.5</span>Make a Merismos login for Meta's reviewers</h2>
+<ol class="steps">
+  <li>Add a mailbox you control to <code>ALLOWED_EMAILS</code> (for example <code>review@</code> at your domain) and redeploy.</li>
+  <li>Sign up on merismos.io with it and finish step 1. <strong>No website? Answer a few questions</strong> is quickest.</li>
+  <li>Keep the email and password for 3.7.</li>
+</ol>
+
+<h2><span class="num">3.6</span>Record the screencast</h2>
+<p>Meta judges the screencast more than anything else. Keep it to 2–4 minutes, with the browser and Facebook set to English and no cut during the Facebook sign-in. Captions or a voice-over saying which permission each part uses help a lot. On a Mac, use QuickTime → File → New Screen Recording.</p>
+<ol class="steps">
+  <li>Open merismos.io and sign in.</li>
+  <li><strong>Ads</strong> → <strong>Connect</strong> on <strong>Facebook &amp; Instagram</strong>. Show Facebook's window, the permission screen, choosing the business and ad account, and <strong>Continue</strong>. This shows the login and <code>business_management</code>.</li>
+  <li>Back in Merismos, show "Facebook is connected", the campaigns with spend, clicks and results, the Facebook/Instagram split and the daily chart. This shows <code>ads_read</code>.</li>
+  <li>If the login has more than one ad account, open <strong>Switch ad account</strong> to show the person chooses.</li>
+  <li>Open a campaign's suggestion. Press <strong>Pause</strong> (or change the budget), read the confirmation, press <strong>Yes</strong>. Show the change in Merismos, then the same campaign in Ads Manager. This shows <code>ads_management</code>. Turn it back on afterwards.</li>
+  <li>Press <strong>Disconnect</strong>, then open merismos.io/data-deletion, to show people can remove access.</li>
+</ol>
+<p>Save the file as MP4 (Meta accepts uploads up to a few hundred MB).</p>
+
+<h2><span class="num">3.7</span>Ask Meta for advanced access and submit</h2>
+<ol class="steps">
+  <li>In the app, open <strong>App Review → Permissions and features</strong>. On newer dashboards: <strong>Use cases → Create &amp; manage ads with Marketing API → Customize</strong>.</li>
+  <li>For each permission below press <strong>Request advanced access</strong>, paste its text and attach the screencast:
+    <p style="margin-top:6pt"><strong>ads_read</strong></p>
+    <blockquote><p>Merismos shows a business owner how each of their own Facebook and Instagram campaigns is doing: spend, impressions, clicks and results for the last 30 days, the split between Facebook and Instagram, and a daily trend. It compares each campaign with the account's own averages and suggests whether to keep, pause, revise or scale it. We only read the ad accounts the person picks in the Facebook Login for Business window.</p></blockquote>
+    <p><strong>ads_management</strong></p>
+    <blockquote><p>When Merismos suggests a change, the owner can apply it from Merismos: pause a campaign, turn a paused campaign back on, or change its daily budget by at most half at a time. Nothing changes until the person presses Yes on that one change, and every change is logged. Merismos doesn't create campaigns or ads.</p></blockquote>
+    <p><strong>business_management</strong></p>
+    <blockquote><p>Most businesses keep their ad accounts inside a business portfolio. Through Facebook Login for Business, the person picks the portfolio and the ad account that belong to the business they are setting up in Merismos. We use this permission to list the ad accounts that portfolio shared with Merismos.</p></blockquote>
+    <p><strong>public_profile</strong></p>
+    <blockquote><p>Used only to identify which Facebook login made the connection, so it can be shown and removed.</p></blockquote>
+  </li>
+  <li><strong>App verification / test instructions:</strong> give the reviewer login from 3.5 and write: <em>"Sign in → Ads → Connect on Facebook &amp; Instagram → sign in with a Facebook account that has an ad account."</em></li>
+  <li><strong>Data handling questions:</strong>
+    <ul>
+      <li>Data is stored with Supabase (database) and Vercel (hosting).</li>
+      <li>If the owner asks for new ad text, a campaign's name and a one-line result go to the AI provider.</li>
+      <li>Nothing is sold or shared for advertising.</li>
+      <li>Disconnect deletes the stored access immediately, and merismos.io/data-deletion explains the rest.</li>
+    </ul>
+  </li>
+  <li>Press <strong>Submit for review</strong>. Answers usually take 3–7 business days. If Meta rejects something, it says what. Fix that one item and resubmit.</li>
+</ol>
+
+<h2><span class="num">3.8</span>Switch to Live</h2>
+<ol class="steps">
+  <li>After approval, use the <strong>App Mode</strong> switch at the top of the dashboard (Development → <strong>Live</strong>). On newer dashboards, use <strong>Publish</strong> in the left menu.</li>
+  <li>Test it with someone who has <strong>no role</strong> on the app. They should get Facebook's permission screen, not "App not active".</li>
+</ol>
+
+<h2><span class="num">3.9</span>Upgrade the Marketing API access tier to Full</h2>
+<p>Meta treats the default tier, <strong>Limited access</strong>, as for development only. To serve live advertisers you need <strong>Full access</strong>:</p>
+<ul>
+  <li>App Review → Permissions and features → <strong>Marketing API Access Tier</strong> → <strong>Upgrade</strong>.</li>
+  <li>Meta grants it once the app has made <strong>at least 500 Marketing API calls in the last 15 days with under 15% errors</strong>. The page shows your progress.</li>
+  <li>Each opening of Ads or Home with Facebook connected makes about 4 calls, and the daily check adds a few more. Daily use by you and your testers gets there.</li>
+</ul>
+
+<!-- ===================================================================== -->
+<h1><span class="num">4</span>Google Ads</h1>
+<p class="intro">What Merismos does with it: reads each campaign's daily budget, cost, clicks and conversions, and the daily trend. After the owner presses Yes, it can pause a campaign, turn it back on, or change its daily budget. Accounts under a manager (MCC) account are listed automatically.</p>
+
+<div class="note"><p><span class="label">Today:</span> the app is in <strong>Testing</strong>. Only people on the test-user list can connect, and their connection stops after 7 days (one click to reconnect). Since 9 September 2026 Google no longer uses developer tokens: access belongs to your Google Cloud project.</p></div>
+
+<h2><span class="num">4.1</span>What each person needs (you and every tester)</h2>
+<ul class="check">
+  <li>A Google login with <strong>2-Step Verification</strong> turned on (<a href="https://myaccount.google.com/security">myaccount.google.com/security</a>). Google refuses ad access without it.</li>
+  <li>Access to a Google Ads account, with the 10-digit ID shown top right in Google Ads. No account yet? Go to <a href="https://ads.google.com">ads.google.com</a> → <strong>Start now</strong> → <strong>Switch to Expert Mode</strong> → <strong>Create an account without a campaign</strong>. Billing country, time zone and currency can't be changed later.</li>
+  <li>To let Merismos pause campaigns or change budgets, the login needs <strong>Standard</strong> or <strong>Admin</strong> access on that ad account. <strong>Read only</strong> is enough just to see numbers. To give someone access: Google Ads → <strong>Admin</strong> (gear) → <strong>Access and security</strong> → <strong>Users</strong> → <strong>+</strong> → their email → access level → <strong>Send invitation</strong>.</li>
+</ul>
+
+<h2><span class="num">4.2</span>The two keys and the project settings (already set; for reference)</h2>
+<ol class="steps">
+  <li><a href="https://console.cloud.google.com">console.cloud.google.com</a> → choose the Merismos project in the project picker.</li>
+  <li><strong>APIs &amp; Services → Library</strong> → "Google Ads API" → must say <strong>API enabled</strong>.</li>
+  <li><strong>Google Ads API → Overview</strong>: your access level. You need at least <strong>Explorer</strong>, which can read live accounts, 2,880 operations a day. If none is shown, press <strong>Apply for Explorer access</strong>; it's usually approved within minutes.</li>
+  <li><strong>Google Auth Platform → Clients</strong> → your Web client → <strong>Client ID</strong> (<code>GOOGLE_ADS_CLIENT_ID</code>) and <strong>Client secret</strong> (<code>GOOGLE_ADS_CLIENT_SECRET</code>). The redirect URIs from 2.4 are on the same page.</li>
+  <li><strong>Google Auth Platform → Data access</strong>: the only scope should be <code>https://www.googleapis.com/auth/adwords</code>.</li>
+</ol>
+
+<h2><span class="num">4.3</span>Add test accounts (works today)</h2>
+<ol class="steps">
+  <li>Go to <a href="https://console.cloud.google.com/auth/audience">console.cloud.google.com/auth/audience</a> → <strong>Test users</strong> → <strong>+ Add users</strong>.</li>
+  <li>Enter the tester's Google email, the one they'll sign in to Google Ads with, and press <strong>Save</strong>. Up to 100 test users. No invitation is sent and they don't need to accept anything.</li>
+  <li>The tester has a Merismos account (2.3) → <strong>Ads</strong> → <strong>Connect</strong> on <strong>Google Ads</strong>.</li>
+  <li>In Google's tab they pick their Google account. They'll see "Google hasn't verified this app": press <strong>Continue</strong>, tick the Google Ads permission, then press <strong>Continue</strong>. The tab closes; they pick their ad account in Merismos.</li>
+</ol>
+<div class="note"><p>While the app is in Testing, every tester's connection stops after 7 days. The Google box then says "Stopped working" and the owners get an email; one click on <strong>Reconnect</strong> fixes it. This ends when you publish the app (4.4, step 6).</p></div>
+
+<h2><span class="num">4.4</span>Verification: open Google Ads to every business</h2>
+<p>The Google Ads permission is a "sensitive" scope, so Google runs two checks: <strong>branding</strong> (minutes, or 2–3 business days when a person reviews it) and <strong>data access</strong> (up to about 10 days). No paid security audit is needed. The full click-by-click version, with the exact text to paste, is <code>docs/09-google-verification.md</code>. In short:</p>
+<ol class="steps">
+  <li><strong>Prove you own merismos.io:</strong> <a href="https://search.google.com/search-console">search.google.com/search-console</a> → <strong>Add property</strong> → <strong>Domain</strong> → <code>merismos.io</code> → copy the <code>google-site-verification=…</code> TXT value. Then in Vercel → <strong>Domains</strong> → merismos.io → <strong>DNS Records</strong> → add a TXT record with the name empty and that value → back in Search Console → <strong>Verify</strong>. Use the Google account that owns the Cloud project.</li>
+  <li><strong>Branding</strong> (<a href="https://console.cloud.google.com/auth/branding">console.cloud.google.com/auth/branding</a>):
+    <ul>
+      <li>App name: <code>Merismos</code>.</li>
+      <li>Support email: yours.</li>
+      <li>Logo: <code>docs/google-verification/merismos-logo-120.png</code>.</li>
+      <li>Home page: <code>https://www.merismos.io</code>.</li>
+      <li>Privacy policy: <code>https://www.merismos.io/privacy</code>.</li>
+      <li>Terms: <code>https://www.merismos.io/terms</code>.</li>
+      <li>Authorized domain: <code>merismos.io</code>.</li>
+      <li>Developer contact: an inbox you read daily.</li>
+    </ul>
+    Then <strong>Save</strong>.</li>
+  <li><strong>Tidy up:</strong> delete unused OAuth clients, and make sure <code>…/auth/adwords</code> is the only scope.</li>
+  <li><strong>Verify branding</strong> → when it says Ready, press <strong>Publish branding</strong> within 7 days. Optional: Google Ads API → Overview → <strong>Apply for Basic</strong> (15,000 operations a day).</li>
+  <li><strong>Record the demo video</strong>, 3–5 minutes, in English, unlisted on YouTube. The shot list is in docs/09, step 7. The one rule reviewers enforce: slowly show the full <code>client_id=…</code> in Google's address bar.</li>
+  <li><strong>Publish the app:</strong> Audience → <strong>Publish app</strong> → <strong>Confirm</strong>. The 7-day limit and the test-user list go away. Until data access is approved, people see the "unverified" warning (Advanced → Go to Merismos), and at most 100 people can connect.</li>
+  <li><strong>Submit data access:</strong> <a href="https://console.cloud.google.com/auth/verification">Verification Center</a> → scope justification (text in docs/09, step 8) + video link → <strong>Submit</strong>.</li>
+  <li><strong>While Google reviews:</strong>
+    <ul>
+      <li>Watch the developer-contact inbox, spam included, and reply in the same thread.</li>
+      <li>Don't change branding, scopes, clients or redirect URIs.</li>
+    </ul>
+  </li>
+</ol>
+<p>After approval, anyone can connect without a warning. With many customers, apply for <strong>Standard</strong> access (Google Ads API → Overview, about 10 business days).</p>
+
+<!-- ===================================================================== -->
+<h1><span class="num">5</span>TikTok</h1>
+<p class="intro">What Merismos does with it: reads each campaign's spend, clicks and results, and the daily trend. After the owner presses Yes, it can pause a campaign, turn it back on, or change its daily budget. TikTok only returns people to https addresses, so TikTok can only be connected on merismos.io, not on your computer.</p>
+
+<div class="note"><p><span class="label">How TikTok differs:</span> TikTok has no tester list. Once TikTok approves the developer app, any advertiser can connect. Before approval, nobody can. A TikTok connection doesn't expire on its own; it lasts until the advertiser removes it.</p></div>
+
+<h2><span class="num">5.1</span>What each person needs</h2>
+<ul class="check">
+  <li>A <strong>TikTok for Business</strong> login with an advertiser (ad) account in <strong>TikTok Ads Manager</strong>. No account yet? Go to <a href="https://ads.tiktok.com">ads.tiktok.com</a> → <strong>Sign up</strong> → email, password and code → country, time zone, currency, legal business name, industry → <strong>Register</strong>. TikTok usually approves it within 24 hours.</li>
+  <li>To let Merismos change campaigns, the login needs the <strong>Admin</strong> or <strong>Operator</strong> role on that ad account. <strong>Analyst</strong> can only read. To give someone access in <strong>Business Center</strong>: <strong>Users → Members → Invite member</strong> (their email) → after they join, <strong>Assets → Ad accounts</strong> → the account → <strong>Assign member</strong> → pick them → <strong>Operator</strong> or <strong>Admin</strong>.</li>
+</ul>
+
+<h2><span class="num">5.2</span>Check the app's review status (do this first)</h2>
+<ol class="steps">
+  <li>Go to <a href="https://business-api.tiktok.com/portal">business-api.tiktok.com/portal</a>, signed in with the TikTok for Business login that created the app.</li>
+  <li><strong>My Apps</strong> → open your app. Its status shows next to the name.</li>
+  <li><strong>Approved / Active:</strong> go to 5.4 and test right away.<br><strong>Under review / Pending:</strong> wait. TikTok says 2–3 business days; some take longer. If it's been more than a week, use <strong>Contact us</strong> in the portal and quote your App ID.<br><strong>Rejected:</strong> read the reason, fix it with 5.3, then <strong>Resubmit</strong>.</li>
+</ol>
+
+<h2><span class="num">5.3</span>Creating the app and getting the keys (for reference, or if you must redo it)</h2>
+<ol class="steps">
+  <li><strong>Become a developer:</strong> in the portal, press <strong>Become a Developer</strong>. Fill in company name, website <code>https://merismos.io</code>, contact details and how you'll use the API. Approval takes a few business days.</li>
+  <li><strong>My Apps → Create new app:</strong>
+    <ul>
+      <li>App name: <code>Merismos</code></li>
+      <li>Description: <em>"Merismos helps small businesses see how each TikTok campaign performs and pause, resume or change a campaign's daily budget after the owner approves the change."</em></li>
+      <li><strong>Advertiser redirect URL:</strong> <code>https://merismos.io/api/connect/tiktok/callback</code></li>
+      <li><strong>Scope of permission:</strong> tick <strong>Ad Account Management</strong>, <strong>Ad Management</strong> and <strong>Reporting</strong> (Audience and Pixel/Events Management are optional, for later).</li>
+    </ul>
+  </li>
+  <li>Press <strong>Submit</strong>, then wait for review (5.2).</li>
+  <li>Once approved, open the app. Copy the <strong>App ID</strong>, a long number of about 19 digits, into <code>TIKTOK_APP_ID</code>. Copy the <strong>Secret</strong>, a 40-character code, into <code>TIKTOK_APP_SECRET</code>. Then save in Vercel and redeploy (2.1).</li>
+</ol>
+<div class="warn"><p><span class="label">Common mix-up:</span> the App ID is the long <em>number</em>. If <code>TIKTOK_APP_ID</code> holds a 40-character code, that's the Secret or a token, and connecting fails with "TIKTOK_APP_ID should be the App ID".</p></div>
+
+<h2><span class="num">5.4</span>Connect and test</h2>
+<ol class="steps">
+  <li>On <strong>merismos.io</strong> (not on your computer): <strong>Ads</strong> → <strong>Connect</strong> on <strong>TikTok</strong>. A TikTok tab opens.</li>
+  <li>Sign in with the TikTok for Business login. TikTok lists the ad accounts it can share: tick the ones you want and press <strong>Confirm</strong>.</li>
+  <li>The tab closes; pick the ad account in Merismos if there are several. Campaign numbers appear.</li>
+</ol>
+<p class="small">TikTok also offers "sandbox" ad accounts for developers. Merismos reads real ad accounts, so a sandbox doesn't help here.</p>
+
+<!-- ===================================================================== -->
+<h1><span class="num">6</span>X</h1>
+<p class="intro">What Merismos does with it: reads 30 days of each campaign's spend, impressions, clicks and conversions. After the owner presses Yes, it can pause a campaign, turn it back on, or change its daily budget. X connections don't expire; they last until the person revokes them.</p>
+
+<div class="warn"><p><span class="label">Today:</span> your keys work and X accepts the return addresses, but <strong>nobody can connect yet</strong>, you included, until X approves Ads API <strong>Standard Access</strong> for your app. Until then, Connect says "X hasn't approved Merismos for the Ads API yet". X has no tester list.</p></div>
+
+<h2><span class="num">6.1</span>What each person needs</h2>
+<ul class="check">
+  <li>An X account with an ads account at <a href="https://ads.x.com">ads.x.com</a>: country, time zone and a payment method set. X only grants API access to ads accounts in good standing.</li>
+  <li>The <strong>Account administrator</strong> or <strong>Ad manager</strong> role on that ads account. <strong>Campaign analyst</strong> can only read. To add someone: ads.x.com → the account menu, top right → <strong>Edit access to account</strong> → <strong>Add access</strong> → their @handle → choose the role → <strong>Save changes</strong>.</li>
+</ul>
+
+<h2><span class="num">6.2</span>The developer app and the two keys (already set; for reference)</h2>
+<ol class="steps">
+  <li><a href="https://console.x.com">console.x.com</a>, signed in as the X account that owns the app → <strong>Apps</strong> → your app.</li>
+  <li><strong>User authentication settings → Edit:</strong>
+    <ul>
+      <li>Type: <strong>OAuth 1.0a</strong>.</li>
+      <li>App permissions: <strong>Read and write</strong>.</li>
+      <li>Callback URIs: both X addresses from 2.4.</li>
+      <li>Website URL: <code>https://merismos.io</code>.</li>
+      <li>Privacy policy and terms: as in 2.6.</li>
+    </ul>
+    Then <strong>Save</strong>.</li>
+  <li><strong>Keys and tokens → Consumer Keys → API Key and Secret</strong>. These are <code>X_ADS_CONSUMER_KEY</code> (25 characters) and <code>X_ADS_CONSUMER_SECRET</code> (50 characters). They're shown once. If you press <strong>Regenerate</strong>, copy both values from that same screen, update Vercel and redeploy.</li>
+  <li>Note your <strong>App ID</strong>: the number at the end of the app page's address, after <code>/apps/</code>.</li>
+</ol>
+<div class="warn"><p><span class="label">Don't use the OAuth 2.0 Client ID and Secret.</span> The Ads API only works with the OAuth 1.0a API Key and Secret.</p></div>
+
+<h2><span class="num">6.3</span>Apply for Ads API Standard Access</h2>
+<ol class="steps">
+  <li>Open <a href="https://docs.x.com/forms/ads-api-access">docs.x.com/forms/ads-api-access</a> and click the form link. Sign in with the X account that owns the developer app.</li>
+  <li><strong>Company information:</strong> your legal company name, as shown on merismos.io/privacy; the @handle that runs your ads; city and state.</li>
+  <li><strong>Primary contact:</strong> your name, an email you read every day (X answers there), phone, title.</li>
+  <li><strong>Developer App ID:</strong> the number from 6.2, step 4.</li>
+  <li><strong>Describe your purpose</strong>: there is no separate menu for the access level, so the text must ask for Standard Access. Paste:
+    <blockquote>
+      <p>Access level requested: Standard Access (read and write). Conversion Only is not enough, because we need the Analytics and Campaign Management endpoints.</p>
+      <p>Merismos (https://www.merismos.io) is a marketing assistant for small businesses. Each business connects its own X Ads account through 3-legged OAuth 1.0a (Sign in with X) and can disconnect at any time.</p>
+      <p>What we use the Ads API for: reading the connected ad account's campaigns, daily budgets and last-30-day results (spend, impressions, clicks, conversions), to show how each campaign is doing and suggest a next step; and pausing a campaign, turning it back on, or changing its daily budget, only after the advertiser presses Yes on that specific change. Merismos never changes a campaign on its own.</p>
+      <p>What we don't do: create or edit ads, creatives or audiences; upload conversions; or sell or share advertiser data. Data is only used to show each advertiser their own results.</p>
+      <p>Accounts: only advertisers' own accounts, each authorised by the advertiser. Expected volume: reads on demand when a user opens the Ads screen, under 1,000 calls a day at launch. Privacy policy: https://www.merismos.io/privacy</p>
+    </blockquote>
+  </li>
+  <li>Tick the terms box and <strong>Submit</strong>. The "Success" screen only means X received the form. The decision comes by email: X's docs say a few business days; some developers wait weeks.</li>
+  <li><strong>If the form won't load or you hear nothing after 2 weeks:</strong> go to <a href="https://devcommunity.x.com">devcommunity.x.com</a> → category <strong>Ads API Access</strong> → <strong>New Topic</strong>. Title it <code>Ads API access request – App ID [your App ID] – Standard Access</code>, with the same text as the body.</li>
+</ol>
+
+<h2><span class="num">6.4</span>After approval</h2>
+<ol class="steps">
+  <li>Nothing changes in Vercel; the keys stay the same.</li>
+  <li>merismos.io → <strong>Ads</strong> → <strong>Connect</strong> on <strong>X</strong> → <strong>Authorize app</strong> → pick the ads account. X requires a fresh sign-in after approval, and Connect does that.</li>
+  <li>Any business can now connect with an Account administrator or Ad manager login (6.1).</li>
+</ol>
+
+<!-- ===================================================================== -->
+<h1><span class="num">7</span>Email</h1>
+<p class="intro">Merismos sends three kinds of email. All go through <a href="https://resend.com">Resend</a>, using the two values <code>RESEND_API_KEY</code> and <code>EMAIL_FROM</code>.</p>
+
+<table>
+  <thead><tr><th style="width:26%">Email</th><th>Who gets it</th><th style="width:26%">When</th></tr></thead>
+  <tr><td>Weekly summary</td><td>The addresses each workspace adds under <strong>Weekly summary → Where it's sent</strong>.</td><td>Mondays, 08:00 UTC</td></tr>
+  <tr><td>Connection alerts</td><td>The workspace's owners and editors, when an ad connection breaks or is about to run out. Once per problem.</td><td>Daily check, 08:00 UTC</td></tr>
+  <tr><td>Test email</td><td>Whoever presses <strong>Send a test</strong>.</td><td>On demand</td></tr>
+</table>
+<p>Merismos sends no sign-up emails at the moment, because "Confirm email" is off in Supabase. See 7.5 if you turn it on.</p>
+
+<h2><span class="num">7.1</span>Resend account and sending domain</h2>
+<ol class="steps">
+  <li>Sign in at <a href="https://resend.com">resend.com</a>.</li>
+  <li><strong>Domains</strong>: your sending domain <code>updates.merismos.io</code> was verified earlier. Check it still says <strong>Verified</strong>. If it says Failed or Pending, open it and compare its DNS records with Vercel (step 3).</li>
+  <li>Adding a domain from scratch:
+    <ul>
+      <li><strong>Add domain</strong> → <code>updates.merismos.io</code>. A subdomain keeps your normal email unaffected.</li>
+      <li>Pick the region closest to your users, then press <strong>Add</strong>.</li>
+      <li>Resend shows 3–4 DNS records, usually:
+        <ul>
+          <li>a <strong>TXT</strong> record for DKIM (name <code>resend._domainkey.updates</code>),</li>
+          <li>an <strong>MX</strong> and a <strong>TXT</strong> (SPF) on <code>send.updates</code>,</li>
+          <li>optionally a <strong>TXT</strong> for DMARC.</li>
+        </ul>
+      </li>
+      <li>In Vercel → <strong>Domains</strong> → merismos.io → <strong>DNS Records</strong>, add each one exactly: type, name, value, and priority for MX. Vercel adds <code>.merismos.io</code> to the name itself.</li>
+      <li>Back in Resend press <strong>Verify DNS records</strong>. It usually turns Verified within minutes, sometimes a few hours.</li>
+    </ul>
+  </li>
+</ol>
+
+<h2><span class="num">7.2</span>The two values</h2>
+<ol class="steps">
+  <li>Resend → <strong>API Keys</strong> → <strong>Create API key</strong>:
+    <ul>
+      <li>Name: <code>merismos-production</code>.</li>
+      <li>Permission: <strong>Sending access</strong>.</li>
+      <li>Domain: <code>updates.merismos.io</code>.</li>
+    </ul>
+    Press <strong>Add</strong>, then copy the key; it starts <code>re_</code> and is shown once.</li>
+  <li>In Vercel, set:
+    <ul>
+      <li><code>RESEND_API_KEY</code>: that key.</li>
+      <li><code>EMAIL_FROM</code>: <code>Merismos &lt;reports@updates.merismos.io&gt;</code>. The part after @ must be the verified domain exactly.</li>
+    </ul>
+    Save and redeploy.</li>
+</ol>
+
+<h2><span class="num">7.3</span>Test it</h2>
+<ol class="steps">
+  <li>merismos.io → <strong>Weekly summary</strong> → <strong>Where it's sent</strong> → <strong>Email</strong> → add your address → save → <strong>Send a test</strong>.</li>
+  <li>It should arrive within a minute. If it doesn't, check spam. Then open Resend → <strong>Emails</strong>: each send shows Delivered, Bounced or an error. If nothing shows there, check that the key and <code>EMAIL_FROM</code> in Vercel match 7.2 and that you redeployed.</li>
+</ol>
+
+<h2><span class="num">7.4</span>Limits</h2>
+<p>Resend's free plan has a daily and a monthly sending cap. Check <strong>Settings → Usage</strong> (or Billing) in Resend. One weekly email per workspace plus occasional alerts fits easily at first. Upgrade when the usage bar gets close.</p>
+
+<h2><span class="num">7.5</span>Only if you turn on email confirmation or password emails</h2>
+<p>Supabase's built-in sender is meant for testing: it's heavily rate-limited, and it may only deliver to your own team's addresses. If you switch on <strong>Confirm email</strong>, send Supabase's emails through Resend instead:</p>
+<ol class="steps">
+  <li>Supabase (the live project) → <strong>Authentication → Emails → SMTP Settings</strong> → <strong>Enable custom SMTP</strong>.</li>
+  <li>Fill in:
+    <ul>
+      <li>Host: <code>smtp.resend.com</code></li>
+      <li>Port: <code>465</code></li>
+      <li>Username: <code>resend</code></li>
+      <li>Password: a Resend API key (make a separate one named <code>supabase-auth</code>)</li>
+      <li>Sender email: <code>noreply@updates.merismos.io</code></li>
+      <li>Sender name: <code>Merismos</code></li>
+    </ul>
+    Then press <strong>Save</strong>.</li>
+  <li><strong>Authentication → URL Configuration:</strong> Site URL <code>https://merismos.io</code>; Redirect URLs include <code>https://merismos.io/auth/callback</code>.</li>
+</ol>
+
+<!-- ===================================================================== -->
+<h1><span class="num">8</span>Testing with test accounts</h1>
+<p class="intro">Run this with at least one person who is not you, using their own Facebook, Google, TikTok and X logins and their own ad accounts. That is the only real proof that other accounts can see all their ad details.</p>
+
+<h2><span class="num">8.1</span>Set up each test person</h2>
+<table>
+  <thead><tr><th style="width:20%">Platform</th><th>You do</th><th>They do</th></tr></thead>
+  <tr><td>Merismos</td><td>Add their email to <code>ALLOWED_EMAILS</code>, redeploy (2.3)</td><td>Create account, finish step 1</td></tr>
+  <tr><td>Meta</td><td>Add as <strong>Tester</strong> (3.4)</td><td>Accept at developers.facebook.com/requests; have Full control or Manage campaigns on an ad account</td></tr>
+  <tr><td>Google</td><td>Add to <strong>Test users</strong> (4.3)</td><td>2-Step Verification on; Standard or Admin access to a Google Ads account</td></tr>
+  <tr><td>TikTok</td><td>Nothing (needs app approval, 5.2)</td><td>Admin or Operator on a TikTok ad account</td></tr>
+  <tr><td>X</td><td>Nothing (needs X approval, 6.3)</td><td>Account administrator or Ad manager on an X ads account</td></tr>
+</table>
+
+<h2><span class="num">8.2</span>Run the test, once per platform</h2>
+<ul class="check">
+  <li>On merismos.io, signed in as the test person: <strong>Ads</strong> → <strong>Connect</strong> on the platform box. A new tab opens on the platform.</li>
+  <li>After allowing access, that tab closes by itself and the Ads tab shows "<em>Platform</em> is connected".</li>
+  <li>If the login has several ad accounts, Merismos asks which one. Pick the test account.</li>
+  <li>The page shows: spend for the last 30 days, the campaign list with results, a decision per campaign and the daily chart.</li>
+  <li>Compare the 30-day spend with the platform's own Ads Manager for the same 30 days. Small differences from time zones are normal.</li>
+  <li>On a test campaign: <strong>Pause</strong> → <strong>Yes</strong>. Check it shows Paused in Merismos <em>and</em> in the platform's Ads Manager, then <strong>Turn on</strong> → <strong>Yes</strong>.</li>
+  <li>Open <strong>Home</strong>: the platform's spend and results appear there too.</li>
+  <li>Next morning, after 08:00 UTC: the connection card on Ads says "Checked … ago". No email means nothing is wrong.</li>
+  <li>Press <strong>Disconnect</strong>, then <strong>Connect</strong> again, to confirm reconnecting works.</li>
+</ul>
+
+<h2><span class="num">8.3</span>Final test, after each platform is opened to everyone</h2>
+<p>Repeat 8.2 with someone who is on <strong>no</strong> test list: not a Meta role holder and not a Google test user. That's the case real customers are in. When it passes for a platform, that platform is ready for customers. At that point, remove <code>ALLOWED_EMAILS</code> (2.3) to open sign-up.</p>
+
+<!-- ===================================================================== -->
+<h1><span class="num">9</span>Progress tracker and timings</h1>
+<table>
+  <thead><tr><th style="width:6%"></th><th>Step</th><th style="width:15%">Section</th><th style="width:24%">Typical wait</th></tr></thead>
+  <tr><td>☐</td><td>Test people added to <code>ALLOWED_EMAILS</code>, redeployed</td><td>2.3</td><td>Minutes</td></tr>
+  <tr><td>☐</td><td>Privacy, terms and data-deletion pages show your details</td><td>2.6</td><td>Minutes</td></tr>
+  <tr><td>☐</td><td>Meta: Basic settings filled, business portfolio linked; check tool all ✓</td><td>3.3</td><td>Minutes</td></tr>
+  <tr><td>☐</td><td>Meta: testers added and accepted</td><td>3.4</td><td>Minutes per person</td></tr>
+  <tr><td>☐</td><td>Meta: reviewer login made, screencast recorded</td><td>3.5–3.6</td><td>1–2 hours</td></tr>
+  <tr><td>☐</td><td>Meta: advanced access submitted</td><td>3.7</td><td>3–7 business days</td></tr>
+  <tr><td>☐</td><td>Meta: switched to Live; tested with a non-role person</td><td>3.8</td><td>Minutes</td></tr>
+  <tr><td>☐</td><td>Meta: Marketing API tier upgraded to Full</td><td>3.9</td><td>After 500 calls in 15 days</td></tr>
+  <tr><td>☐</td><td>Google: test users added; localhost URI corrected</td><td>4.3, 2.4</td><td>Minutes</td></tr>
+  <tr><td>☐</td><td>Google: domain verified in Search Console</td><td>4.4 (1)</td><td>10–30 minutes</td></tr>
+  <tr><td>☐</td><td>Google: branding verified and published</td><td>4.4 (2–4)</td><td>Minutes to 3 business days</td></tr>
+  <tr><td>☐</td><td>Google: app published; video recorded; data access submitted</td><td>4.4 (5–7)</td><td>Up to ~10 days</td></tr>
+  <tr><td>☐</td><td>TikTok: app status checked; approved</td><td>5.2</td><td>2–3 business days, sometimes more</td></tr>
+  <tr><td>☐</td><td>TikTok: connected and tested on merismos.io</td><td>5.4</td><td>Minutes</td></tr>
+  <tr><td>☐</td><td>X: Ads API form submitted (Standard Access)</td><td>6.3</td><td>Days to weeks</td></tr>
+  <tr><td>☐</td><td>X: approved; connected and tested</td><td>6.4</td><td>Minutes</td></tr>
+  <tr><td>☐</td><td>Email: domain Verified, key and sender in Vercel, test received</td><td>7.1–7.3</td><td>Minutes</td></tr>
+  <tr><td>☐</td><td>Test plan passed with a non-test person, all four platforms</td><td>8.3</td><td>An afternoon</td></tr>
+  <tr><td>☐</td><td><code>ALLOWED_EMAILS</code> removed: sign-up open to everyone</td><td>2.3</td><td>Minutes</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+<h1><span class="num">10</span>When something goes wrong</h1>
+<p class="intro">The message the person sees, what it means, and the fix. Messages in quotes are shown by the platform or by Merismos.</p>
+<table>
+  <thead><tr><th style="width:33%">Message</th><th style="width:30%">Cause</th><th>Fix</th></tr></thead>
+  <tr><td colspan="3" style="background:#fbf9f6"><strong>Merismos</strong></td></tr>
+  <tr><td>Can't create an account</td><td>Email not in <code>ALLOWED_EMAILS</code></td><td>Add it and redeploy (2.3).</td></tr>
+  <tr><td>"Finish step 1 (Your business) first."</td><td>No approved business yet</td><td>Complete step 1, then Connect.</td></tr>
+  <tr><td>Box says "Stopped working" or "Needs attention"</td><td>The daily check found a problem; the reason is on the Ads page and in the email</td><td>Press <strong>Reconnect</strong> in that box.</td></tr>
+  <tr><td colspan="3" style="background:#fbf9f6"><strong>Meta</strong></td></tr>
+  <tr><td>"App not active"</td><td>App in Development mode and this person has no role</td><td>Add as Tester (3.4), or finish 3.7–3.8.</td></tr>
+  <tr><td>"Facebook didn't share any ad accounts."</td><td>No ad account ticked, or no access to one</td><td>Connect again and tick the ad account; check Assign people (3.4).</td></tr>
+  <tr><td>"Facebook says this account hasn't given Merismos permission for that."</td><td>Only View performance access, or a permission unticked</td><td>Give Manage campaigns access, then reconnect and allow everything.</td></tr>
+  <tr><td>"URL blocked" / redirect URI error</td><td>Return address missing</td><td>Add it under Valid OAuth Redirect URIs (3.3, step 5).</td></tr>
+  <tr><td colspan="3" style="background:#fbf9f6"><strong>Google</strong></td></tr>
+  <tr><td>"Error 403: access_denied" / "has not completed the Google verification process"</td><td>Not on the test-user list while the app is in Testing</td><td>Add as test user (4.3) or publish the app (4.4).</td></tr>
+  <tr><td>"Error 400: redirect_uri_mismatch"</td><td>Return address not registered exactly</td><td>Fix it under Clients (2.4), wait 5 minutes.</td></tr>
+  <tr><td>"This Google login doesn't have a Google Ads account."</td><td>Signed in with the wrong Google login</td><td>Use the login that opens ads.google.com, or get access (4.1).</td></tr>
+  <tr><td>"Google needs 2-Step Verification on this Google login…"</td><td>2-Step Verification is off</td><td>Turn it on at myaccount.google.com/security, then connect again.</td></tr>
+  <tr><td>"Your Google connection has expired."</td><td>7-day limit while in Testing</td><td>Reconnect; publish the app to end this (4.4).</td></tr>
+  <tr><td colspan="3" style="background:#fbf9f6"><strong>TikTok</strong></td></tr>
+  <tr><td>"TIKTOK_APP_ID should be the App ID…"</td><td>Secret or token pasted as the App ID</td><td>Paste the long number (5.3) and redeploy.</td></tr>
+  <tr><td>TikTok error on its sign-in page about the app</td><td>App not approved, or redirect URL not registered</td><td>Check status (5.2); check the redirect URL (2.4).</td></tr>
+  <tr><td>"TikTok only returns people to an https address. Connect TikTok on merismos.io."</td><td>Tried from your computer</td><td>Connect on merismos.io.</td></tr>
+  <tr><td>"TikTok says Merismos doesn't have permission for that…"</td><td>A permission was left out when allowing access</td><td>Reconnect and allow Ad Account Management, Ad Management and Reporting.</td></tr>
+  <tr><td colspan="3" style="background:#fbf9f6"><strong>X</strong></td></tr>
+  <tr><td>"X hasn't approved Merismos for the Ads API yet"</td><td>Standard Access not granted</td><td>Wait for 6.3, or follow up on devcommunity.x.com.</td></tr>
+  <tr><td>Keys rejected (code 32)</td><td>Key and secret from different regenerations, or the OAuth 2.0 pair</td><td>Copy both API Key and Secret from one screen (6.2).</td></tr>
+  <tr><td>"Callback URL not approved" (415)</td><td>Callback not in app settings</td><td>Add both X addresses (2.4).</td></tr>
+  <tr><td>Pause or budget change fails</td><td>Login is only Campaign analyst</td><td>Give Account administrator or Ad manager (6.1).</td></tr>
+  <tr><td colspan="3" style="background:#fbf9f6"><strong>Email</strong></td></tr>
+  <tr><td>"Resend rejected the key or the sending address."</td><td>Wrong key, or <code>EMAIL_FROM</code> not on the verified domain</td><td>Redo 7.2, redeploy.</td></tr>
+  <tr><td>"Email isn't set up yet…"</td><td>Values missing in Vercel</td><td>Add both, redeploy.</td></tr>
+  <tr><td>Test sent but never arrives</td><td>Spam folder, or a bounce</td><td>Check spam, then Resend → Emails.</td></tr>
+</table>
+
+<h2>Official references</h2>
+<ul class="small">
+  <li>Meta: <a href="https://developers.facebook.com/docs/development/build-and-test/app-modes">App modes</a> · <a href="https://developers.facebook.com/docs/marketing-api/get-started/authorization">Marketing API authorization and access tiers</a> · <a href="https://developers.facebook.com/docs/facebook-login/facebook-login-for-business/">Facebook Login for Business</a></li>
+  <li>Google: <a href="https://developers.google.com/google-ads/api/docs/access-levels">Google Ads API access levels</a> · <a href="https://developers.google.com/ads/blog/posts/2026/09/new-onboarding-experience-for-google-ads-api">New onboarding (developer tokens retired)</a> · <a href="https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification">Sensitive scope verification</a> · <a href="https://support.google.com/cloud/answer/13804565">Demo video requirements</a></li>
+  <li>TikTok: <a href="https://business-api.tiktok.com/portal/docs/create-a-developer-app/v1.3">Create a developer app</a> · <a href="https://ads.tiktok.com/help/article/create-tiktok-ads-manager-account">Create an Ads Manager account</a></li>
+  <li>X: <a href="https://docs.x.com/x-ads-api/getting-started">Ads API getting started</a> · <a href="https://docs.x.com/forms/ads-api-access">Ads API access form</a> · <a href="https://docs.x.com/x-ads-api/fundamentals/accessing-ads-accounts">Accessing ads accounts (roles)</a></li>
+  <li>Email: <a href="https://resend.com/docs/dashboard/domains/introduction">Resend domains</a> · <a href="https://resend.com/docs/send-with-smtp">Resend SMTP</a> · <a href="https://supabase.com/docs/guides/auth/auth-smtp">Supabase custom SMTP</a></li>
+</ul>
+<p class="small">Platforms rename buttons often. If a label differs slightly from this guide, look for the closest match. The longer guides in the Merismos folder are <code>docs/09-google-verification.md</code> and <code>docs/10-meta-app-review.md</code>.</p>
+
+</body>
+</html>
