@@ -1,5 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "node scripts/db-migrate.mjs --deploy && next build",
-  "crons": [{ "path": "/api/cron/daily", "schedule": "0 8 * * *" }]
+  "crons": [{ "path": "/api/cron/weekly", "schedule": "0 8 * * 1" }]
 }
