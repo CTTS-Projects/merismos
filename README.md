@@ -1,6 +1,6 @@
 # Merismos
 
-Merismos is planned as an agentic marketing operating system: a governed set of AI agents that turns a company's website, customer evidence, market data, and revenue signals into measurable growth experiments
+Merismos is planned as an agentic marketing operating system: a governed set of AI agents that turns a company's website, customer evidence, market data, and revenue signals into measurable growth experiments.
 
 The recommended entry point is intentionally narrower than the final vision:
 
