@@ -86,13 +86,15 @@ export function AppShell({
           <p className="sidebar-alert"><Icon name="alert" size={15} /><span>Showing examples. Add your AI key to see real results.</span></p>
         ) : null}
         {account ? (
-          <div className="sidebar-user">
-            <span className="avatar">{initials(account.email)}</span>
-            <span><strong title={account.email}>{account.email}</strong><small>Signed in</small></span>
+          <>
+            <div className="sidebar-user">
+              <span className="avatar">{initials(account.email)}</span>
+              <span><strong title={account.email}>{account.email}</strong><small>Signed in</small></span>
+            </div>
             <form action={signOut}>
-              <button className="icon-button" type="submit" aria-label="Sign out" title="Sign out"><Icon name="logOut" size={17} /></button>
+              <button className="sidebar-signout" type="submit"><Icon name="logOut" size={16} />Sign out</button>
             </form>
-          </div>
+          </>
         ) : (
           <div className="sidebar-user">
             <span className="avatar">EX</span>

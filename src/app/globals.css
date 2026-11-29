@@ -328,6 +328,8 @@ dd {
   display: grid;
   flex: 0 0 auto;
   gap: 10px;
+  /* minmax(0, …): a long email shortens with "…" instead of widening the menu. */
+  grid-template-columns: minmax(0, 1fr);
   padding-top: 12px;
 }
 
@@ -4359,8 +4361,38 @@ code {
   background: var(--ink);
 }
 
-.sidebar-user form {
+/* Always labelled, never just an icon: people look for the words "Sign out". */
+.sidebar-signout {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  cursor: pointer;
   display: flex;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 8px;
+  height: 36px;
+  justify-content: center;
+  transition: background 150ms ease, color 150ms ease;
+  width: 100%;
+}
+
+.sidebar-signout:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+:is(.sidebar, .mobile-sidebar) .sidebar-signout {
+  border-color: var(--inverse-line);
+  color: var(--on-inverse-2);
+}
+
+:is(.sidebar, .mobile-sidebar) .sidebar-signout:hover {
+  background: var(--sidebar-hover);
+  color: var(--on-inverse);
 }
 
 /* Notices */
