@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { cronAuthorised } from "@/lib/cron-auth";
 import { integrationStatus } from "@/lib/env";
 import { channelsForDelivery } from "@/lib/data/report-channels";
 import { completeRun, startRun } from "@/lib/data/research-store";
@@ -11,13 +11,6 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 300;
 
-function authorised(request: Request): boolean {
-  const secret = process.env.CRON_SECRET?.trim();
-  const given = request.headers.get("authorization") ?? "";
-  const expected = `Bearer ${secret}`;
-  return Boolean(secret) && given.length === expected.length && timingSafeEqual(Buffer.from(given), Buffer.from(expected));
-}
-
 /**
  * GET /api/cron/weekly → writes every workspace's weekly summary, saves it and
  * sends it wherever that workspace chose (email, Slack, Teams, Google Chat). Vercel Cron calls it on Mondays (vercel.json) with
@@ -25,7 +18,7 @@ function authorised(request: Request): boolean {
  */
 export async function GET(request: Request) {
   if (!process.env.CRON_SECRET?.trim()) return Response.json({ error: "Set CRON_SECRET to turn on the Monday report." }, { status: 503 });
-  if (!authorised(request)) return Response.json({ error: "Not allowed." }, { status: 401 });
+  if (!cronAuthorised(request)) return Response.json({ error: "Not allowed." }, { status: 401 });
   const admin = createSupabaseAdminClient();
   if (!admin) return Response.json({ error: "The Monday report needs SUPABASE_SECRET_KEY." }, { status: 503 });
 

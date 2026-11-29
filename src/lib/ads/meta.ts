@@ -1,4 +1,5 @@
 import { hmacHex } from "@/lib/crypto";
+import { metaEndedReason } from "../connect/health-rules.ts";
 import { fillDays, metaResults, toCampaigns, type MetaCampaignRow, type MetaInsightRow } from "./audit.ts";
 import type { Campaign, DailyPoint } from "./types.ts";
 
@@ -91,6 +92,28 @@ export async function exchangeCode(code: string, redirectUri: string): Promise<{
     // Some Login for Business tokens are already long-lived; keep the first one.
   }
   return { token, expiresAt: expiresIn ? new Date(Date.now() + expiresIn * 1000).toISOString() : null };
+}
+
+export type MetaTokenInfo = { valid: boolean; endsAt: string | null; scopes: string[]; reason: string | null };
+
+/**
+ * Asks Facebook (with the app's own key, not the person's) whether a saved
+ * token still works, what it allows and when it runs out. A token stops at
+ * whichever comes first: its own expiry or its data-access expiry.
+ */
+export async function inspectMetaToken(token: string): Promise<MetaTokenInfo> {
+  const app = metaApp();
+  if (!app) throw new MetaError("Meta isn't set up in .env.local.");
+  const { data } = await graph<{ data?: { is_valid?: boolean; expires_at?: number; data_access_expires_at?: number; scopes?: string[]; error?: { subcode?: number } } }>("debug_token", null, {
+    params: { input_token: token, access_token: `${app.id}|${app.secret}` },
+  });
+  const ends = [data?.expires_at, data?.data_access_expires_at].filter((value): value is number => typeof value === "number" && value > 0);
+  return {
+    valid: Boolean(data?.is_valid),
+    endsAt: ends.length ? new Date(Math.min(...ends) * 1000).toISOString() : null,
+    scopes: data?.scopes ?? [],
+    reason: data?.is_valid ? null : metaEndedReason(data?.error?.subcode),
+  };
 }
 
 export type MetaAdAccount = { id: string; name: string; currency: string; active: boolean };

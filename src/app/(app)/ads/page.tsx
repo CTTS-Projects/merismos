@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/primitives";
 import { adsState, LIVE_PLATFORMS, moneyFormatter, PLATFORM_NAMES, platformReady, type AdsState, type LiveAdPlatform } from "@/lib/ads/check";
 import { decideCampaigns, VERDICT_LABELS, type Decision } from "@/lib/ads/decisions";
 import { dashed } from "@/lib/ads/google";
+import { dayMonth, endingSoon } from "@/lib/connect/health-rules";
 import { sampleAdsCheck } from "@/lib/ads/samples";
 import type { AdDrafts, AdsCheck, Campaign } from "@/lib/ads/types";
 import { connectionSummaries, type ConnectionSummary } from "@/lib/data/connections";
@@ -139,7 +140,8 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
             <strong>Connected to {name.short}</strong>
             <span className="muted">
               {state.connection.accountName ? `Ad account: ${state.connection.accountName}. ` : ""}
-              {platform === "meta" && state.connection.tokenExpiresAt ? `Reconnect by ${new Date(state.connection.tokenExpiresAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}.` : ""}
+              {platform === "meta" && state.connection.tokenExpiresAt ? `Reconnect by ${dayMonth(state.connection.tokenExpiresAt)}. ` : ""}
+              {checkedLabel(state.connection.checkedAt)}
             </span>
           </div>
           <div className="connection-actions">
@@ -168,6 +170,15 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
   );
 }
 
+/** "Checked 3 hours ago." Merismos checks every connection each morning. */
+function checkedLabel(checkedAt: string | null): string {
+  if (!checkedAt) return "";
+  const hours = Math.floor((Date.now() - Date.parse(checkedAt)) / 3_600_000);
+  if (!Number.isFinite(hours) || hours < 0) return "";
+  const ago = hours < 1 ? "less than an hour ago" : hours < 24 ? `${hours} hour${hours === 1 ? "" : "s"} ago` : `${Math.floor(hours / 24)} day${hours < 48 ? "" : "s"} ago`;
+  return `Checked ${ago}; Merismos checks it every morning.`;
+}
+
 type StripItem = { platform: LiveAdPlatform; status: string; detail?: string; action?: { label: string; href: string }; tone: "done" | "act" | "quiet" };
 
 /** One line per platform: is it connected, and the one button that gets it there. */
@@ -177,8 +188,11 @@ function platformStatus(platform: LiveAdPlatform, connection: ConnectionSummary 
   if (!platformReady(platform)) return { platform, status: "Not set up yet", detail: "Its app keys are missing", tone: "quiet" };
   if (!live) return { platform, status: "Not connected", detail: "Sign in to connect", tone: "quiet" };
   if (!connection) return { platform, status: "Not connected", action: connect("Connect"), tone: "act" };
-  if (connection.status === "expired") return { platform, status: "Stopped working", action: connect("Reconnect"), tone: "act" };
+  if (connection.status === "expired") return { platform, status: "Stopped working", detail: "Reconnect to fix it", action: connect("Reconnect"), tone: "act" };
+  if (connection.problem) return { platform, status: "Needs attention", detail: "Reconnect to fix it", action: connect("Reconnect"), tone: "act" };
   if (!connection.accountChosen) return { platform, status: "Pick an ad account", tone: "act" };
+  // Facebook logins run out after about two months; say so before it happens.
+  if (platform === "meta" && endingSoon(connection.tokenExpiresAt)) return { platform, status: "Connected", detail: `Stops on ${dayMonth(connection.tokenExpiresAt!)}`, action: connect("Reconnect"), tone: "act" };
   return { platform, status: "Connected", detail: connection.accountName ?? undefined, tone: "done" };
 }
 

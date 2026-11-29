@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CryptoKeyError } from "@/lib/crypto";
-import { getConnection, markExpired, type Connection } from "@/lib/data/connections";
+import { clearProblem, getConnection, markExpired, type Connection } from "@/lib/data/connections";
 import { HubSpotError, salesSummary } from "@/lib/sales/hubspot";
 import { hubspotTokenFor } from "@/lib/sales/hubspot-auth";
 import { auditCampaigns, summarise } from "./audit.ts";
@@ -113,12 +113,14 @@ export async function adsState(supabase: SupabaseClient, workspaceId: string, pl
   if (!found.connection) return found.setupNeeded ? { state: "needs-migration" } : { state: "not-connected" };
   const { connection, token } = found;
   const name = PLATFORM_NAMES[platform].short;
-  if (connection.status === "expired") return { state: "expired", connection, message: `Your ${name} connection has expired.` };
+  if (connection.status === "expired") return { state: "expired", connection, message: connection.problem ?? `Your ${name} connection has expired.` };
   if (!connection.accountId) return { state: "choose-account", connection };
 
   const currency = connection.currency ?? "USD";
   try {
     const { campaigns, placements, daily } = await loadCampaigns(supabase, workspaceId, platform, connection, token, days);
+    // It works now, so an earlier problem from the daily check is over.
+    if (connection.problem) await clearProblem(supabase, workspaceId, platform);
     let sales: AdsCheck["sales"] = null;
     let salesNote: string | undefined;
     try {
@@ -150,7 +152,7 @@ export async function adsState(supabase: SupabaseClient, workspaceId: string, pl
     };
   } catch (error) {
     if (isPlatformError(error) && error.expired) {
-      await markExpired(supabase, workspaceId, platform);
+      await markExpired(supabase, workspaceId, platform, error.message);
       return { state: "expired", connection, message: error.message };
     }
     if (isPlatformError(error) || error instanceof CryptoKeyError) return { state: "error", connection, message: error.message };

@@ -1,9 +1,12 @@
 /**
- * Checks the Google Ads, TikTok and X app keys from this computer, without
- * signing anyone in and without printing any key:
+ * Checks the Facebook (Meta), Google Ads, TikTok and X app keys from this
+ * computer, without signing anyone in and without printing any key:
  *
  *   npm run check:connect
  *
+ * - Meta: do the App ID and Secret belong together, are the settings Meta
+ *   needs before App Review filled in, and how many people can connect while
+ *   the app isn't approved yet.
  * - Google: is the Client ID and Secret a real pair, and which return
  *   addresses are registered on that OAuth client.
  * - TikTok: is the App ID a number, and do the App ID and Secret belong together.
@@ -16,7 +19,7 @@
 import { oauth1Header } from "../src/lib/ads/oauth1.ts";
 
 const env = (name: string) => process.env[name]?.trim() ?? "";
-const KEY_NAMES = ["GOOGLE_ADS_CLIENT_ID", "GOOGLE_ADS_CLIENT_SECRET", "TIKTOK_APP_ID", "TIKTOK_APP_SECRET", "X_ADS_CONSUMER_KEY", "X_ADS_CONSUMER_SECRET"];
+const KEY_NAMES = ["META_APP_SECRET", "GOOGLE_ADS_CLIENT_ID", "GOOGLE_ADS_CLIENT_SECRET", "TIKTOK_APP_ID", "TIKTOK_APP_SECRET", "X_ADS_CONSUMER_KEY", "X_ADS_CONSUMER_SECRET"];
 const secrets = KEY_NAMES.map(env).filter((value) => value.length >= 6);
 
 /** Hides every key value, and any long code a platform echoes back. */
@@ -88,6 +91,38 @@ async function google() {
   }
 }
 
+async function meta() {
+  console.log("\nFacebook (Meta)");
+  const appId = env("META_APP_ID");
+  const secret = env("META_APP_SECRET");
+  if (!appId || !secret) return bad("META_APP_ID or META_APP_SECRET is empty", "Copy both from developers.facebook.com → your app → App settings → Basic.");
+  if (!/^\d{6,25}$/.test(env("META_LOGIN_CONFIG_ID"))) bad("META_LOGIN_CONFIG_ID is empty or not a number", "Copy the Configuration ID from Facebook Login for Business → Configurations.");
+  const graph = async (path: string, params: Record<string, string> = {}) => {
+    const response = await fetch(`https://graph.facebook.com/v27.0/${path}?${new URLSearchParams({ ...params, access_token: `${appId}|${secret}` })}`);
+    return (await response.json().catch(() => ({}))) as Record<string, unknown> & { error?: { message?: string } };
+  };
+  const app = await graph(appId, { fields: "name,privacy_policy_url,terms_of_service_url,category,app_domains,icon_url" });
+  if (app.error) return bad(`Facebook didn't accept the App ID and Secret (${hide(app.error.message ?? "error")})`, "Copy both again from App settings → Basic (press Show for the secret).");
+  ok(`App ID and Secret are a valid pair (app “${app.name}”)`);
+
+  // Meta won't review the app, or let it go Live, until these are filled in.
+  const settings: [string, boolean, string][] = [
+    ["Privacy policy URL", Boolean(app.privacy_policy_url), `${base}/privacy`],
+    ["Terms of service URL", Boolean(app.terms_of_service_url), `${base}/terms`],
+    ["Category", Boolean(app.category), "Business and pages"],
+    ["App domains", Array.isArray(app.app_domains) && app.app_domains.length > 0, new URL(base).hostname],
+    ["App icon", typeof app.icon_url === "string" && !app.icon_url.includes("/rsrc.php/"), "docs/meta-review/merismos-icon-1024.png"],
+  ];
+  for (const [label, filled, value] of settings) {
+    if (filled) ok(`${label} is filled in`);
+    else bad(`${label} ${label === "App icon" ? "is still the default one" : "is empty"}`, `App settings → Basic → ${label}: ${value}`);
+  }
+
+  const roles = await graph(`${appId}/roles`);
+  const people = Array.isArray(roles.data) ? roles.data.length : 0;
+  if (people) note(`${people} ${people === 1 ? "person has" : "people have"} a role on the app. Until Meta approves it and it's Live, only they can connect; anyone else sees “App not active” (docs/10).`);
+}
+
 async function tiktok() {
   console.log("\nTikTok");
   const appId = env("TIKTOK_APP_ID");
@@ -139,7 +174,7 @@ async function x() {
 }
 
 console.log(`Checking app keys from .env.local. Live address: ${base}`);
-for (const check of [google, tiktok, x]) {
+for (const check of [meta, google, tiktok, x]) {
   try {
     await check();
   } catch (error) {

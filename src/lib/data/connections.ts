@@ -18,6 +18,9 @@ export type Connection = {
   accounts: { id: string; name: string; currency: string; active: boolean }[];
   tokenExpiresAt: string | null;
   updatedAt: string;
+  /** What the daily check found wrong, or null. See src/lib/connect/health.ts. */
+  problem: string | null;
+  checkedAt: string | null;
 };
 
 type Row = {
@@ -31,6 +34,10 @@ type Row = {
   token_ciphertext: string;
   token_expires_at: string | null;
   updated_at: string;
+  // Added by migration 0007; missing until it has run.
+  problem?: string | null;
+  checked_at?: string | null;
+  alerted?: string | null;
 };
 
 export class ConnectionError extends Error {}
@@ -46,17 +53,35 @@ function toConnection(row: Row): Connection {
     accounts: row.accounts ?? [],
     tokenExpiresAt: row.token_expires_at,
     updatedAt: row.updated_at,
+    problem: row.problem ?? null,
+    checkedAt: row.checked_at ?? null,
   };
 }
 
-export type ConnectionSummary = { status: Connection["status"]; accountName: string | null; accountChosen: boolean };
+export type ConnectionSummary = {
+  status: Connection["status"];
+  accountName: string | null;
+  accountChosen: boolean;
+  problem: string | null;
+  checkedAt: string | null;
+  tokenExpiresAt: string | null;
+};
+
+type SummaryRow = Pick<Row, "platform" | "status" | "account_id" | "account_name" | "problem" | "checked_at" | "token_expires_at">;
 
 /** Every platform this workspace has connected, without reading any token. Empty when the table can't be read. */
 export async function connectionSummaries(supabase: SupabaseClient, workspaceId: string): Promise<Partial<Record<ConnectionPlatform, ConnectionSummary>>> {
-  const { data, error } = await supabase.from("connections").select("platform, status, account_id, account_name").eq("workspace_id", workspaceId);
+  type Result = { data: SummaryRow[] | null; error: unknown };
+  let { data, error } = (await supabase.from("connections").select("platform, status, account_id, account_name, problem, checked_at, token_expires_at").eq("workspace_id", workspaceId)) as Result;
+  // Before migration 0007 the check columns don't exist yet.
+  if (error) ({ data, error } = (await supabase.from("connections").select("platform, status, account_id, account_name, token_expires_at").eq("workspace_id", workspaceId)) as Result);
   if (error || !data) return {};
-  const rows = data as Pick<Row, "platform" | "status" | "account_id" | "account_name">[];
-  return Object.fromEntries(rows.map((row) => [row.platform, { status: row.status, accountName: row.account_name, accountChosen: Boolean(row.account_id) }]));
+  return Object.fromEntries(
+    data.map((row) => [
+      row.platform,
+      { status: row.status, accountName: row.account_name, accountChosen: Boolean(row.account_id), problem: row.problem ?? null, checkedAt: row.checked_at ?? null, tokenExpiresAt: row.token_expires_at },
+    ]),
+  );
 }
 
 /** The connection plus its decrypted token, or null. setupNeeded means the connections table is missing. */
@@ -102,7 +127,31 @@ export async function saveConnection(
     if (error.code === "23514") throw new ConnectionError(DB_UPDATE_NEEDED);
     throw new ConnectionError(`Couldn't save the connection: ${error.message}`);
   }
-  return toConnection(data as Row);
+  // A fresh connection starts with a clean bill of health.
+  await clearProblem(supabase, workspaceId, platform);
+  return { ...toConnection(data as Row), problem: null, checkedAt: new Date().toISOString() };
+}
+
+/** Forgets an earlier problem once the connection works again. */
+export async function clearProblem(supabase: SupabaseClient, workspaceId: string, platform: ConnectionPlatform): Promise<void> {
+  // Best effort: before migration 0007 these columns don't exist, which is fine.
+  await supabase.from("connections").update({ problem: null, alerted: null, checked_at: new Date().toISOString() }).eq("workspace_id", workspaceId).eq("platform", platform);
+}
+
+/** Saves what the daily check found. Only the scheduled job (with the admin client) calls this. */
+export async function recordCheck(
+  supabase: SupabaseClient,
+  workspaceId: string,
+  platform: ConnectionPlatform,
+  values: { problem: string | null; expired?: boolean; alerted?: string | null; tokenExpiresAt?: string | null; accounts?: Connection["accounts"] },
+): Promise<void> {
+  const update: Record<string, unknown> = { checked_at: new Date().toISOString(), problem: values.problem };
+  if (values.expired) update.status = "expired";
+  if (values.alerted !== undefined) update.alerted = values.alerted;
+  if (values.tokenExpiresAt !== undefined) update.token_expires_at = values.tokenExpiresAt;
+  if (values.accounts) update.accounts = values.accounts;
+  const { error } = await supabase.from("connections").update(update).eq("workspace_id", workspaceId).eq("platform", platform);
+  if (error) throw new ConnectionError(isMissingSchema(error) || error.code === "PGRST204" || error.code === "42703" ? DB_UPDATE_NEEDED : `Couldn't save the check: ${error.message}`);
 }
 
 export async function chooseAccount(supabase: SupabaseClient, workspaceId: string, platform: ConnectionPlatform, accountId: string): Promise<void> {
@@ -128,8 +177,11 @@ export async function updateToken(supabase: SupabaseClient, workspaceId: string,
   if (error) throw new ConnectionError(`Couldn't save the refreshed connection: ${error.message}`);
 }
 
-export async function markExpired(supabase: SupabaseClient, workspaceId: string, platform: ConnectionPlatform): Promise<void> {
+/** problem is the platform's reason, shown on the Ads page until someone reconnects. */
+export async function markExpired(supabase: SupabaseClient, workspaceId: string, platform: ConnectionPlatform, problem?: string): Promise<void> {
   await supabase.from("connections").update({ status: "expired", updated_at: new Date().toISOString() }).eq("workspace_id", workspaceId).eq("platform", platform);
+  // Separate, so the status still changes before migration 0007 adds the column.
+  if (problem) await supabase.from("connections").update({ problem }).eq("workspace_id", workspaceId).eq("platform", platform);
 }
 
 export async function removeConnection(supabase: SupabaseClient, workspaceId: string, platform: ConnectionPlatform): Promise<void> {

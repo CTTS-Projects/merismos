@@ -106,14 +106,12 @@ The live site always sends `https://merismos.io/...` as the return address, even
    - Localhost needs nothing while the app is in development mode: Meta allows it automatically. When you open the app at 127.0.0.1, Merismos sends Facebook to localhost and back for you.
    - Once deployed, add `https://merismos.io/api/connect/meta/callback` and set `APP_URL` to that address. Do this before switching the app to Live, because Live mode stops allowing localhost.
    - From another computer on your network (for example `http://10.53.251.251:3000`), Facebook won't connect, because it only returns people to https addresses or localhost. Connect once on the computer running Merismos. The connection belongs to the workspace, so the ads then show on every computer.
-7. **App roles.** Make sure your personal Facebook account is an admin of the app. In development mode, only people with a role on the app can connect, which is exactly right for your own accounts.
+7. **App roles.** Make sure your personal Facebook account is an admin of the app. In development mode, only people with a role on the app can connect; anyone else sees "App not active". To let a pilot customer in before approval, add them as a Tester (docs/10, part A).
 8. **Ad Library API** (competitor ads, Phase 3):
    - Confirm your identity at [facebook.com/ID](https://facebook.com/ID).
    - Then open [facebook.com/ads/library/api](https://www.facebook.com/ads/library/api) and accept the terms.
    - It returns ads that reached the EU or UK, without spend figures.
-9. *Later, before outside customers connect:*
-   - App Review for advanced access to `ads_read` and `ads_management`, which needs a screencast of Merismos connecting an account.
-   - The **Full Access** tier needs 500+ Marketing API calls in 15 days with under 15% errors, which normal use reaches.
+9. **Before outside customers connect:** follow docs/10-meta-app-review.md: fill in App settings → Basic, App Review for advanced access to `ads_read`, `ads_management`, `business_management` and `public_profile` (with a screencast), switch to Live, then upgrade the Marketing API access tier to Full (500+ calls in 15 days, under 15% errors).
 
 **Send back**
 
