@@ -105,14 +105,16 @@ const SortSchema = z.object({
       kind: z.enum(Object.keys(REPLY_KINDS) as [ReplyKind, ...ReplyKind[]]),
       summary: z.string().describe("What they said, in under 15 words"),
       draft: z.string().describe("A suggested answer under 80 words for interested, question, later and wrong_person replies; empty string otherwise"),
+      followUpOn: z.string().describe("For later replies only: the day they said to get back in touch, as YYYY-MM-DD (\"in March\" is the first working day of March; \"after the summer\" is 1 September). Empty string if they gave no time, or for other kinds"),
     }),
   ),
 });
 
 export type ReplyToSort = { id: string; from: string; subject: string; text: string };
 
-export async function sortReplies(replies: ReplyToSort[], context: { company: string; senderName: string; approvedClaims: string[]; bookingLink: string }): Promise<{ sorted: { id: string; kind: ReplyKind; summary: string; draft: string | null }[]; usage: Usage }> {
-  const prompt = `These are replies to cold emails from ${context.company}. Sort each one and suggest an answer where it's worth answering.
+export async function sortReplies(replies: ReplyToSort[], context: { company: string; senderName: string; approvedClaims: string[]; bookingLink: string; today?: string }): Promise<{ sorted: { id: string; kind: ReplyKind; summary: string; draft: string | null; followUpOn: string | null }[]; usage: Usage }> {
+  const today = context.today ?? new Date().toISOString().slice(0, 10);
+  const prompt = `Today is ${today}. These are replies to cold emails from ${context.company}. Sort each one and suggest an answer where it's worth answering.
 
 Kinds: interested (wants to talk or learn more), question (asks something before deciding), later (not now, maybe another time), not_interested (says no), stop (asks not to be emailed again, or to unsubscribe, or is angry), out_of_office (automatic away message), wrong_person (not them; maybe names someone else), other.
 
@@ -122,7 +124,7 @@ Answers: short and warm, signed "${context.senderName || "the sender"}". Only st
 ${context.approvedClaims.length ? context.approvedClaims.map((claim) => `- ${claim}`).join("\n") : "- (none: don't state facts, just answer kindly and offer to talk)"}
 ${context.bookingLink ? `For interested replies, offer this booking link: ${context.bookingLink}` : "For interested replies, suggest two times next week to talk."}
 For wrong_person replies, thank them and ask who the right person is, or say you'll contact the person they named.
-For later replies, say thanks and ask when would be better.
+For later replies: if they said when, thank them and say you'll be in touch then; if not, thank them and ask when would be better.
 
 Replies:
 ${replies.map((reply) => `--- id: ${reply.id}\nFrom: ${reply.from}\nSubject: ${reply.subject}\n${reply.text.slice(0, 1200)}`).join("\n\n")}`;
@@ -131,6 +133,70 @@ ${replies.map((reply) => `--- id: ${reply.id}\nFrom: ${reply.from}\nSubject: ${r
   const known = new Set(replies.map((reply) => reply.id));
   const sorted = data.replies
     .filter((reply) => known.has(reply.id))
-    .map((reply) => ({ id: reply.id, kind: reply.kind, summary: reply.summary.trim().slice(0, 200), draft: ANSWERABLE.includes(reply.kind) && reply.draft.trim() ? reply.draft.trim().slice(0, 2000) : null }));
+    .map((reply) => ({
+      id: reply.id,
+      kind: reply.kind,
+      summary: reply.summary.trim().slice(0, 200),
+      draft: ANSWERABLE.includes(reply.kind) && reply.draft.trim() ? reply.draft.trim().slice(0, 2000) : null,
+      followUpOn: reply.kind === "later" && /^\d{4}-\d{2}-\d{2}$/.test(reply.followUpOn.trim()) ? reply.followUpOn.trim() : null,
+    }));
   return { sorted, usage };
+}
+
+// --- Follow-ups and version B --------------------------------------------------
+
+const NoteSchema = z.object({ body: z.string().describe("The email, plain text, under 70 words, signed with the sender's name") });
+
+/**
+ * The note on the day someone said to write again ("try me in March"). Short,
+ * reminds them they asked, one small ask. Only approved facts.
+ */
+export async function writeFollowUp(context: { company: string; senderName: string; approvedClaims: string[]; bookingLink: string }, earlier: { said: string; receivedAt: string; firstEmail: string }): Promise<{ body: string; usage: Usage }> {
+  const prompt = `Some time ago, ${context.company} sent this cold email:
+---
+${earlier.firstEmail.slice(0, 1500)}
+---
+On ${earlier.receivedAt.slice(0, 10)} the person replied:
+---
+${earlier.said.slice(0, 1200)}
+---
+That time has now come. Write a short follow-up in the same thread: mention they asked you to get back in touch now, one useful line, and one small ask${context.bookingLink ? ` (offer this booking link: ${context.bookingLink})` : " (a reply or a short call)"}. Sign it "${context.senderName || "the sender"}".
+Only state facts from this list:
+${context.approvedClaims.length ? context.approvedClaims.map((claim) => `- ${claim}`).join("\n") : "- (none: state no facts about the company)"}
+No hype, no exclamation marks, no guilt ("just checking in"), no made-up details about them.`;
+  const { data, usage } = await generate({ schema: NoteSchema, name: "follow_up", system: "You write short, polite business emails for a small company. Never invent facts.", prompt, effort: "low", maxTokens: 800 });
+  return { body: data.body.trim().slice(0, 2000), usage };
+}
+
+const VersionSchema = z.object({
+  subject: z.string().describe("2 to 6 plain words, different from version A"),
+  body: z.string().describe("Plain text, under 110 words, no signature"),
+  claimsUsed: z.array(z.string()).describe("The exact approved fact statements this version relies on, word for word"),
+});
+
+/**
+ * Version B of the first email: a different subject and opening angle, the
+ * same offer and the same rules, so a test between them means something.
+ */
+export async function writeVersionB(context: EmailContext, versionA: { subject: string; body: string }): Promise<{ subject: string; body: string; facts: EmailFacts; usage: Usage }> {
+  const list = (items: string[], empty: string) => (items.length ? items.map((item) => `- ${item}`).join("\n") : empty);
+  const prompt = `Company: ${context.company}
+What it sells: ${context.summary || "not given"}
+Who these emails go to: ${context.audience || "the people on the list"}
+Booking link: ${context.bookingLink || "none (ask for a reply instead)"}
+
+Approved facts (the only facts you may state):
+${list(context.approvedClaims, "- (none approved yet: no factual claims about the company)")}
+
+Customers' own words:
+${list(context.hooks.slice(0, 10), "- (none)")}
+
+Version A, which already exists:
+Subject: ${versionA.subject}
+${versionA.body}
+
+Write version B of this first email for a fair test: a different subject line and a different opening angle (for example, lead with the buyer's problem if A leads with the offer, or the other way round). Keep the same ask and the same length. Use {{firstName}} in the greeting.`;
+  const { data, usage } = await generate({ schema: VersionSchema, name: "outreach_version_b", system: SYSTEM, prompt, effort: "medium", maxTokens: 1500 });
+  const claimsUsed = data.claimsUsed.map((claim) => claim.trim()).filter(Boolean);
+  return { subject: data.subject.trim().slice(0, 120), body: data.body.trim().slice(0, 4000), facts: { claimsUsed, unapproved: unapprovedClaims(claimsUsed, context.approvedClaims) }, usage };
 }

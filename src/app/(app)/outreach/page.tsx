@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { after } from "next/server";
 import { Icon } from "@/components/icon";
 import { OutreachTool, type OutreachToolProps } from "@/components/outreach/outreach-tool";
 import { PageHeader } from "@/components/primitives";
@@ -7,8 +8,11 @@ import { getSettings, loadOutreach } from "@/lib/data/outreach";
 import { getViewer } from "@/lib/data/viewer";
 import { DB_UPDATE_NEEDED } from "@/lib/db-update";
 import { integrationStatus } from "@/lib/env";
+import { refreshRepliesIfStale } from "@/lib/agent/run";
 import { outreachConnections, recentStats } from "@/lib/outreach/connection";
-import { InstantlyError } from "@/lib/outreach/instantly";
+import { hasVersionB } from "@/lib/outreach/checks";
+import { InstantlyError, versionStats } from "@/lib/outreach/instantly";
+import { hubspotState } from "@/lib/sales/hubspot-auth";
 import { SAMPLE_MAILBOXES, SAMPLE_SETTINGS, sampleCampaigns, sampleDraft } from "@/lib/outreach/samples";
 import type { CampaignStatus } from "@/lib/outreach/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -27,12 +31,15 @@ export default async function OutreachPage() {
 
   const supabase = workspace ? await createSupabaseServerClient() : null;
   if (workspace && supabase) {
-    const [connections, settings, outreach, knowledge] = await Promise.all([
+    const [connections, settings, outreach, knowledge, hubspot] = await Promise.all([
       outreachConnections(supabase, workspace.id),
       getSettings(supabase, workspace.id),
       loadOutreach(supabase, workspace.id),
       getKnowledge(workspace.id).catch(() => null),
+      hubspotState(supabase, workspace.id).catch(() => ({ state: "not-set-up" as const })),
     ]);
+    // Replies not read for a while are read after the page is sent, by the agent's rules.
+    after(() => refreshRepliesIfStale(workspace));
     setupNeeded = settings.setupNeeded || outreach.setupNeeded;
 
     let statsError: string | null = null;
@@ -51,6 +58,13 @@ export default async function OutreachPage() {
         if (!(error instanceof InstantlyError)) throw error;
         statsError = error.message;
       }
+      // Version A against B, for campaigns testing two first emails.
+      const tested = campaigns.filter((campaign) => campaign.instantlyId && hasVersionB(campaign.emails[0])).slice(0, 5);
+      const versions = await Promise.all(tested.map((campaign) => versionStats(connections.instantlyKey!, campaign.instantlyId!).catch(() => null)));
+      campaigns = campaigns.map((campaign) => {
+        const at = tested.indexOf(campaign);
+        return at >= 0 && versions[at]?.length ? { ...campaign, versions: versions[at] } : campaign;
+      });
     }
 
     props = {
@@ -58,6 +72,8 @@ export default async function OutreachPage() {
       aiReady,
       instantly: connections.instantly,
       apollo: connections.apollo,
+      calcom: connections.calcom,
+      hubspot: hubspot.state === "connected" || hubspot.state === "service-key",
       settings: settings.settings,
       draft: outreach.draft,
       campaigns,
@@ -72,6 +88,8 @@ export default async function OutreachPage() {
       aiReady,
       instantly: { state: "connected", mailboxes: SAMPLE_MAILBOXES, error: null },
       apollo: { state: "connected" },
+      calcom: { state: "connected" },
+      hubspot: true,
       settings: SAMPLE_SETTINGS,
       draft: sampleDraft(),
       campaigns: sampleCampaigns(),

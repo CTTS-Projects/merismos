@@ -8,7 +8,12 @@ import { deleteDraft, getCampaign, getSettings, loadOutreach, OutreachStoreError
 import { getViewer } from "@/lib/data/viewer";
 import { ApolloError, checkApolloKey, lookUpEmails, MAX_LOOKUP, searchPeople } from "@/lib/outreach/apollo";
 import { canStart, cleanPeople, footer, MAX_EMAILS, MAX_PEOPLE, parseDoNotEmail, PER_MAILBOX, startChecks, TIMEZONES } from "@/lib/outreach/checks";
+import { taskKeys } from "@/lib/agent/rules";
+import { closeTask } from "@/lib/data/agent";
+import { CalcomError, checkCalcomKey, emailHash } from "@/lib/outreach/calcom";
 import { forgetStats, noteExpired, outreachConnections, storedKey } from "@/lib/outreach/connection";
+import { HubSpotError, hubspotHolds } from "@/lib/sales/hubspot";
+import { hubspotTokenFor } from "@/lib/sales/hubspot-auth";
 import { activateCampaign, addLeads, blockInInstantly, createCampaign, InstantlyError, listMailboxes, pauseCampaign, sendReply } from "@/lib/outreach/instantly";
 import type { FoundPerson, OutreachDraft, Prospect } from "@/lib/outreach/types";
 import { twinContext } from "@/lib/research/route-context";
@@ -34,7 +39,7 @@ async function liveContext() {
 type Context = NonNullable<Awaited<ReturnType<typeof liveContext>>>;
 
 function describe(error: unknown): string {
-  if (error instanceof InstantlyError || error instanceof ApolloError || error instanceof ConnectionError || error instanceof CryptoKeyError || error instanceof OutreachStoreError) return error.message;
+  if (error instanceof InstantlyError || error instanceof ApolloError || error instanceof CalcomError || error instanceof ConnectionError || error instanceof CryptoKeyError || error instanceof OutreachStoreError) return error.message;
   console.error("[actions/outreach]", error);
   return "That didn't work. Try again.";
 }
@@ -85,13 +90,28 @@ export async function connectApollo(key: string): Promise<OutreachResult> {
   });
 }
 
-export async function disconnectOutreachTool(tool: "instantly" | "apollo"): Promise<OutreachResult> {
-  const platform = z.enum(["instantly", "apollo"]).parse(tool);
+/** Saves this workspace's own Cal.com key, after checking it can read bookings. Read-only use. */
+export async function connectCalcom(key: string): Promise<OutreachResult> {
+  const parsed = keySchema.safeParse(key);
+  if (!parsed.success || !parsed.data.startsWith("cal_")) return { ok: false, error: "That doesn't look like a Cal.com API key. They start with cal_. Copy it again from Cal.com." };
+  return withContext(async ({ supabase, workspaceId }) => {
+    await checkCalcomKey(parsed.data);
+    await saveConnection(supabase, workspaceId, "calcom", { token: parsed.data, expiresAt: null, accounts: [] });
+    await audit(supabase, workspaceId, "outreach.calcom.connected", {});
+    revalidatePath("/outreach");
+    return ok("Cal.com is connected. Meetings booked by people you emailed will show on each campaign.", null);
+  });
+}
+
+const TOOL_NAMES = { instantly: "Instantly", apollo: "Apollo", calcom: "Cal.com" } as const;
+
+export async function disconnectOutreachTool(tool: "instantly" | "apollo" | "calcom"): Promise<OutreachResult> {
+  const platform = z.enum(["instantly", "apollo", "calcom"]).parse(tool);
   return withContext(async ({ supabase, workspaceId }) => {
     await removeConnection(supabase, workspaceId, platform);
     await audit(supabase, workspaceId, `outreach.${platform}.disconnected`, {});
     revalidatePath("/outreach");
-    return ok(`${platform === "instantly" ? "Instantly" : "Apollo"} is disconnected. Nothing in it was changed.`, null);
+    return ok(`${TOOL_NAMES[platform]} is disconnected. Nothing in it was changed.`, null);
   });
 }
 
@@ -143,7 +163,12 @@ const prospectSchema = z.object({
   title: z.string().max(200),
   source: z.enum(["apollo", "list"]),
 });
-const emailSchema = z.object({ subject: z.string().max(200), body: z.string().max(5000), waitDays: z.number().int().min(0).max(14) });
+const emailSchema = z.object({
+  subject: z.string().max(200),
+  body: z.string().max(5000),
+  waitDays: z.number().int().min(0).max(14),
+  versionB: z.object({ subject: z.string().max(200), body: z.string().max(5000) }).nullable().optional(),
+});
 const draftSchema = z.object({
   id: z.string().uuid().nullable(),
   name: z.string().trim().max(200),
@@ -236,7 +261,19 @@ export async function startOutreach(input: z.input<typeof startSchema>): Promise
   return withContext(async ({ supabase, workspace, workspaceId }) => {
     const [connections, { settings }, twin] = await Promise.all([outreachConnections(supabase, workspaceId), getSettings(supabase, workspaceId), twinContext(workspace)]);
     const key = connections.instantlyKey;
-    const clean = cleanPeople(draft.people, { doNotEmail: settings.doNotEmail, ownDomain: workspace.domain ?? undefined });
+    const cleaned = cleanPeople(draft.people, { doNotEmail: settings.doNotEmail, ownDomain: workspace.domain ?? undefined });
+    // People HubSpot knows as customers, in a deal, or unsubscribed don't get a cold email.
+    let held = new Map<string, string>();
+    const hubspotToken = await hubspotTokenFor(supabase, workspaceId).catch(() => null);
+    if (hubspotToken && cleaned.people.length) {
+      try {
+        held = await hubspotHolds(hubspotToken, cleaned.people.map((person) => person.email));
+      } catch (error) {
+        if (!(error instanceof HubSpotError)) throw error;
+        return { ok: false, error: `Couldn't check your list against HubSpot: ${error.message} Nothing was sent.` };
+      }
+    }
+    const clean = { ...cleaned, people: cleaned.people.filter((person) => !held.has(person.email)) };
     const emails = draft.emails.filter((email) => email.body.trim());
     const checks = startChecks({ instantlyConnected: Boolean(key), mailboxes: connections.instantly.mailboxes, senders, people: clean.people.length, emails, settings, unapproved: draft.facts.unapproved, confirmed: true });
     if (!key || !canStart(checks)) {
@@ -261,9 +298,10 @@ export async function startOutreach(input: z.input<typeof startSchema>): Promise
         `merismos-${id}`,
       );
       uploaded = added.uploaded;
-      await updateCampaign(supabase, workspaceId, id, { instantlyId, peopleCount: uploaded, senders, dailyLimit, timezone, name });
+      await updateCampaign(supabase, workspaceId, id, { instantlyId, peopleCount: uploaded, senders, dailyLimit, timezone, name, leadHashes: clean.people.map((person) => emailHash(person.email)) });
       const skipped = added.alreadyEmailed + added.blocked + added.invalid;
       if (skipped) skippedNote = ` ${skipped} ${skipped === 1 ? "was" : "were"} left out: already emailed from your Instantly, on its block list, or not a valid address.`;
+      if (held.size) skippedNote += ` ${held.size} ${held.size === 1 ? "was" : "were"} left out because HubSpot has them as a customer, in a deal, or unsubscribed.`;
       if (uploaded === 0) {
         await updateCampaign(supabase, workspaceId, id, { status: "failed", error: "Everyone on the list was already in your Instantly or blocked, so nothing was sent.", people: [] });
         revalidatePath("/outreach");
@@ -336,6 +374,7 @@ export async function answerReply(campaignId: string, replyId: string, text: str
     if (!key) return { ok: false, error: "Connect Instantly again first." };
     await sendReply(key, reply, parsed.data.text);
     await updateCampaign(supabase, workspaceId, campaign.id, { replies: { ...campaign.repliesById, [reply.id]: { ...reply, answered: true } } });
+    await closeTask(supabase, workspaceId, taskKeys.answer(campaign.id, reply.id), "done", "Answered on the Outreach page.").catch(() => {});
     await audit(supabase, workspaceId, "outreach.reply_sent", { campaignId: campaign.id, to: reply.from });
     return ok(`Sent to ${reply.from} from ${reply.mailbox}.`, null);
   });

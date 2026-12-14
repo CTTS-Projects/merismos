@@ -11,8 +11,12 @@ export type Prospect = {
   source: "apollo" | "list";
 };
 
-/** One email in the sequence. waitDays: days after the previous email (0 for the first). */
-export type OutreachEmail = { subject: string; body: string; waitDays: number };
+/**
+ * One email in the sequence. waitDays: days after the previous email (0 for
+ * the first). The first email may carry a version B: Instantly sends both
+ * and then more of whichever gets more replies.
+ */
+export type OutreachEmail = { subject: string; body: string; waitDays: number; versionB?: { subject: string; body: string } | null };
 
 /** The facts the emails rely on, and any that aren't approved. */
 export type EmailFacts = { claimsUsed: string[]; unapproved: string[] };
@@ -53,7 +57,15 @@ export type SortedReply = {
   /** A suggested answer, for replies worth answering. */
   draft: string | null;
   answered: boolean;
+  /** For "not now" replies: the day they said to write again (YYYY-MM-DD), when they gave one. */
+  followUpOn?: string | null;
 };
+
+/** A meeting booked through Cal.com by someone this campaign emailed. */
+export type Meeting = { id: string; email: string; start: string; status: string; title: string };
+
+/** How each version of the first email is doing. version: "A", "B"… */
+export type VersionStats = { version: string; sent: number; replies: number };
 
 export type OutreachCampaign = {
   id: string;
@@ -70,6 +82,9 @@ export type OutreachCampaign = {
   startedAt: string | null;
   stats: CampaignStats | null;
   replies: SortedReply[];
+  meetings: Meeting[];
+  /** Only for campaigns whose first email has a version B. */
+  versions?: VersionStats[] | null;
 };
 
 /** Apollo search filters, as the person sets them on screen. */

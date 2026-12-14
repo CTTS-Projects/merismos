@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/icon";
-import { MAX_EMAILS, unknownPlaceholders } from "@/lib/outreach/checks";
+import { hasVersionB, MAX_EMAILS, unknownPlaceholders } from "@/lib/outreach/checks";
 import { sampleEmails } from "@/lib/outreach/samples";
 import type { EmailFacts, OutreachEmail, WrittenEmails } from "@/lib/outreach/types";
 
@@ -35,6 +35,26 @@ export function EmailsStep({ live, aiReady, emails, facts, signOff, audience, on
   }
 
   const update = (index: number, change: Partial<OutreachEmail>) => onChange(emails.map((email, at) => (at === index ? { ...email, ...change } : email)));
+  const [writingB, setWritingB] = useState(false);
+  const [errorB, setErrorB] = useState<string | null>(null);
+
+  async function writeB() {
+    const first = emails[0];
+    if (!first) return;
+    setErrorB(null);
+    setWritingB(true);
+    try {
+      const response = await fetch("/api/outreach/version-b", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subject: first.subject, body: first.body, audience }) });
+      const data = (await response.json()) as { subject?: string; body?: string; facts?: EmailFacts; error?: string };
+      if (!response.ok || !data.subject || !data.body) throw new Error(data.error ?? "Writing version B failed.");
+      update(0, { versionB: { subject: data.subject, body: data.body } });
+      if (data.facts?.unapproved.length) setErrorB(`Version B uses something you haven't approved: ${data.facts.unapproved.join("; ")}. Change it or approve it in Your business.`);
+    } catch (caught) {
+      setErrorB(caught instanceof Error ? caught.message : "Writing version B failed.");
+    } finally {
+      setWritingB(false);
+    }
+  }
 
   return (
     <div className="step-body">
@@ -54,7 +74,7 @@ export function EmailsStep({ live, aiReady, emails, facts, signOff, audience, on
         <>
           <ol className="email-list">
             {emails.map((email, index) => {
-              const unknown = unknownPlaceholders(`${email.subject} ${email.body}`);
+              const unknown = unknownPlaceholders(`${email.subject} ${email.body} ${email.versionB?.subject ?? ""} ${email.versionB?.body ?? ""}`);
               return (
                 <li key={index} className="email-editor">
                   <div className="email-editor-head">
@@ -79,6 +99,34 @@ export function EmailsStep({ live, aiReady, emails, facts, signOff, audience, on
                     <textarea rows={index === 0 ? 9 : 6} value={email.body} maxLength={5000} onChange={(event) => update(index, { body: event.target.value })} />
                   </label>
                   {unknown.length ? <p className="draft-warning"><Icon name="alert" size={14} />{unknown.join(", ")} won&rsquo;t be filled in. Use {"{{firstName}}"}, {"{{lastName}}"} or {"{{companyName}}"}.</p> : null}
+                  {index === 0 ? (
+                    email.versionB ? (
+                      <div className="version-b">
+                        <div className="email-editor-head">
+                          <strong>Version B</strong>
+                          <span className="muted">Instantly sends both, then more of whichever gets more replies.</span>
+                          <button type="button" className="text-button" onClick={() => update(0, { versionB: null })}>Remove</button>
+                        </div>
+                        <label className="field">
+                          <span>Subject</span>
+                          <input value={email.versionB.subject} maxLength={200} onChange={(event) => update(0, { versionB: { subject: event.target.value, body: email.versionB?.body ?? "" } })} />
+                        </label>
+                        <label className="field">
+                          <span>Email</span>
+                          <textarea rows={8} value={email.versionB.body} maxLength={5000} onChange={(event) => update(0, { versionB: { subject: email.versionB?.subject ?? "", body: event.target.value } })} />
+                        </label>
+                        {!hasVersionB(email) ? <p className="draft-warning"><Icon name="alert" size={14} />Version B needs a subject and an email, or remove it.</p> : null}
+                      </div>
+                    ) : (
+                      <div className="version-b-actions">
+                        <button type="button" className="button button-small" onClick={() => (live ? void writeB() : update(0, { versionB: { subject: "invoices paid on time", body: "Hi {{firstName}},\n\nMost agency owners I speak to spend Friday afternoons chasing unpaid invoices. Does that ring true at {{companyName}}?\n\nWorth a short reply?" } }))} disabled={writingB || !email.subject.trim() || !email.body.trim()}>
+                          <Icon name="split" size={14} />{writingB ? "Writing version B…" : "Test a version B"}
+                        </button>
+                        <span className="muted">A second first email with a different subject and opening. Instantly splits people between them.</span>
+                      </div>
+                    )
+                  ) : null}
+                  {index === 0 && errorB ? <p className="form-error" role="alert">{errorB}</p> : null}
                   <pre className="sign-off" aria-label="Added under every email">{signOff}</pre>
                 </li>
               );

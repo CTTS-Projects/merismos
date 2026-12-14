@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { getKnowledge } from "@/lib/data/knowledge";
 import type { Workspace } from "@/lib/data/viewer";
 import { isEmailAllowed } from "@/lib/env";
@@ -41,8 +42,8 @@ export async function routeContext(): Promise<RouteContext | Response> {
 export type TwinContext = { company: string; domain: string; summary: string; buyer: string; segments: string[]; approvedClaims: string[] };
 
 /** What the research prompts need to know about the company, from the newest Business Twin. */
-export async function twinContext(workspace: Workspace): Promise<TwinContext> {
-  const knowledge = await getKnowledge(workspace.id);
+export async function twinContext(workspace: Workspace, client?: SupabaseClient): Promise<TwinContext> {
+  const knowledge = await getKnowledge(workspace.id, client);
   return {
     company: knowledge?.twin.companyName ?? workspace.name,
     domain: workspace.domain ?? "",
