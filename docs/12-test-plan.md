@@ -80,6 +80,7 @@ Mark each one as you go: **Result: ☐ Pass ☐ Fix needed**.
 | 40 | Follow-up emails | Emails to new leads until they buy, with 1 in 10 held back to prove they work |
 | **I** | **More tools** | |
 | 41 | Competitors' ads | Their live Facebook and Instagram ads, and what none of them say |
+| 42 | Video ads | Three short scripts, edited, played and saved as an MP4, with an optional voiceover |
 
 ---
 
@@ -844,6 +845,26 @@ Needs test 7 (competitors found) and test 12 (Facebook connected).
 - Each competitor shows their own ads (not ads from pages that only mention them), with days running, or "No live ads found" when they have none in the EU or UK.
 - **What none of them say, and you can** uses only facts you approved.
 - Reload the page: the result is still there.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 42. Video ads
+
+**You** (in Chrome, Edge or Safari on a computer)
+1. Open **Ads → Video ads**. Type what viewers should do (e.g. "Book a call") and press **Write 3 scripts**.
+2. Pick a script, change the words of one scene, pick **Feed (4:5)**, and press **Play**.
+3. Press **Make the video** and keep the tab in front until it finishes. Press **Download** and play the file.
+4. If you've added `ELEVENLABS_API_KEY` in Vercel: tick **Add the voiceover**, press **Play**, then **Make the video** again. The download should have the voice.
+
+**Me**
+- Timing, stretching scenes to the voice, fitting words on screen, file names and colour contrast (tests).
+- A real MP4 recorded in Chrome from the example scripts: H.264, 1080 by 1350, the right length.
+- The voice route only reads words from a saved script in your own business, and each voiceover counts towards the 40 runs a day.
+
+**Pass when**
+- The words are big and readable on a phone, every scene shows long enough to read, and the last card shows your name, the call to action and your website.
+- The file plays and Meta or TikTok Ads Manager accepts it.
+- No script states anything you haven't approved, or it says **Check before using**.
 
 Result: ☐ Pass ☐ Fix needed
 

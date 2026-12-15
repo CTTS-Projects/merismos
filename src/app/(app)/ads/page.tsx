@@ -132,6 +132,11 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
 
       {check ? <Dashboard check={check} live={live} /> : null}
 
+      <Link href="/ads/video" className="card follow-link">
+        <span><strong>Video ads</strong><small>Short videos with words on screen, and a voiceover if you like, from facts you approved. Ready for Reels, Stories, TikTok and the feed.</small></span>
+        <Icon name="chevronRight" size={18} />
+      </Link>
+
       {state.state !== "no-workspace" ? <AdDraftsTool initial={!drafts?.revise && (drafts?.platform === platform || (!drafts?.platform && platform === "meta")) ? drafts : null} live={aiLive && viewer.mode === "live"} platform={platform} /> : null}
 
       {state.state === "ok" || state.state === "choose-account" || state.state === "error" ? (

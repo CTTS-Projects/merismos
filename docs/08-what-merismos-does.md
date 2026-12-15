@@ -215,6 +215,15 @@ Every decision lists 2–4 reasons with the numbers behind them, for example: "$
 - **Write new versions** on a Revise decision writes six replacements aimed at that campaign's problem, in the right format for the platform (Facebook text, Google 30/90-character lines, a TikTok spoken script, an X post). Each uses only approved facts and can be copied in one click. About a minute, 2–5 cents.
 - **New ad ideas**, at the bottom of each platform's page, writes six fresh ads for that platform from approved facts and customers' words.
 
+**Story 4.4b: Make short video ads**
+*As an owner, I want short video ads for Reels, Stories, TikTok and the feed, without filming anything or hiring an editor.*
+
+- **Ads → Video ads → Write 3 scripts** writes three short videos from different angles: 3 to 5 scenes of big words on screen, a closing card with the business name, the call to action and the website, and a voiceover script. Only approved facts are stated; a script that leans on anything else is marked **Check before using**. About 30 seconds, 1–3 cents.
+- The owner can change the words of any scene, pick the shape (9:16, 4:5 or 1:1) and the colours, and press **Play** to watch it.
+- **Make the video** records it in the browser and gives an MP4 to download (Chrome, Edge and Safari; Firefox saves WebM). Upload it in Meta, TikTok or X yourself.
+- **Add the voiceover** (when Merismos has an ElevenLabs key) has a voice read the script, and stretches the scenes to fit. Each voiceover counts as one of the day's 40 runs and is not stored.
+- No people, faces or customer quotes are made up: the FTC's rule on fake reviews and testimonials covers AI-made ones.
+
 **Story 4.5: Approve changes safely**
 *As an owner, I want every change to wait for my OK, so Merismos never spends or stops anything on its own.*
 
@@ -481,5 +490,6 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
 - **Follow-up emails** are sent through Merismos's email account (Resend), with the business's name as the sender and replies going to the owner. Up to 150 go out a day across all businesses for now; the rest go the next day.
 - **Landing page visitor counts** come from the visitor's browser, so someone determined could inflate them. Leads are checked on the server.
 - **Page fixes for AI search** are suggestions to copy. Merismos doesn't edit the website; whoever runs it pastes the changes in.
+- **Video ads** are words on screen, with an optional voiceover. AI-made footage (Veo, Kling, Seedance) isn't built: it costs dollars per clip and isn't needed to test angles. Videos are recorded in real time in the browser, so the tab must stay in front while it records, and nothing is uploaded to the ad platforms for you.
 - **Competitors' ads** come from Meta's Ad Library, which lists everyday ads only when they were shown in the EU or UK (elsewhere it lists only political ads). A competitor who advertises only outside the EU and UK shows no ads. Meta may also ask the owner to confirm their identity at facebook.com/ID before the Ad Library answers; Merismos says so when that happens. Ads are matched to a competitor by page name, so a competitor whose Facebook page has a very different name can be missed.
 - **Content links** come from live search. Merismos keeps only links the search returned, but posts can still be deleted after the fact.
