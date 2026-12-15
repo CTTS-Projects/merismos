@@ -14,6 +14,6 @@ export async function GET(request: Request) {
 
   const redirectUri = redirectUriFor(request, "google");
   if (!acceptsRedirect(redirectUri)) return fail("Google only allows connecting from the computer running Merismos (open localhost:3000 there) or from your live https address.");
-  const state = await startPending("google", redirectUri);
+  const state = await startPending("google", redirectUri, context.workspace.id);
   return redirectTo(googleLoginUrl(redirectUri, state));
 }

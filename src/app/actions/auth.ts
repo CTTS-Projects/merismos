@@ -1,8 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { BUSINESS_COOKIE } from "@/lib/business";
 import { isEmailAllowed } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -63,5 +64,7 @@ export async function signUp(_: AuthState, formData: FormData): Promise<AuthStat
 export async function signOut() {
   const supabase = await createSupabaseServerClient();
   await supabase?.auth.signOut();
+  // Forget which business was open, so the next person on this browser starts in their own first one.
+  (await cookies()).delete(BUSINESS_COOKIE);
   redirect("/login");
 }

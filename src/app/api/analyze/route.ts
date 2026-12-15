@@ -7,6 +7,7 @@ import { readWebsite, ReaderError, type ReadPage, type ReadResult } from "@/lib/
 import type { AnalysisResult, AnalyzeEvent } from "@/lib/analysis/types";
 import { normalizeWebsiteUrl } from "@/lib/analysis/url-safety";
 import { completeAnalysis, ensureWorkspace, failAnalysis, startAnalysis, StoreError } from "@/lib/data/analysis-store";
+import { pickedBusiness } from "@/lib/data/viewer";
 import { integrationStatus, isEmailAllowed } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -64,6 +65,9 @@ export async function POST(request: Request) {
     return Response.json({ error: "Live analysis needs sign-in. Add your Supabase keys first." }, { status: 503 });
   }
 
+  // Read before streaming: the business the person is working in.
+  const picked = supabase ? await pickedBusiness() : undefined;
+
   return stream(async (send) => {
     let workspaceId: string | null = null;
     let analysisId: string | null = null;
@@ -71,7 +75,7 @@ export async function POST(request: Request) {
 
     if (supabase && user) {
       try {
-        workspaceId = await ensureWorkspace(supabase, user.id, input.source === "answers" ? { name: input.answers.name, domain: null } : { name: domain, domain });
+        workspaceId = await ensureWorkspace(supabase, user.id, input.source === "answers" ? { name: input.answers.name, domain: null } : { name: domain, domain }, picked);
         analysisId = await startAnalysis(supabase, workspaceId, input.source === "answers" ? ANSWERS_SOURCE : input.home.toString());
       } catch (error) {
         if (error instanceof StoreError && /reached \d+ analyses/.test(error.message)) throw error;

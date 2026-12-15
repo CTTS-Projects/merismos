@@ -1,4 +1,4 @@
-# What Merismos can do (as of 14 December 2026)
+# What Merismos can do (as of 15 December 2026)
 
 Merismos is a marketing assistant for small businesses. It studies the business, its customers, its competitors and its ads, then tells the owner the one thing to do next, in plain words. It suggests; the owner decides. Nothing is posted, sent or changed in an ad account until the owner presses **Yes**.
 
@@ -31,6 +31,13 @@ This document walks through everything that works today, as user stories, in the
 *As an owner, I want my own account, so my business's data is private.*
 
 - Email and password. Each person belongs to a workspace (their business). Everything below is saved to that workspace and only its members can see it. The database enforces this.
+
+**Story 1.4: Run several businesses from one account**
+*As an owner of more than one business, I want them all under one login, so I don't juggle accounts.*
+
+- The business name at the top of the menu lists every business in the account. Pressing one switches to it; every page then shows that business only.
+- **Add a business** asks for its name and opens step 1 for it. Each business has its own facts, ad connections, Outreach keys, agent and weekly summary, and its own daily limits.
+- Up to 10 businesses per account. A platform sign-in always lands in the business where Connect was pressed.
 
 ---
 

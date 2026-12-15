@@ -21,6 +21,6 @@ export async function GET(request: Request) {
       message: "Facebook only allows connecting from the computer running Merismos (open localhost:3000 there) or from your live https address. Connect once there and the ads show here too.",
     });
   }
-  const state = await startPending("meta", redirectUri);
+  const state = await startPending("meta", redirectUri, context.workspace.id);
   return redirectTo(metaLoginUrl(redirectUri, state));
 }

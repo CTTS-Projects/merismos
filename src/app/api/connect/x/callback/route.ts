@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   // OAuth 1.0a has no state: the request token itself ties the return to this browser.
   if (!token || !verifier || token !== pending.state || !pending.secret) return fail("The X sign-in couldn't be verified. Try again.");
 
-  const context = await routeContext();
+  const context = await routeContext(pending.business);
   if (context instanceof Response || !context.saved) return fail("Sign in to Merismos first, then connect X.");
 
   try {

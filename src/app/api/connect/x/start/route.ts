@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   const redirectUri = redirectUriFor(request, "x");
   try {
     const started = await startXSignIn(redirectUri);
-    await startPending("x", redirectUri, { state: started.token, secret: started.secret });
+    await startPending("x", redirectUri, context.workspace.id, { state: started.token, secret: started.secret });
     return redirectTo(started.authorizeUrl);
   } catch (error) {
     if (!(error instanceof XAdsError)) console.error("[connect/x]", error);

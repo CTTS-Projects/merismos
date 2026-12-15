@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import type { ReadPage } from "@/lib/analysis/reader";
 import type { AnalysisResult } from "@/lib/analysis/types";
 import type { SupabaseServerClient } from "@/lib/supabase/server";
-import { isMissingSchema } from "@/lib/data/viewer";
+import { chooseBusiness } from "@/lib/business";
+import { isMissingSchema, loadBusinesses } from "@/lib/data/viewer";
 
 /** Analyses per workspace per day: protects your AI and Firecrawl credit. */
 export const DAILY_ANALYSIS_LIMIT = 25;
@@ -14,18 +15,16 @@ function fail(error: { message: string; code?: string } | null, action: string):
   throw new StoreError(`Couldn't ${action}: ${error?.message ?? "unknown error"}`);
 }
 
-/** Finds the person's workspace, creating one named after the domain if needed. */
-/** A business without a website has no domain; its workspace is named after the business. */
-export async function ensureWorkspace(supabase: SupabaseServerClient, userId: string, created: { name: string; domain: string | null }): Promise<string> {
-  const { data, error } = await supabase
-    .from("workspace_members")
-    .select("workspace_id")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
+/**
+ * The business being worked in (the one picked last, else the first), creating
+ * one named after the domain if the person has none. A business without a
+ * website has no domain; its workspace is named after the business.
+ */
+export async function ensureWorkspace(supabase: SupabaseServerClient, userId: string, created: { name: string; domain: string | null }, picked?: string): Promise<string> {
+  const { businesses, error } = await loadBusinesses(supabase, userId);
   if (error) fail(error, "load your workspace");
-  if (data?.workspace_id) return data.workspace_id as string;
+  const current = chooseBusiness(businesses, picked);
+  if (current) return current.id;
 
   const made = await supabase.rpc("create_workspace", { p_name: created.name, p_domain: created.domain });
   if (made.error) fail(made.error, "create your workspace");

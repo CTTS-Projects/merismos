@@ -21,7 +21,7 @@ export async function GET(request: Request) {
   }
   if (!code || !state || state !== pending.state) return backToAds(request, { connect: "error", message: "The Facebook sign-in couldn't be verified. Try again." });
 
-  const context = await routeContext();
+  const context = await routeContext(pending.business);
   if (context instanceof Response || !context.saved) return backToAds(request, { connect: "error", message: "Sign in to Merismos first, then connect Facebook." });
 
   try {

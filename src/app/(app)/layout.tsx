@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { getProgress } from "@/lib/data/progress";
@@ -16,13 +17,20 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <AppShell
       account={
         viewer.mode === "live"
-          ? { email: viewer.user.email, workspaceName: viewer.workspace?.name ?? null, setupNeeded: viewer.setupNeeded }
+          ? {
+              email: viewer.user.email,
+              workspaceName: viewer.workspace?.name ?? null,
+              setupNeeded: viewer.setupNeeded,
+              businesses: viewer.businesses.map((business) => ({ id: business.id, name: business.name })),
+              currentId: workspaceId,
+            }
           : null
       }
       aiReady={integrations.ai}
       progress={progress}
     >
-      {children}
+      {/* A new key per business, so switching starts every page fresh: no half-filled form carries over. */}
+      <Fragment key={workspaceId ?? "none"}>{children}</Fragment>
     </AppShell>
   );
 }

@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   const redirectUri = redirectUriFor(request, "tiktok");
   if (!redirectUri.startsWith("https://")) return fail("TikTok only returns people to an https address. Connect TikTok on merismos.io.");
   try {
-    const url = tiktokLoginUrl(redirectUri, await startPending("tiktok", redirectUri));
+    const url = tiktokLoginUrl(redirectUri, await startPending("tiktok", redirectUri, context.workspace.id));
     return redirectTo(url);
   } catch (error) {
     return fail(error instanceof TikTokError ? error.message : "Couldn't start the TikTok sign-in.");

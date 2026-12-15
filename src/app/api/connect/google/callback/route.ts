@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   const state = url.searchParams.get("state");
   if (!code || !state || state !== pending.state) return fail("The Google sign-in couldn't be verified. Try again.");
 
-  const context = await routeContext();
+  const context = await routeContext(pending.business);
   if (context instanceof Response || !context.saved) return fail("Sign in to Merismos first, then connect Google Ads.");
 
   try {
