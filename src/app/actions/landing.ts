@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { z } from "zod";
+import { forwardPageLead } from "@/lib/conversions/page-leads";
 import { cleanSource, isSlug } from "@/lib/pages/rules";
 import { notifyOwners } from "@/lib/pages/store";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -56,7 +57,9 @@ export async function submitLead(_previous: LeadState, formData: FormData): Prom
   } catch {
     source = {};
   }
-  const forwarded = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+  const requestHeaders = await headers();
+  const forwarded = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+  const userAgent = requestHeaders.get("user-agent")?.slice(0, 500) ?? null;
   const ipHash = forwarded ? createHash("sha256").update(`${forwarded}|${input.slug}`).digest("hex") : null;
 
   const supabase = await createSupabaseServerClient();
@@ -79,7 +82,10 @@ export async function submitLead(_previous: LeadState, formData: FormData): Prom
   if (data === "busy") return { error: "Too many tries from here. Try again in a few minutes.", fields };
   if (data === "saved") {
     const lead = { email: input.email.toLowerCase(), name: input.name ?? null, company: input.company ?? null, message: input.message ?? null, source };
-    after(() => notifyOwners(input.slug, lead).catch((caught) => console.error("[landing] notify", caught instanceof Error ? caught.message : caught)));
+    after(async () => {
+      const results = await Promise.allSettled([notifyOwners(input.slug, lead), forwardPageLead(input.slug, lead, { ip: forwarded || null, userAgent })]);
+      for (const result of results) if (result.status === "rejected") console.error("[landing] after lead", result.reason instanceof Error ? result.reason.message : result.reason);
+    });
   }
   return { done: true };
 }

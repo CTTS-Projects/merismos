@@ -143,6 +143,16 @@ Before anything is connected, Home shows clearly labelled example numbers.
 
 - Merismos loads the site and checks the tracking tags (Google tag, Meta pixel, TikTok pixel, consent and others). It lists what's missing, duplicated or broken, most serious first. About 30 seconds, free.
 
+**Story 3.8: Let my ad platforms count the results pixels miss**
+*As an owner, I want Meta and TikTok to count every lead and sale, even when a browser blocks their pixel, so their ads learn who buys.*
+
+- On the same page, the owner adds the Meta pixel ID and a Conversions API access token (made in Events Manager), and/or the TikTok pixel code and an Events API access token. Tokens are encrypted; only their last four characters are shown again.
+- Every lead from a Merismos landing page is then sent to both as a lead (switchable). It includes the hashed email, the visitor's IP address and browser, and the ad click id when there is one.
+- The business's own website, shop or Zapier can report sales and sign-ups to `/api/events` with a site key. Merismos sends each one on. The key is shown once and stored only as a hash. Making a new key stops the old one.
+- **Send a test** sends a made-up lead with the platform's test code, so it shows under Test events and doesn't count. The platform's reply is shown.
+- Email and phone are normalised and hashed before they leave. Merismos keeps only a log: the event, its value, where it came from, and what each platform said. The same event id is never sent twice.
+- At most 120 events a minute per business from the website.
+
 ### Step 6: Weekly summary
 
 **Story 3.8: One short report every Monday**
@@ -450,6 +460,7 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
   - **X**: Ads API access.
 - **TikTok and X** only return people to an https address, so they connect on merismos.io, not on a local copy.
 - **Google test connections** last 7 days while the Google app is in Testing.
+- **Server-side conversions** go to Meta and TikTok. Google Ads, LinkedIn and X conversions aren't sent yet. TikTok's event format follows its Events API 2.0; send a test first to confirm it on your account.
 - **Landing page visitor counts** come from the visitor's browser, so someone determined could inflate them. Leads are checked on the server.
 - **Page fixes for AI search** are suggestions to copy. Merismos doesn't edit the website; whoever runs it pastes the changes in.
 - **Content links** come from live search. Merismos keeps only links the search returned, but posts can still be deleted after the fact.
