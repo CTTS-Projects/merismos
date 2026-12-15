@@ -14,6 +14,6 @@ export async function GET(request: Request) {
 
   const redirectUri = redirectUriFor(request, "hubspot");
   if (!acceptsRedirect(redirectUri)) return fail("HubSpot only allows connecting from the computer running Merismos (open localhost:3000 there) or from your live https address.");
-  const state = await startPending("hubspot", redirectUri);
+  const state = await startPending("hubspot", redirectUri, context.workspace.id);
   return redirectTo(hubspotLoginUrl(redirectUri, state));
 }

@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   if (!code) return fail("TikTok sign-in was cancelled.", "cancelled");
   if (!state || state !== pending.state) return fail("The TikTok sign-in couldn't be verified. Try again.");
 
-  const context = await routeContext();
+  const context = await routeContext(pending.business);
   if (context instanceof Response || !context.saved) return fail("Sign in to Merismos first, then connect TikTok.");
 
   try {

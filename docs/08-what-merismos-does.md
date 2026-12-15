@@ -1,4 +1,4 @@
-# What Merismos can do (as of 14 December 2026)
+# What Merismos can do (as of 15 December 2026)
 
 Merismos is a marketing assistant for small businesses. It studies the business, its customers, its competitors and its ads, then tells the owner the one thing to do next, in plain words. It suggests; the owner decides. Nothing is posted, sent or changed in an ad account until the owner presses **Yes**.
 
@@ -31,6 +31,21 @@ This document walks through everything that works today, as user stories, in the
 *As an owner, I want my own account, so my business's data is private.*
 
 - Email and password. Each person belongs to a workspace (their business). Everything below is saved to that workspace and only its members can see it. The database enforces this.
+
+**Story 1.4: Run several businesses from one account**
+*As an owner of more than one business, I want them all under one login, so I don't juggle accounts.*
+
+- The business name at the top of the menu lists every business in the account. Pressing one switches to it; every page then shows that business only.
+- **Add a business** asks for its name and opens step 1 for it. Each business has its own facts, ad connections, Outreach keys, agent and weekly summary, and its own daily limits.
+- Up to 10 businesses per account. A platform sign-in always lands in the business where Connect was pressed.
+
+**Story 1.5: Bring my team in**
+*As an owner, I want my colleagues in the same business, so we work from the same facts and they get the alerts too.*
+
+- **Business settings and people** (in the business list at the top of the menu): rename the business, see who's in it, invite someone by email as an **owner** or an **editor**, change roles, remove people, or leave.
+- The invite email has a link that works for 14 days, and only with that email address. It lets them create an account even while sign-ups are limited. If email isn't set up, the owner copies the link instead.
+- Owners can do everything; editors can do everything except manage people and remove the business. Both get the agent's emails and connection alerts. A business always keeps at least one owner.
+- **Remove this business** deletes everything in it, including stored logins, after typing its name. It waits while an email campaign is still sending.
 
 ---
 

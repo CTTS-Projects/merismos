@@ -1,119 +1,748 @@
-# Testing Merismos, one piece at a time (14 December 2026)
+# Testing Merismos, one piece at a time (15 December 2026)
 
-Work down the list. Each step says what to do, what you should see, and what it needs. Tick it off before moving on; most later steps rely on earlier ones.
+We test together: **you on merismos.io, me on a local copy**. We take one test at a time, in order. Later tests rely on earlier ones.
 
-Test on **merismos.io**. TikTok and X only connect there, and the scheduled runs only happen there.
+## How each test works
+
+1. I say which test we're on.
+2. You do the **You** steps on merismos.io. At the same time I do the **Me** steps locally.
+3. You tell me what you saw: "pass", or what went wrong. A screenshot helps. I tell you what I saw.
+4. If either of us finds a problem, I fix it and we run that test again before moving on. Fixes only reach merismos.io when you say "push".
+
+Mark each one as you go: **Result: ☐ Pass ☐ Fix needed**.
+
+## What each side covers
+
+**You test the real thing**: your real logins, your real ad accounts, real emails arriving in real inboxes, and the scheduled runs. Only merismos.io can do these, because the ad platforms only send logins back to merismos.io.
+
+**I test what's hard to make happen for real**: a second business trying to see the first one's data, 4% of emails bouncing, 50 sends of each version, a reply in every category at once, a booking, a token that expired. I do these with a local copy of Merismos and a local database. For Instantly, Cal.com, Apollo and the ad platforms I use stand-ins on this computer that answer exactly like the real services. So nothing I do sends real email or touches your ad accounts. The AI steps I run for real with the Grok key, at a few cents each. Emails I send locally go to Resend's test address, not to people.
+
+## Costs while testing
+
+- AI steps: a few cents each, at most about 40 cents (Content). Both of us use the same xAI account.
+- Apollo: about one credit per email found (test 22, optional).
+- Instantly, Cal.com and HubSpot: nothing extra.
+- Ad platforms: only what your test campaigns spend anyway. Use a small or test campaign.
 
 ---
 
-## 0. The deploy
+## The key parts of Merismos
 
-| Do | You should see |
-|---|---|
-| Push, wait for the Vercel deploy to finish | The deploy passes. It applies database update 0008 first; if that failed, the deploy would fail too |
-| Open **Agent** in the menu | The Agent page, with no "the database needs an update" notice |
-
-## 1. Getting in
-
-| Do | You should see |
-|---|---|
-| Add a tester's email to `ALLOWED_EMAILS` in Vercel, redeploy | They can create an account. Anyone not on the list can't |
-| Sign out (bottom of the menu), sign back in | You land on Home. Home shows a line about the agent |
-
-## 2. Your business
-
-The emails and answers only state facts you approved, so do this first.
-
-| Do | You should see |
-|---|---|
-| **Your business**: approve 5 to 10 facts | They show as approved. Anything you don't approve is never stated in an email |
-
-## 3. Email from Merismos itself
-
-| Do | You should see |
-|---|---|
-| **Weekly summary**: add your email as a destination, send a test | It arrives from your `updates.merismos.io` address |
-
-The agent's daily email and the connection alerts use the same sender.
-
-## 4. The agent, with nothing connected
-
-| Do | You should see |
-|---|---|
-| **Agent → Run now** | "Finished. Nothing new needed doing." and a hint to connect ads or Instantly |
-| **Stop the agent**, then **Turn it on** | The status changes each time; while stopped, Run now is replaced by Turn it on |
-| Switch a rule between Off / Ask me / On its own, reload | The choice is kept |
-
-## 5. Ads, one platform at a time
-
-Use a small or test campaign. "Ask me" is the default for every ad rule, so nothing changes without your yes.
-
-| Do | You should see |
-|---|---|
-| **Ads**: connect Facebook (you), pick the account | Campaigns, numbers and a decision per campaign |
-| **Agent → Run now** | Any "Pause", "Give it more", "Turn back on" or "New wording" decision appears under **Waiting for you**, with its reasons |
-| **No, dismiss** on one | It disappears; Run now again doesn't bring it back (quiet for 7 days) |
-| **Yes** on a pause, on a test campaign | It's paused on Facebook within seconds; the task moves to **Done lately**; the audit log says "by you" |
-| Approve a change on the **Ads** page instead | The matching task in Waiting for you is closed |
-| Optional: set **Pause campaigns that waste money** to On its own | On the next run, a qualifying campaign is paused by itself (at most 3 a day) and listed as "on its own" |
-
-Repeat for **Google** (with an account on the Google test-user list), then **TikTok** and **X** once approved.
-
-## 6. Outreach: set up
-
-| Do | You should see |
-|---|---|
-| Paste your **Instantly** API key (scope all:all) | Your mailboxes, with warm-up scores |
-| Optional: paste an **Apollo** key | "Find people" works |
-| Paste a **Cal.com** API key (Settings → Security → API keys; starts `cal_`) | Cal.com shows Connected |
-| Optional: connect **HubSpot** (on Ads) | Step 3 of a new campaign shows "Checked against HubSpot when you start" |
-| Fill in your name, postal address and booking link (step 3) | Every email shows them underneath, with the opt-out line |
-
-## 7. Outreach: a test campaign to your own inboxes
-
-Use 5 inboxes you control, **each on a different domain** (Gmail, Outlook, Yahoo, a work address). Not your workspace's own domain: those are left out on purpose.
-
-| Do | You should see |
-|---|---|
-| Step 1, **Paste my own list**: the 5 addresses with first names | 5 people on the list |
-| If one of them is a customer in HubSpot | At start, the message says 1 was left out because of HubSpot |
-| Step 2, **Write my emails** | 3 emails from approved facts; anything unapproved is flagged |
-| **Test a version B** | A second first email with a different subject and opening |
-| Step 3: one mailbox, 10 a day, tick the box, **Start sending** (a weekday, 9 to 5 in the chosen time zone) | "Sending has started". In Instantly the campaign shows two variants on step 1 |
-| Wait for the first emails | Version A or B arrives in each inbox, with your name, address and the opt-out line |
-
-## 8. Replies and the agent
-
-Reply from each test inbox:
-
-| Inbox | Reply with | You should see |
+| # | Part | What it does |
 |---|---|---|
-| 1 | "Sounds good, can we talk Thursday?" | **Agent → Waiting for you**: "Interested" with a draft offering your booking link |
-| 2 | "How much does it cost?" | "Has a question" with a draft that only uses approved facts |
-| 3 | "Not now, try me on <a date 2 days from now>" | A "Not now" answer to send, plus that date under **Coming up** |
-| 4 | "Please remove me" | Added to the do-not-email list and Instantly's block list; nothing waiting for them |
-| 5 | Turn on an out-of-office reply | Sorted as out of office; nothing to answer |
+| **A** | **Foundations** | |
+| 1 | The deploy | Database updates apply themselves; the scheduled jobs are protected |
+| 2 | Landing page and early access | One-screen homepage, waiting list, privacy and terms pages |
+| 3 | Accounts and businesses | Sign in, sign out, who may sign up, several businesses in one account, each walled off |
+| **B** | **The six steps** | |
+| 4 | Your business | Reads the website (or four questions) and writes a profile |
+| 5 | Approving facts | Only facts you approve are ever stated |
+| 6 | Customers | What customers love and dislike, from reviews and notes |
+| 7 | Competitors | Finds the right competitors and the angles they leave open |
+| 8 | AI search | How often AI assistants name you, and who they name instead |
+| 9 | Website check | Are the tracking tags on your site sound |
+| 10 | Weekly summary | One report every Monday, to email, Slack, Teams or Google Chat |
+| 11 | Home | The next step, and the last 30 days in pictures |
+| **C** | **Ads** | |
+| 12 | Connect Facebook & Instagram | Your own login, your own ad account |
+| 13 | Connect Google Ads | Including manager accounts |
+| 14 | Connect TikTok | |
+| 15 | Connect X | |
+| 16 | Numbers and decisions | Spend, results, cost per result, and one decision per campaign |
+| 17 | New ad wording | Replacement ads for tired campaigns, new ad ideas |
+| 18 | Approved changes | Pause, turn on and budget changes, only after "Yes, do it" |
+| 19 | HubSpot | Ad spend per new customer, from won deals |
+| 20 | Daily connection check | An email when a connection stops working or is about to |
+| **D** | **Outreach** | |
+| 21 | Connect Instantly, Apollo and Cal.com | Your own accounts, by key |
+| 22 | Who to email | Find people, paste a list, do-not-email list |
+| 23 | Writing the emails | Three emails from approved facts, plus a version B |
+| 24 | Checks and start sending | The checklist, the HubSpot check, then "Yes, start sending" |
+| 25 | Campaign numbers | Emailed, replied, bounced, a decision, pause and resume |
+| 26 | Replies | Sorted replies, a draft answer for each, stop requests honoured |
+| 27 | Meetings | Who booked, from Cal.com |
+| **E** | **The agent** | |
+| 28 | Agent controls | Run now, Stop the agent, the rules |
+| 29 | Replies on its own | Reads replies and drafts or sends answers |
+| 30 | Follow-ups on the day asked | "Try me in March" gets an email in March |
+| 31 | Ads tasks | Each ad decision becomes a task; limits on what it does alone |
+| 32 | Mailbox protection | Pauses a campaign that's hurting your mailboxes |
+| 33 | The daily email | One email when there's something new |
+| **F** | **Growth** | |
+| 34 | Content | What's trending in your market, and a week of posts |
+| 35 | Best-seller plan | Eight readiness checks and a plan |
+| 36 | Help and the test calculator | Plain answers; is my A/B test big enough |
+| **G** | **Trust** | |
+| 37 | Limits, costs and the audit log | Costs shown first, 40 runs a day, every change recorded |
 
-How the replies get read: **Run now**, or open Agent or Outreach (replies older than 30 minutes are read in the background; reload after a minute), or wait for 08:00 / 15:00 UTC.
+---
 
-| Then | You should see |
-|---|---|
-| Edit draft 1, **Send** → **Yes** | It arrives in inbox 1 in the same thread, from the sending mailbox |
-| Set **Answer questions** to On its own; reply with another question from inbox 2 | On the next read, it's answered by itself and listed as "on its own" |
-| From inbox 1, book through your Cal.com link | On the next run: the campaign shows **Meetings 1**, and anything waiting for inbox 1 is closed |
-| Wait for the date you gave in inbox 3 | That morning a follow-up draft appears in Waiting for you (or is sent, if that rule is On its own) |
-| Inboxes that didn't reply | Get follow-up 1 after the days you set; inboxes that replied get nothing more |
-| Start a second campaign including inbox 4 | Inbox 4 is left out before anything is sent |
+## A. Foundations
 
-## 9. The daily email and the stop button
+### 1. The deploy
 
-| Do | You should see |
-|---|---|
-| After a scheduled run with something new | One email to owners and editors: waiting, done, couldn't do. Same problems aren't emailed twice |
-| **Stop the agent** | No replies read, nothing sent or changed on the next schedule. Instantly campaigns keep sending: pause them on Outreach |
+*Needs: you say "push", so merismos.io has the 14 December work.*
 
-## Hard to test on purpose
+**You**
+1. Watch the deploy in Vercel until it says Ready.
+2. Open merismos.io/agent.
+3. Open merismos.io/api/cron/daily in a private window.
 
-- **Pausing a campaign that hurts the mailboxes** needs 30 emails and more than 3% bounced or 2% asked to stop. The rule is covered by automated tests.
-- **Version A vs B leader** needs 50 sends of each.
-- **Budget raises on their own** need a campaign with 3+ results at 70% of your average cost, and wait 3 days between raises.
+**Me**
+- Run all automated checks, the type check and a production build.
+- Apply every database update to an empty local database, twice, the way the deploy does.
+
+**Pass when**
+- The deploy is Ready. A failed database update would have stopped it.
+- The Agent page opens with no "the database needs an update" notice.
+- The cron address answers "Unauthorized". Only Vercel's scheduler can run it.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 2. Landing page and early access
+
+**You**
+1. Open merismos.io signed out, on a laptop and on a phone.
+2. Enter an email you own in the early-access box.
+3. Open Privacy and Terms from the footer, then **Delete your data** at the bottom of either page.
+
+**Me**
+- The same on the local copy, at phone and laptop widths.
+- Check the request is saved and that no one signed out can read the list.
+
+**Pass when**
+- One screen, nothing cut off or scrolling sideways on the phone.
+- "Get early access" thanks you, and the notification reaches your contact address.
+- All three legal pages open and name your company.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 3. Accounts and businesses
+
+**You**
+1. In Vercel, add a second email of yours to `ALLOWED_EMAILS` and redeploy.
+2. Create an account with it in a private window.
+3. Try to create one with an email that isn't on the list.
+4. Sign out with the button at the bottom of the menu, and sign back in with your main account.
+5. Press your business name at the top of the menu → **Add a business**. Type a test name → **Add business**.
+6. Switch back and forth between the two from the same place, on Home, Ads and Outreach.
+7. In the test business: **Business settings and people** → rename it, then invite your second email as an Editor.
+8. Open the invite email with the second account, press **Join**. Then, as the owner, make them an Owner, then an Editor again, then **Remove** them.
+9. **Remove this business** on the test business: type its name, confirm.
+
+**Me**
+- Invites: a link used by the wrong email, an expired link, a cancelled link, an editor trying owner actions, and the last owner trying to leave. Each must be refused.
+- Make two people locally, one with two businesses. Try, as each, to read and change the other's facts, campaigns, connections and agent tasks, both through the app and straight against the database.
+- Switch business while a platform sign-in is open in another tab, and check the connection lands where Connect was pressed.
+
+**Pass when**
+- The listed email gets in and lands on Home. The other is refused.
+- The second account starts empty, with none of your first account's data.
+- **Add business** opens step 1 for the new business, and it starts empty.
+- Switching shows each business's own data, and nothing typed in one shows up in the other.
+- The invite arrives; joining opens the test business for the second account; after **Remove** it's gone from their list.
+- Removing the test business takes you back to your main business, and it's gone from the list.
+- Locally, every attempt to see or change someone else's business is refused.
+
+Result: ☐ Pass ☐ Fix needed
+
+---
+
+## B. The six steps
+
+### 4. Your business
+
+**You**
+1. Step 1: type your website, press **Read my website**. It takes about a minute.
+2. Read the profile. If something's wrong, fix it and press **Looks right, save it**.
+
+**Me**
+- Read two websites (one small, one large), plus one business with no website through **No website? Answer a few questions**.
+- Check every quote against the page it came from.
+
+**Pass when**
+- The profile describes your business correctly: what it sells, who buys it and how it's sold.
+- Every fact shows the page and the exact quote it came from.
+- Locally: every quote is really on its page, and the no-website path works.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 5. Approving facts
+
+*Needs: 4.*
+
+**You**
+1. **Your business**: approve 5 to 10 facts that are true. Mark one as **Not true**.
+2. Reload the page.
+
+**Me**
+- Write an email, an ad and a plan with one fact left unapproved. Check that fact is never stated, or is flagged.
+
+**Pass when**
+- Approved facts stay approved after the reload. "Not true" is gone from what can be used.
+- Locally, nothing unapproved is stated without a flag.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 6. Customers
+
+**You**
+1. Step 2: upload a review export (CSV or text), or paste a few customer notes.
+2. Press **Find what customers say**.
+
+**Me**
+- Run it on a review file with a planted fake quote, and check the fake quote is dropped.
+
+**Pass when**
+- Top reasons to buy and top complaints, each with how many mention it.
+- Quotes are word for word from what you gave.
+- Lines for ads use the customers' own words.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 7. Competitors
+
+**You**
+1. Step 3: **Find competitors**. Set where they sell to your country and the size to about your size.
+2. Tick two, add one by name, press **Compare with my business**.
+
+**Me**
+- The same for a test business, with each filter changed in turn.
+- Check every quote is on the competitor's own site.
+
+**Pass when**
+- Up to eight competitors that make sense, each with a reason.
+- For each: how they describe themselves, pricing, strengths and what they don't say.
+- **How you can stand out** gives angles you could really use.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 8. AI search
+
+**You**
+1. Step 4: press **Write questions for me**, edit one, then run the check. The cost shows before you start.
+
+**Me**
+- Run it for a business that AI knows well and one it doesn't. Check the two results differ the way they should.
+
+**Pass when**
+- How often you were named, who was named instead, and the websites the answers relied on.
+- The questions where you were missing are listed.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 9. Website check
+
+**You**
+1. Step 5: **Check my website**.
+
+**Me**
+- Check a site with Google tag and Meta pixel, one with a pixel added twice, and one with none.
+
+**Pass when**
+- What's in place, what's missing and what's duplicated, most serious first.
+- It matches what you know is on your site.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 10. Weekly summary
+
+**You**
+1. Step 6: add your email as a destination. Add Slack, Teams or Google Chat too if you use one.
+2. **Send a test**.
+3. **Write it and send it**.
+
+**Me**
+- Write a summary with every source filled in, and with nothing connected. Check neither breaks.
+
+**Pass when**
+- The test arrives from your updates.merismos.io address, and in Slack, Teams or Google Chat if added.
+- The summary covers AI search, customers, competitors, ads, sales, tracking and one thing to try.
+- Your Monday run arrives at about 08:00 UTC, which you see next Monday.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 11. Home
+
+**You**
+1. Open Home.
+2. Hover the daily chart, and press **Show the numbers**.
+3. Look at it on a phone.
+
+**Me**
+- Check Home with nothing done, with half the steps done and with everything done, at phone and laptop widths.
+
+**Pass when**
+- The red banner shows the next unfinished step.
+- Before ads are connected, the numbers are clearly labelled as examples.
+- The chart, tiles and table agree with each other.
+
+Result: ☐ Pass ☐ Fix needed
+
+---
+
+## C. Ads
+
+For tests 12 to 15, use a small or test campaign. Google needs your sign-in email on the Google test-user list. TikTok and X need their approvals first. Skip a platform until it's ready and come back to it.
+
+### 12. Connect Facebook & Instagram
+
+**You**
+1. **Ads** → the Facebook & Instagram box → **Connect**.
+2. Sign in, pick the ad account and come back.
+3. Then **Disconnect**, and connect again.
+
+**Me**
+- Check the sign-in link the app builds: the right app, permissions and return address.
+- Against the stand-in, check an expired login and a removed ad account each show plainly.
+
+**Pass when**
+- The box says Connected. Campaigns and numbers show.
+- The Spent tile splits Facebook and Instagram.
+- Disconnect removes it at once, and connecting again works.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 13. Connect Google Ads
+
+**You**
+- The same as 12, with the Google Ads box. If you use a manager account, pick an account under it.
+
+**Me**
+- The same checks, including a manager account and a Google account with no ads access.
+
+**Pass when**
+- Connected, with numbers.
+- An account with no ads access gets a plain reason, not "expired".
+
+Result: ☐ Pass ☐ Fix needed
+
+### 14. Connect TikTok
+
+**You**
+- The same as 12, with the TikTok box.
+
+**Me**
+- The same checks against the TikTok stand-in.
+
+**Pass when**
+- Connected, with numbers.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 15. Connect X
+
+**You**
+- The same as 12, with the X box.
+
+**Me**
+- The same checks against the X stand-in. X sends numbers in 7-day pieces, so I check 30 days add up.
+
+**Pass when**
+- Connected, with numbers.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 16. Numbers and decisions
+
+*Needs: at least one of 12 to 15.*
+
+**You**
+1. Compare spend, results and cost per result for two campaigns with the platform's own Ads Manager, for the same 30 days.
+2. Read each campaign's decision and its reasons.
+
+**Me**
+- Give the stand-in a campaign that fits each decision: Pause, Revise, Give it more, Keep going, Too early, Paused. Check each gets the right one and true reasons.
+
+**Pass when**
+- The numbers match Ads Manager. Small timezone differences on the last day are fine.
+- Every reason is true when you check it.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 17. New ad wording
+
+**You**
+1. On a campaign marked Revise, press **Write new versions**. If none is marked Revise, use **New ad ideas** at the bottom.
+2. Copy one.
+
+**Me**
+- The same for each platform's format, and check the length limits: Google 30 and 90 characters, X post length.
+
+**Pass when**
+- Six versions in the right shape for the platform.
+- They use only approved facts.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 18. Approved changes
+
+**You**
+1. On a test campaign: **Pause this campaign** → **Yes, do it**. Check Ads Manager.
+2. **Turn back on** → **Yes, do it**.
+3. **Change budget** by a small amount.
+
+**Me**
+- Try a budget change of more than half, and a campaign from another account. Both must be refused.
+- Check each change is in the audit log.
+
+**Pass when**
+- Each change shows in Ads Manager within seconds.
+- Nothing happens until **Yes, do it**.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 19. HubSpot
+
+**You**
+1. **Ads** → **Connect HubSpot**, and sign in.
+
+**Me**
+- Check with no deals, and with won deals.
+
+**Pass when**
+- HubSpot shows Connected.
+- With won deals, the fourth tile becomes **Ad spend per new customer**.
+- Nothing in HubSpot changes.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 20. Daily connection check
+
+**You**
+1. The morning after you connect, look at the Ads boxes.
+2. Optional: remove Merismos from your Facebook business integrations, and wait a morning.
+
+**Me**
+- Against the stand-ins, break each platform's login in turn.
+- Check one email per new problem, none for a problem already reported, and a warning 10 days before a Facebook login ends.
+
+**Pass when**
+- A healthy connection stays quiet.
+- A broken one shows **Stopped working** on Ads, and you get one email about it.
+
+Result: ☐ Pass ☐ Fix needed
+
+---
+
+## D. Outreach
+
+For tests 22 to 27 use 5 inboxes you control, **each on a different domain**: Gmail, Outlook, Yahoo, a work address and one more. Don't use your workspace's own domain; it's left out on purpose.
+
+### 21. Connect Instantly, Apollo and Cal.com
+
+**You**
+1. **Outreach**: paste your Instantly API key (scope all:all).
+2. Optional: paste an Apollo key.
+3. Paste a Cal.com key. It's under Settings → Security in Cal.com and starts `cal_`.
+
+**Me**
+- The same against the stand-ins, plus a wrong key, an expired key and a mailbox with paused warm-up.
+
+**Pass when**
+- Your mailboxes show with warm-up scores. Any that can't send say why.
+- Apollo and Cal.com show Connected.
+- A wrong key gets a plain message.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 22. Who to email
+
+**You**
+1. **New campaign** → **Paste my own list**: your 5 test addresses, one per line, with first names.
+2. Add a repeat of one, and an address at your own domain.
+3. Optional, with Apollo: **Find people**, tick two, **Get emails**.
+
+**Me**
+- Paste 500 people in CSV form with mistakes in it. Check repeats, your own domain and anyone on the do-not-email list are removed.
+- Reload part way and check nothing is lost.
+
+**Pass when**
+- 5 people on the list. The repeat and your own domain are gone.
+- With Apollo, only people with verified emails show.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 23. Writing the emails
+
+**You**
+1. **Write my emails**.
+2. **Test a version B**.
+3. Edit one line in each.
+
+**Me**
+- Plant a placeholder Instantly can't fill and an unapproved fact. Check both are flagged.
+- Check a half-written version B blocks starting.
+
+**Pass when**
+- Three short emails and a version B with a different subject and opening.
+- Your name, postal address and the opt-out line are under each email.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 24. Checks and start sending
+
+*Needs: 21 to 23. If HubSpot is connected, make one test address a customer in HubSpot first.*
+
+**You**
+1. Pick one mailbox, 10 a day, your time zone. Tick the permission box.
+2. **Check and start** → **Start sending** → **Yes, start sending**. Do this on a weekday, between 9 and 5 in that time zone.
+3. In Instantly, open the new campaign.
+
+**Me**
+- Start against the stand-in with every check failing in turn, and check each one blocks.
+- Check what Instantly receives: the schedule is Monday to Friday, both versions are there, and tracking is off.
+
+**Pass when**
+- "Sending has started". If you set up a HubSpot customer, it says 1 was left out because of HubSpot.
+- In Instantly: Monday to Friday, 9 to 5, two variants on step 1, open and click tracking off.
+- During the sending hours, version A or B arrives in each inbox, with your name, address and opt-out line underneath.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 25. Campaign numbers
+
+**You**
+1. Compare the campaign's emailed count with Instantly's.
+2. **Pause** → confirm, then **Resume**.
+3. **Pause all sending**, then resume.
+
+**Me**
+- Feed the stand-in each situation: too early, over 3% bounced, over 2% asked to stop, under 1% replies, 5% or more replies, Instantly stopped it. Check the line Merismos shows for each.
+
+**Pass when**
+- The numbers match Instantly.
+- Pause and resume show in Instantly too.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 26. Replies
+
+*Needs: 24. Leave the agent rules on Ask me for this test.*
+
+**You**
+1. Reply from the test inboxes:
+   - **Inbox 1:** "Sounds good, can we talk Thursday?"
+   - **Inbox 2:** "How much does it cost?"
+   - **Inbox 3:** "Not now, try me on" a date 2 days from now.
+   - **Inbox 4:** "Please remove me"
+   - **Inbox 5:** an out-of-office reply.
+2. A few minutes later, press **Check for new replies** on the campaign.
+3. Edit the answer to inbox 1 and **Send this answer**.
+
+**Me**
+- All seven reply kinds at once against the stand-in, including a reply in another language and a long thread.
+- Check a stop request goes on the do-not-email list and Instantly's block list.
+
+**Pass when**
+- Each reply is sorted right: inbox 1 Interested, 2 Has a question, 3 Not now, 4 Asked to stop, 5 Out of office.
+- Inbox 1 gets your answer in the same thread.
+- Inbox 4 is on the do-not-email list.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 27. Meetings
+
+*Needs: 21 (Cal.com) and 24.*
+
+**You**
+1. From inbox 1, book a meeting through your Cal.com link.
+2. Press **Run now** on the Agent page, or wait for the next scheduled run.
+
+**Me**
+- Bookings from people not emailed, cancelled bookings, and bookings from before the campaign. None should count.
+
+**Pass when**
+- The campaign shows **Meetings 1** and who booked.
+- Anything waiting for inbox 1 is closed.
+
+Result: ☐ Pass ☐ Fix needed
+
+---
+
+## E. The agent
+
+### 28. Agent controls
+
+**You**
+1. **Agent** → **Run now**.
+2. **Stop the agent**, then **Turn it on**.
+3. Switch one rule between Off, Ask me and On its own, and reload.
+
+**Me**
+- Press Run now twice at once and check only one run happens.
+- Check a stopped agent does nothing on a scheduled run.
+
+**Pass when**
+- The run finishes and says what it did.
+- The status changes each time. While stopped, Run now is replaced by Turn it on.
+- The rule keeps its setting after the reload.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 29. Replies on its own
+
+*Needs: 26.*
+
+**You**
+1. Set **Answer questions** to On its own.
+2. Ask another question from inbox 2.
+3. Open the Agent page, and reload after a minute.
+
+**Me**
+- 25 questions in one day. Check it sends 20 on its own and asks you about the rest.
+- Check nothing is sent twice when two runs overlap.
+
+**Pass when**
+- The answer arrives in inbox 2 by itself.
+- It shows in **Done lately** as sent on its own.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 30. Follow-ups on the day asked
+
+*Needs: 26, inbox 3.*
+
+**You**
+1. Check the date from inbox 3 shows under **Coming up** on the Agent page.
+2. On that morning, look under **Waiting for you**.
+
+**Me**
+- Dates in many forms ("March", "after the holidays", a date in the past, nothing at all). Check each lands on a sensible day.
+- Check someone who asked to stop in the meantime gets nothing.
+
+**Pass when**
+- On the day, a follow-up draft is waiting for you, or it's sent if that rule is On its own.
+- **Don't follow up** removes it.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 31. Ads tasks
+
+*Needs: 16.*
+
+**You**
+1. **Run now**. Look at **Waiting for you** for Pause, Give it more, Turn back on or New wording.
+2. **No, dismiss** one, then **Run now** again.
+3. On a test campaign, press **Yes** on one.
+
+**Me**
+- Four pauses and three raises suggested in one day, with both rules On its own. Check it does 3 and 2 and asks about the rest.
+- Check a raise twice in 3 days is refused, and a dismissed task stays quiet for a week.
+
+**Pass when**
+- Each task has its reasons.
+- A dismissed one doesn't come back.
+- **Yes** makes the change in Ads Manager and moves the task to **Done lately**.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 32. Mailbox protection
+
+Hard to cause for real: it needs 30 emails sent with more than 3% bounced, or more than 2% asking to stop.
+
+**You**
+- Nothing to do. If it ever happens, you'll see it in **Done lately** and in the daily email.
+
+**Me**
+- Push a stand-in campaign over each limit. Check it's paused in "Instantly", the task says why, and it's not paused twice.
+
+**Pass when**
+- Locally, both limits pause the campaign, and nothing below them does.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 33. The daily email
+
+**You**
+- After a scheduled run that found something new, check your inbox.
+
+**Me**
+- Runs with nothing new, with new things, and with the same problem two days running. Check there's an email only when something's new.
+
+**Pass when**
+- One email to owners and editors, listing what's waiting, what it did and what it couldn't do.
+- The button opens the Agent page.
+
+Result: ☐ Pass ☐ Fix needed
+
+---
+
+## F. Growth
+
+### 34. Content
+
+**You**
+1. **Content**: pick two competitors and two places to look, last 30 days.
+2. Press **Find what's working and make my content**.
+3. Open three of the links.
+
+**Me**
+- Check every link was really returned by the search, and that the posts are recent.
+
+**Pass when**
+- Trending posts and competitor posts, each with why.
+- **Your piece for this week**, and five to seven pieces around it with a posting plan.
+- The links open real, recent posts.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 35. Best-seller plan
+
+**You**
+1. **Best-seller**: read the eight readiness checks.
+2. **Write my plan**.
+3. Press one of the "This week" buttons.
+
+**Me**
+- The plan for a business with only step 1 done and one with everything done. Check the second is clearly sharper.
+
+**Pass when**
+- The checks match what you've done.
+- The plan only states approved facts, and each button opens the right page.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 36. Help and the test calculator
+
+**You**
+1. Open **Help** and read two answers.
+2. Open the test calculator: 500 visitors a day, 2% sign up, hoping for 20% better.
+
+**Me**
+- Check the calculator against a standard sample-size formula for a range of inputs.
+
+**Pass when**
+- The answers are clear and current.
+- The calculator gives a number of days to run and a plain verdict.
+
+Result: ☐ Pass ☐ Fix needed
+
+---
+
+## G. Trust
+
+### 37. Limits, costs and the audit log
+
+**You**
+1. Before any paid step, check the time and cost are shown before you press it.
+2. Look at the costs of the runs you did today.
+
+**Me**
+- Run 41 research jobs in one day for one business. Check the 41st is refused with a plain message.
+- Check every change from tests 18, 24, 25, 26, 29 and 31 is in the audit log, with who did it: you or the agent.
+- Check a disconnected platform's stored login is really gone.
+
+**Pass when**
+- The cost shows first every time.
+- Locally, the limit and the audit log hold.
+
+Result: ☐ Pass ☐ Fix needed
+
+---
+
+## Not testable yet
+
+- **LinkedIn and Microsoft ads**: not built; they wait on platform approvals.
+- **Adding interested people to HubSpot**: not built; it needs HubSpot write access and a new app review.
+- **Customers outside your test lists on Facebook, Google, TikTok and X**: waits on each platform's app approval.

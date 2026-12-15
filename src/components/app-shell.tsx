@@ -5,16 +5,13 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { signOut } from "@/app/actions/auth";
+import { BusinessSwitcher, type SwitcherBusiness } from "@/components/business-switcher";
 import { Icon, type IconName } from "@/components/icon";
 import { Logo } from "@/components/logo";
+import { initials } from "@/lib/business";
 import { STEPS, type Progress } from "@/lib/steps";
 
-export type ShellAccount = { email: string; workspaceName: string | null; setupNeeded: boolean };
-
-function initials(text: string): string {
-  const words = text.replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean);
-  return ((words[0]?.[0] ?? "M") + (words[1]?.[0] ?? words[0]?.[1] ?? "")).toUpperCase();
-}
+export type ShellAccount = { email: string; workspaceName: string | null; setupNeeded: boolean; businesses: SwitcherBusiness[]; currentId: string | null };
 
 export function AppShell({
   children,
@@ -42,12 +39,16 @@ export function AppShell({
           <Icon name="x" />
         </button>
       </div>
-      <div className="workspace-name">
-        <span className="workspace-monogram">{initials(workspaceName)}</span>
-        <span className="workspace-copy">
-          <strong>{workspaceName}</strong>
-        </span>
-      </div>
+      {account && !account.setupNeeded && account.businesses.length > 0 ? (
+        <BusinessSwitcher businesses={account.businesses} currentId={account.currentId} onDone={close} />
+      ) : (
+        <div className="workspace-name">
+          <span className="workspace-monogram">{initials(workspaceName)}</span>
+          <span className="workspace-copy">
+            <strong>{workspaceName}</strong>
+          </span>
+        </div>
+      )}
       <nav className="main-nav" aria-label="Main menu">
         <NavLink href="/" label="Home" icon="gauge" active={pathname === "/"} close={close} />
         {STEPS.map((step) => {

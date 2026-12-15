@@ -9,8 +9,12 @@ import { callbackUrl } from "./redirect.ts";
  * who started it (the OAuth "state"), plus the redirect address used.
  */
 
-/** `secret` is only used by X (OAuth 1.0a), which pairs its request token with a secret. */
-type Pending = { state: string; redirectUri: string; secret?: string };
+/**
+ * `secret` is only used by X (OAuth 1.0a), which pairs its request token with a secret.
+ * `business` is where Connect was pressed, so the connection lands there even if
+ * the person switches business while signing in on the platform.
+ */
+type Pending = { state: string; redirectUri: string; business?: string; secret?: string };
 
 const cookieName = (platform: ConnectionPlatform) => `merismos_oauth_${platform}`;
 
@@ -37,10 +41,10 @@ export function requestOrigin(request: Request): string {
   return `${proto}://${host}`;
 }
 
-export async function startPending(platform: ConnectionPlatform, redirectUri: string, preset?: { state: string; secret: string }): Promise<string> {
+export async function startPending(platform: ConnectionPlatform, redirectUri: string, business: string, preset?: { state: string; secret: string }): Promise<string> {
   const state = preset?.state ?? randomBytes(24).toString("base64url");
   const store = await cookies();
-  store.set(cookieName(platform), JSON.stringify({ state, redirectUri, ...(preset ? { secret: preset.secret } : {}) } satisfies Pending), {
+  store.set(cookieName(platform), JSON.stringify({ state, redirectUri, business, ...(preset ? { secret: preset.secret } : {}) } satisfies Pending), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

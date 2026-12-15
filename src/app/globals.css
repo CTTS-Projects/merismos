@@ -5876,3 +5876,136 @@ a.platform-tile-name:focus-visible { outline: none; }
 .agent-strip small { color: var(--ink-3); font-size: 14px; }
 .rule-row .mode-picker { justify-self: start; }
 @media (min-width: 761px) { .rule-row .mode-picker { justify-self: end; } }
+
+/* Business switcher (15 Dec 2026): the business name at the top of the menu */
+.business-switch { display: grid; flex: 0 0 auto; gap: 0; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.business-current {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--inverse-line);
+  border-radius: var(--radius);
+  color: var(--on-inverse);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 10px;
+  padding: 6px 8px 6px 6px;
+  text-align: left;
+  transition: background 150ms ease;
+  width: 100%;
+}
+.business-current:hover,
+.business-current[aria-expanded="true"] { background: var(--sidebar-hover); }
+.business-current[aria-expanded="true"] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.business-current > svg { color: var(--on-inverse-3); flex: 0 0 auto; transition: transform 150ms ease; }
+.business-current[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.business-current .workspace-copy small { color: var(--on-inverse-3); font-size: 13px; }
+.business-menu {
+  border: 1px solid var(--inverse-line);
+  border-radius: 0 0 var(--radius) var(--radius);
+  border-top: 0;
+  display: grid;
+  gap: 2px;
+  max-height: 50vh;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 6px;
+}
+.business-menu ul { display: grid; gap: 2px; grid-template-columns: minmax(0, 1fr); list-style: none; margin: 0; padding: 0; }
+.business-option {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--on-inverse-2);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 14px;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 8px;
+  text-align: left;
+  width: 100%;
+}
+.business-option:hover:not(:disabled) { background: var(--sidebar-hover); color: var(--on-inverse); }
+.business-option:disabled { cursor: default; }
+.business-option[aria-current="true"] { color: var(--on-inverse); font-weight: 600; }
+.business-option > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.business-option > svg { color: var(--accent-on-inverse); flex: 0 0 auto; }
+.business-option > small { color: var(--on-inverse-3); font-size: 13px; }
+.business-new { border-top: 1px solid var(--inverse-line); border-radius: 0; color: var(--on-inverse); margin-top: 4px; padding-top: 10px; }
+.business-new > svg { color: var(--on-inverse); }
+.business-add { border-top: 1px solid var(--inverse-line); display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 4px; padding: 10px 4px 4px; }
+.business-add label { color: var(--on-inverse-2); font-size: 13px; }
+.business-add input {
+  background: transparent;
+  border: 1px solid var(--inverse-line);
+  border-radius: var(--radius);
+  color: var(--on-inverse);
+  font: inherit;
+  font-size: 14px;
+  height: 36px;
+  padding: 0 10px;
+  width: 100%;
+}
+.business-add input:focus { border-color: var(--accent-on-inverse); outline: none; }
+.business-add-actions { display: flex; gap: 8px; min-width: 0; }
+.business-add-go,
+.business-add-cancel {
+  border-radius: var(--radius);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  height: 34px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.business-add-go { background: var(--accent); border: 1px solid var(--accent); color: #fff; flex: 1; }
+.business-add-go:disabled { cursor: default; opacity: 0.7; }
+.business-add-cancel { background: transparent; border: 1px solid var(--inverse-line); color: var(--on-inverse-2); font-weight: 500; }
+.business-add-cancel:hover { color: var(--on-inverse); }
+.business-error { color: var(--accent-on-inverse); font-size: 13px; margin: 0; }
+.business-note { color: var(--on-inverse-3); font-size: 13px; margin: 4px 2px 0; }
+
+/* Business settings (15 Dec 2026) */
+.business-page { display: grid; gap: 16px; }
+.business-page .card > :not(.card-header) { margin: 16px 20px 0; }
+.business-page .card > :last-child:not(.card-header) { margin-bottom: 20px; }
+.business-name-form { align-items: end; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) auto; }
+.business-name-form .field { margin: 0; }
+.people-list { display: grid; list-style: none; margin: 0; padding: 0; }
+.person-row {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 4px 16px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 12px 14px;
+}
+.person-row:first-child { border-top: 0; }
+.person-email { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.person-email em { color: var(--ink-3); font-style: normal; font-weight: 500; }
+.person-role { color: var(--ink-3); font-size: 14px; grid-column: 1; }
+.person-actions { display: flex; gap: 14px; grid-column: 2; grid-row: 1 / span 2; justify-content: flex-end; }
+.person-confirm { display: grid; gap: 8px; grid-column: 1 / -1; }
+.invite-form { border-top: 1px solid var(--line); display: grid; gap: 10px; padding-top: 16px; }
+.invite-form h3, .invites-heading { font-size: 16px; margin: 0; }
+.invites-heading { margin-top: 6px; }
+.invite-fields { align-items: end; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) auto auto; }
+.invite-fields .field { margin: 0; }
+.invite-role { border: 0; display: flex; gap: 14px; margin: 0; padding: 0 0 10px; }
+.invite-role legend { color: var(--ink-2); float: left; font-size: 14px; margin-right: 4px; padding: 0; }
+.invite-role label { align-items: center; display: inline-flex; gap: 6px; font-size: 15px; }
+.invite-link { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.invite-link code { background: var(--sunken); font-size: 13px; overflow-wrap: anywhere; padding: 6px 8px; }
+.remove-business .field { margin: 0; max-width: 420px; }
+.remove-business > .button { justify-self: start; }
+@media (max-width: 760px) {
+  .business-name-form, .invite-fields { grid-template-columns: minmax(0, 1fr); }
+  .business-name-form .button, .invite-fields .button { justify-self: start; }
+  .person-row { grid-template-columns: minmax(0, 1fr); }
+  .person-actions { grid-column: 1; grid-row: auto; justify-content: flex-start; }
+}
+.business-settings-link { color: var(--on-inverse-2); text-decoration: none; }
