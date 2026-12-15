@@ -7,6 +7,17 @@ import { HubSpotError } from "./hubspot";
  */
 
 export const HUBSPOT_SCOPES = ["oauth", "crm.objects.contacts.read", "crm.objects.deals.read", "crm.schemas.deals.read"];
+/**
+ * Asked for but not required: lets the agent add interested people as contacts.
+ * HubSpot refuses a sign-in that asks for a permission the app wasn't set up
+ * with, so this is only asked for once HUBSPOT_WRITE_CONTACTS=true, after the
+ * app in hubspot/ (which lists it as optional) is uploaded with `hs project upload`.
+ */
+export const HUBSPOT_OPTIONAL_SCOPES = ["crm.objects.contacts.write"];
+
+export function hubspotWritesContacts(): boolean {
+  return process.env.HUBSPOT_WRITE_CONTACTS?.trim().toLowerCase() === "true";
+}
 const TOKEN_URL = "https://api.hubapi.com/oauth/v3/token";
 
 export type HubSpotTokens = { access: string; refresh: string; expiresAt: string; hubId?: string };
@@ -24,6 +35,7 @@ export function hubspotLoginUrl(redirectUri: string, state: string): string {
   url.searchParams.set("client_id", app.clientId);
   url.searchParams.set("redirect_uri", redirectUri);
   url.searchParams.set("scope", HUBSPOT_SCOPES.join(" "));
+  if (hubspotWritesContacts()) url.searchParams.set("optional_scope", HUBSPOT_OPTIONAL_SCOPES.join(" "));
   url.searchParams.set("state", state);
   return url.toString();
 }

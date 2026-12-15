@@ -11,9 +11,12 @@ const API = "https://api.hubapi.com";
 
 export class HubSpotError extends Error {
   readonly expired: boolean;
-  constructor(message: string, expired = false) {
+  /** HubSpot refused because the connection wasn't given this permission (reconnect to allow it). */
+  readonly missingScope: boolean;
+  constructor(message: string, expired = false, missingScope = false) {
     super(message);
     this.expired = expired;
+    this.missingScope = missingScope;
   }
 }
 
@@ -134,4 +137,45 @@ export async function hubspotHolds(token: string, emails: string[]): Promise<Map
     }
   }
   return held;
+}
+
+// ---------------------------------------------------------------------------
+// Adding people (needs the crm.objects.contacts.write permission)
+// ---------------------------------------------------------------------------
+
+export type NewContact = { email: string; firstName?: string; lastName?: string; company?: string; website?: string };
+
+/** The properties HubSpot gets for a person. Only what we know; nothing is cleared, and the lifecycle stage is left to HubSpot. */
+export function contactProperties(person: NewContact): Record<string, string> {
+  const properties: Record<string, string> = { email: person.email.trim().toLowerCase() };
+  if (person.firstName?.trim()) properties.firstname = person.firstName.trim().slice(0, 100);
+  if (person.lastName?.trim()) properties.lastname = person.lastName.trim().slice(0, 100);
+  if (person.company?.trim()) properties.company = person.company.trim().slice(0, 200);
+  if (person.website?.trim()) properties.website = person.website.trim().slice(0, 300);
+  return properties;
+}
+
+/** Creates or updates contacts by email (up to 100). Returns how many HubSpot took. */
+export async function upsertContacts(token: string, people: NewContact[]): Promise<number> {
+  const inputs = people.filter((person) => /@/.test(person.email)).slice(0, 100).map((person) => ({ idProperty: "email", id: person.email.trim().toLowerCase(), properties: contactProperties(person) }));
+  if (!inputs.length) return 0;
+  let response: Response;
+  try {
+    response = await fetch(`${API}/crm/v3/objects/contacts/batch/upsert`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ inputs }),
+      signal: AbortSignal.timeout(20_000),
+      cache: "no-store",
+    });
+  } catch {
+    throw new HubSpotError("Couldn't reach HubSpot.");
+  }
+  if (response.status === 401) throw new HubSpotError("HubSpot no longer accepts this connection. Connect HubSpot again.", true);
+  if (response.status === 403) {
+    throw new HubSpotError("HubSpot didn't allow adding contacts. On Ads, disconnect HubSpot and connect it again, and allow adding contacts.", false, true);
+  }
+  if (!response.ok && response.status !== 207) throw new HubSpotError(`HubSpot returned an error (${response.status}) adding contacts.`);
+  const data = (await response.json().catch(() => ({}))) as { results?: unknown[] };
+  return data.results?.length ?? 0;
 }

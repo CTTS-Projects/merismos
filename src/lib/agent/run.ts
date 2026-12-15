@@ -21,16 +21,21 @@ import { audit, markExpired } from "@/lib/data/connections";
 import { activeCampaigns, getSettings, updateCampaign, type StoredCampaign } from "@/lib/data/outreach";
 import type { Workspace } from "@/lib/data/viewer";
 import { completeRun, failRun, startRun } from "@/lib/data/research-store";
+import { channelsForDelivery } from "@/lib/data/report-channels";
 import { emailReady, sendEmail } from "@/lib/delivery/email";
+import { deliverNotice } from "@/lib/delivery/send";
 import { workspaceRecipients } from "@/lib/delivery/recipients";
 import { integrationStatus } from "@/lib/env";
 import { bookingsSince, campaignMeetings, emailHash } from "@/lib/outreach/calcom";
 import { noteExpired, storedKey } from "@/lib/outreach/connection";
-import { campaignStats, pauseCampaign, sendReply } from "@/lib/outreach/instantly";
+import { campaignStats, findLead, pauseCampaign, sendReply } from "@/lib/outreach/instantly";
 import { markAnswered, syncReplies } from "@/lib/outreach/replies-sync";
 import type { CampaignStats, OutreachSettings, SortedReply } from "@/lib/outreach/types";
 import { REPLY_KINDS, writeFollowUp } from "@/lib/outreach/write";
 import { twinContext } from "@/lib/research/route-context";
+import { HubSpotError, upsertContacts, type NewContact } from "@/lib/sales/hubspot";
+import { hubspotApp, hubspotWritesContacts } from "@/lib/sales/hubspot-app";
+import { hubspotTokenFor } from "@/lib/sales/hubspot-auth";
 import { siteUrl } from "@/lib/site";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
@@ -38,6 +43,7 @@ import {
   answerRule,
   CAPS,
   digestEmail,
+  digestNotice,
   emptySummary,
   followUpDate,
   healthProblem,
@@ -73,6 +79,8 @@ type Ctx = {
   rules: Rules;
   summary: RunSummary;
   autoAnswers: number;
+  /** People to add to HubSpot at the end of the run: interested replies and new meetings. */
+  toHubspot: { email: string; instantlyId: string | null; why: string }[];
 };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : "Something went wrong.");
@@ -87,7 +95,7 @@ export async function runAgent(supabase: SupabaseClient, workspace: Workspace, o
   if (!(await claimRun(supabase, workspace.id))) return { ran: false, why: "busy" };
 
   const now = new Date();
-  const ctx: Ctx = { supabase, workspace, now, rules: state.rules, summary: emptySummary(options.trigger, now), autoAnswers: 0 };
+  const ctx: Ctx = { supabase, workspace, now, rules: state.rules, summary: emptySummary(options.trigger, now), autoAnswers: 0, toHubspot: [] };
   const areas = options.areas ?? ["outreach", "ads"];
   try {
     if (areas.includes("outreach")) await guard(ctx, "Outreach", () => runOutreach(ctx));
@@ -98,15 +106,31 @@ export async function runAgent(supabase: SupabaseClient, workspace: Workspace, o
   }
 
   let emailed = false;
-  if (options.tell && worthTelling(ctx.summary, state.lastRun) && emailReady()) {
-    try {
-      const { name, emails } = await workspaceRecipients(supabase, workspace.id);
-      if (emails.length) emailed = (await sendEmail({ to: emails, ...digestEmail(name, ctx.summary, siteUrl()) })).sent;
-    } catch (error) {
-      console.error("[agent] digest", workspace.id, error);
+  if (options.tell && worthTelling(ctx.summary, state.lastRun)) {
+    if (emailReady()) {
+      try {
+        const { name, emails } = await workspaceRecipients(supabase, workspace.id);
+        if (emails.length) emailed = (await sendEmail({ to: emails, ...digestEmail(name, ctx.summary, siteUrl()) })).sent;
+      } catch (error) {
+        console.error("[agent] digest", workspace.id, error);
+      }
     }
+    if (state.rules.post_to_chat === "auto") await postToChat(supabase, workspace, ctx.summary);
   }
   return { ran: true, summary: ctx.summary, emailed };
+}
+
+/** The same note to the Slack, Teams or Google Chat channels the weekly summary goes to. */
+async function postToChat(supabase: SupabaseClient, workspace: Workspace, summary: RunSummary): Promise<void> {
+  try {
+    const channels = (await channelsForDelivery(supabase, workspace.id)).filter((channel) => channel.kind !== "email");
+    if (!channels.length) return;
+    const notice = digestNotice(workspace.name, summary, siteUrl());
+    const results = await Promise.all(channels.map((channel) => deliverNotice(channel, notice)));
+    for (const result of results) if (!result.sent) console.error("[agent] chat", workspace.id, result.kind, result.error);
+  } catch (error) {
+    console.error("[agent] chat", workspace.id, error);
+  }
 }
 
 async function guard(ctx: Ctx, label: string, work: () => Promise<void>): Promise<void> {
@@ -156,6 +180,37 @@ async function runOutreach(ctx: Ctx): Promise<void> {
 
   await guard(ctx, "Meetings", () => countMeetings(ctx, campaigns));
   await guard(ctx, "Follow-ups", () => dueFollowUps(ctx, key, replyContext));
+  await guard(ctx, "HubSpot", () => addToHubspot(ctx, key));
+}
+
+/**
+ * Adds the people who replied interested or booked a meeting to HubSpot, with
+ * the name and company Instantly holds for them. Only when the rule is on and
+ * HubSpot is connected with permission to add contacts.
+ */
+async function addToHubspot(ctx: Ctx, key: string): Promise<void> {
+  const { supabase, workspace } = ctx;
+  if (ctx.rules.hubspot_add !== "auto" || ctx.toHubspot.length === 0) return;
+  // With the HubSpot app, adding needs the optional permission, which is only asked for once it's switched on.
+  if (hubspotApp() && !hubspotWritesContacts()) return;
+  const token = await hubspotTokenFor(supabase, workspace.id).catch(() => null);
+  if (!token) return;
+  const unique = [...new Map(ctx.toHubspot.map((item) => [item.email.toLowerCase(), item])).values()].slice(0, 25);
+  const people: NewContact[] = [];
+  for (const item of unique) {
+    const lead = item.instantlyId ? await findLead(key, item.instantlyId, item.email).catch(() => null) : null;
+    people.push({ email: item.email, firstName: lead?.firstName, lastName: lead?.lastName, company: lead?.company, website: lead?.website });
+  }
+  try {
+    await upsertContacts(token, people);
+    await audit(supabase, workspace.id, "hubspot.contacts_added", { emails: people.map((person) => person.email), by: "agent" });
+    ctx.summary.done.push(`Added to HubSpot: ${people.map((person) => person.email).join(", ")}.`);
+  } catch (error) {
+    if (error instanceof HubSpotError && error.expired) await markExpired(supabase, workspace.id, "hubspot").catch(() => {});
+    ctx.summary.problems.push(`Couldn't add ${people.length === 1 ? people[0].email : `${people.length} people`} to HubSpot: ${message(error)}`);
+  } finally {
+    ctx.toHubspot = [];
+  }
 }
 
 /**
@@ -192,6 +247,8 @@ async function actOnReplies(ctx: Ctx, campaign: StoredCampaign, fresh: SortedRep
         ctx.summary.asked.push(`${label}: ${reply.from} in “${campaign.name}”. A draft answer is ready.`);
       }
     }
+
+    if (reply.kind === "interested" && ctx.rules.hubspot_add === "auto") ctx.toHubspot.push({ email: reply.from, instantlyId: campaign.instantlyId, why: "interested" });
 
     if (reply.kind === "later" && ctx.rules.follow_up_later !== "off") {
       const dueAt = followUpDate(reply.followUpOn, reply.receivedAt, ctx.now);
@@ -255,6 +312,7 @@ async function countMeetings(ctx: Ctx, campaigns: StoredCampaign[]): Promise<voi
       await createTask(supabase, workspace.id, { area: "outreach", kind: "meeting", status: "done", auto: true, title: `${meeting.email} booked a meeting`, reason: `${meeting.title || "Meeting"} on ${day(meeting.start)}, from “${campaign.name}”.`, detail: { campaignId: campaign.id, email: meeting.email, start: meeting.start }, key: taskKeys.meeting(campaign.id, meeting.id), result: "Seen in Cal.com." });
       await closeTasksFor(supabase, workspace.id, meeting.email, "done", "They booked a meeting.");
       ctx.summary.done.push(`${meeting.email} booked a meeting for ${day(meeting.start)}, from “${campaign.name}”.`);
+      if (ctx.rules.hubspot_add === "auto") ctx.toHubspot.push({ email: meeting.email, instantlyId: campaign.instantlyId, why: "meeting" });
     }
   }
 }
@@ -381,8 +439,9 @@ export async function actOnNewReplies(supabase: SupabaseClient, workspace: Works
   const state = await getAgentState(supabase, workspace.id);
   if (state.setupNeeded || !state.enabled || fresh.length === 0) return null;
   const now = new Date();
-  const ctx: Ctx = { supabase, workspace, now, rules: state.rules, summary: emptySummary("manual", now), autoAnswers: await countAutoSince(supabase, workspace.id, ["answer", "follow_up"], startOfDay(now)) };
+  const ctx: Ctx = { supabase, workspace, now, rules: state.rules, summary: emptySummary("manual", now), autoAnswers: await countAutoSince(supabase, workspace.id, ["answer", "follow_up"], startOfDay(now)), toHubspot: [] };
   await actOnReplies(ctx, campaign, fresh, key);
+  await guard(ctx, "HubSpot", () => addToHubspot(ctx, key));
   return ctx.summary;
 }
 

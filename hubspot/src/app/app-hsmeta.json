@@ -3,7 +3,7 @@
   "type": "app",
   "config": {
     "name": "Merismos",
-    "description": "Shows what your ads really cost per customer by reading your HubSpot contacts and won deals. Read-only: Merismos never changes anything in HubSpot.",
+    "description": "Shows what your ads really cost per customer by reading your HubSpot contacts and won deals. If you allow it, it also adds people who reply with interest to your outreach as contacts. It never deletes or changes deals.",
     "distribution": "marketplace",
     "auth": {
       "type": "oauth",
@@ -16,11 +16,15 @@
         "crm.objects.deals.read",
         "crm.schemas.deals.read"
       ],
-      "optionalScopes": [],
+      "optionalScopes": [
+        "crm.objects.contacts.write"
+      ],
       "conditionallyRequiredScopes": []
     },
     "permittedUrls": {
-      "fetch": ["https://api.hubapi.com"],
+      "fetch": [
+        "https://api.hubapi.com"
+      ],
       "iframe": [],
       "img": []
     },

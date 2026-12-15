@@ -116,6 +116,48 @@ export function teamsPayload(report: ReportContent, appUrl: string) {
   };
 }
 
+/** A short notice (the agent's note) for a chat service: a title, sections of lines, and a link. */
+export type ChatNotice = { title: string; sections: { title: string; lines: string[] }[]; link: string; linkLabel: string };
+
+export function noticePayload(kind: Exclude<DeliveryKind, "email">, notice: ChatNotice) {
+  if (kind === "slack") {
+    return {
+      text: notice.title,
+      blocks: [
+        { type: "header", text: { type: "plain_text", text: clip(notice.title, 150) } },
+        ...notice.sections.map((section) => ({ type: "section", text: { type: "mrkdwn", text: clip(`*${section.title}*\n${section.lines.map((line) => `• ${line}`).join("\n")}`, 2900) } })),
+        { type: "context", elements: [{ type: "mrkdwn", text: `<${notice.link}|${notice.linkLabel}>` }] },
+      ],
+    };
+  }
+  if (kind === "google_chat") {
+    const lines = [`*${notice.title}*`, ...notice.sections.flatMap((section) => ["", `*${section.title}*`, ...section.lines.map((line) => `• ${line}`)]), "", `<${notice.link}|${notice.linkLabel}>`];
+    return { text: clip(lines.join("\n"), 4000) };
+  }
+  return {
+    type: "message",
+    attachments: [
+      {
+        contentType: "application/vnd.microsoft.card.adaptive",
+        contentUrl: null,
+        content: {
+          $schema: "http://adaptivecards.io/schemas/adaptive-card.json",
+          type: "AdaptiveCard",
+          version: "1.4",
+          body: [
+            { type: "TextBlock", text: notice.title, weight: "Bolder", size: "Medium", wrap: true },
+            ...notice.sections.flatMap((section) => [
+              { type: "TextBlock", text: section.title, weight: "Bolder", spacing: "Medium", wrap: true },
+              ...section.lines.map((line) => ({ type: "TextBlock", text: `• ${line}`, spacing: "Small", wrap: true })),
+            ]),
+          ],
+          actions: [{ type: "Action.OpenUrl", title: notice.linkLabel, url: notice.link }],
+        },
+      },
+    ],
+  };
+}
+
 export function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }

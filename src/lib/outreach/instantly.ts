@@ -284,6 +284,17 @@ export async function sendReply(key: string, reply: { id: string; mailbox: strin
   await call(key, "POST", "emails/reply", { reply_to_uuid: reply.id, eaccount: reply.mailbox, subject, body: { text: text.trim(), html: text.trim().split(/\n/).map((line) => line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")).join("<br/>") } });
 }
 
+/** What Instantly holds about one person in a campaign: their name, company and website. Null when not found. */
+export async function findLead(key: string, campaignId: string, email: string): Promise<{ firstName: string; lastName: string; company: string; website: string } | null> {
+  const data = await call<{ items?: { email?: string; first_name?: string | null; last_name?: string | null; company_name?: string | null; website?: string | null }[] }>(key, "POST", "leads/list", {
+    campaign: campaignId,
+    search: email,
+    limit: 5,
+  });
+  const row = (data.items ?? []).find((item) => item.email?.toLowerCase() === email.toLowerCase());
+  return row ? { firstName: row.first_name ?? "", lastName: row.last_name ?? "", company: row.company_name ?? "", website: row.website ?? "" } : null;
+}
+
 /** Adds an email or a whole domain to Instantly's block list, so no campaign there emails it. */
 export async function blockInInstantly(key: string, value: string): Promise<void> {
   await call(key, "POST", "block-lists-entries", { bl_value: value });
