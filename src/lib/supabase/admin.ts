@@ -9,6 +9,8 @@ import { supabaseConfig } from "@/lib/env";
  * which only ever inserts into a table nobody can read. The other is telling
  * owners about a new lead (notifyOwners in src/lib/pages/store.ts): it reads a
  * page by its address and the owners' emails, and returns nothing to the visitor.
+ * The same goes for sending that lead on to Meta and TikTok (forwardPageLead).
+ * And /api/events uses it only after a site key has matched one business.
  */
 export function createSupabaseAdminClient(): SupabaseClient | null {
   const config = supabaseConfig();

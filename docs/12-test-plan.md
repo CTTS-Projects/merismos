@@ -74,8 +74,9 @@ Mark each one as you go: **Result: ☐ Pass ☐ Fix needed**.
 | 36 | Help and the test calculator | Plain answers; is my A/B test big enough |
 | **G** | **Trust** | |
 | 37 | Limits, costs and the audit log | Costs shown first, 40 runs a day, every change recorded |
-| **H** | **Landing pages** | |
+| **H** | **Landing pages and conversions** | |
 | 38 | Landing pages | Two versions from approved facts, a lead form, and which version wins |
+| 39 | Server-side conversions | Leads and sales sent to Meta and TikTok from the server |
 
 ---
 
@@ -751,7 +752,7 @@ Result: ☐ Pass ☐ Fix needed
 
 ---
 
-## H. Landing pages
+## H. Landing pages and conversions
 
 ### 38. Landing pages
 
@@ -775,6 +776,29 @@ Result: ☐ Pass ☐ Fix needed
 - Each lead shows in Merismos, with "test · may" for step 7. The owners get an email for each new lead (when email is set up).
 - The CSV opens in a spreadsheet with every lead.
 - After **Turn off**, the address shows "not found" and the form can't be sent.
+
+Result: ☐ Pass ☐ Fix needed
+
+---
+
+### 39. Server-side conversions
+
+**You**
+1. Open **Website check**. Under "Send leads and sales to your ad platforms from the server", add your Meta pixel ID and a Conversions API access token from Events Manager. Press **Save**.
+2. In Events Manager, open **Test events** and copy the test code. Paste it in Merismos and press **Send a test to Meta**. Check it shows in Events Manager.
+3. Do the same for TikTok if you use it.
+4. Leave a lead on your live landing page (test 38). Check "Recent events" shows a lead sent to Meta, and that it shows in Events Manager → Overview within an hour.
+5. Press **Make a site key** and copy it. Run the example from "For your developer" with your key (or ask me to). Check the sale shows in Recent events.
+6. Press **Make a new key**, then run the example again with the old key. It should be refused.
+
+**Me**
+- The hashing and normalising rules, the Meta and TikTok event shapes, and the site key format (tests).
+- On the test database: another business can't see your settings or events, and the same event id is only logged once.
+
+**Pass when**
+- The test events show on the platforms, and real leads and sales show as "Sent".
+- A wrong token or pixel shows the platform's reason in Recent events.
+- The old site key stops working as soon as a new one is made.
 
 Result: ☐ Pass ☐ Fix needed
 
