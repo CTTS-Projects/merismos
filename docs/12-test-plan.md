@@ -126,8 +126,12 @@ Result: ☐ Pass ☐ Fix needed
 4. Sign out with the button at the bottom of the menu, and sign back in with your main account.
 5. Press your business name at the top of the menu → **Add a business**. Type a test name → **Add business**.
 6. Switch back and forth between the two from the same place, on Home, Ads and Outreach.
+7. In the test business: **Business settings and people** → rename it, then invite your second email as an Editor.
+8. Open the invite email with the second account, press **Join**. Then, as the owner, make them an Owner, then an Editor again, then **Remove** them.
+9. **Remove this business** on the test business: type its name, confirm.
 
 **Me**
+- Invites: a link used by the wrong email, an expired link, a cancelled link, an editor trying owner actions, and the last owner trying to leave. Each must be refused.
 - Make two people locally, one with two businesses. Try, as each, to read and change the other's facts, campaigns, connections and agent tasks, both through the app and straight against the database.
 - Switch business while a platform sign-in is open in another tab, and check the connection lands where Connect was pressed.
 
@@ -136,6 +140,8 @@ Result: ☐ Pass ☐ Fix needed
 - The second account starts empty, with none of your first account's data.
 - **Add business** opens step 1 for the new business, and it starts empty.
 - Switching shows each business's own data, and nothing typed in one shows up in the other.
+- The invite arrives; joining opens the test business for the second account; after **Remove** it's gone from their list.
+- Removing the test business takes you back to your main business, and it's gone from the list.
 - Locally, every attempt to see or change someone else's business is refused.
 
 Result: ☐ Pass ☐ Fix needed

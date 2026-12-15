@@ -28,9 +28,9 @@ export async function routeContext(business?: string): Promise<RouteContext | Re
   const userId = data?.claims?.sub;
   if (!userId) return Response.json({ error: "Sign in to run research." }, { status: 401 });
   const email = typeof data.claims.email === "string" ? data.claims.email : "";
-  if (!isEmailAllowed(email)) return Response.json({ error: "This account isn't allowed to run research." }, { status: 403 });
-
   const { businesses, error } = await loadBusinesses(supabase, userId);
+  // ALLOWED_EMAILS decides who may start a business; anyone invited into one may work in it.
+  if (!isEmailAllowed(email) && businesses.length === 0) return Response.json({ error: "This account isn't allowed to run research." }, { status: 403 });
   const chosen = business ? businesses.find((each) => each.id === business) ?? null : chooseBusiness(businesses, await pickedBusiness());
   if (!error && business && !chosen && businesses.length) {
     return Response.json({ error: "That business isn't in your account any more." }, { status: 409 });

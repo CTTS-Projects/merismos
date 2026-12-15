@@ -5968,3 +5968,44 @@ a.platform-tile-name:focus-visible { outline: none; }
 .business-add-cancel:hover { color: var(--on-inverse); }
 .business-error { color: var(--accent-on-inverse); font-size: 13px; margin: 0; }
 .business-note { color: var(--on-inverse-3); font-size: 13px; margin: 4px 2px 0; }
+
+/* Business settings (15 Dec 2026) */
+.business-page { display: grid; gap: 16px; }
+.business-page .card > :not(.card-header) { margin: 16px 20px 0; }
+.business-page .card > :last-child:not(.card-header) { margin-bottom: 20px; }
+.business-name-form { align-items: end; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) auto; }
+.business-name-form .field { margin: 0; }
+.people-list { display: grid; list-style: none; margin: 0; padding: 0; }
+.person-row {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 4px 16px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 12px 14px;
+}
+.person-row:first-child { border-top: 0; }
+.person-email { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.person-email em { color: var(--ink-3); font-style: normal; font-weight: 500; }
+.person-role { color: var(--ink-3); font-size: 14px; grid-column: 1; }
+.person-actions { display: flex; gap: 14px; grid-column: 2; grid-row: 1 / span 2; justify-content: flex-end; }
+.person-confirm { display: grid; gap: 8px; grid-column: 1 / -1; }
+.invite-form { border-top: 1px solid var(--line); display: grid; gap: 10px; padding-top: 16px; }
+.invite-form h3, .invites-heading { font-size: 16px; margin: 0; }
+.invites-heading { margin-top: 6px; }
+.invite-fields { align-items: end; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) auto auto; }
+.invite-fields .field { margin: 0; }
+.invite-role { border: 0; display: flex; gap: 14px; margin: 0; padding: 0 0 10px; }
+.invite-role legend { color: var(--ink-2); float: left; font-size: 14px; margin-right: 4px; padding: 0; }
+.invite-role label { align-items: center; display: inline-flex; gap: 6px; font-size: 15px; }
+.invite-link { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.invite-link code { background: var(--sunken); font-size: 13px; overflow-wrap: anywhere; padding: 6px 8px; }
+.remove-business .field { margin: 0; max-width: 420px; }
+.remove-business > .button { justify-self: start; }
+@media (max-width: 760px) {
+  .business-name-form, .invite-fields { grid-template-columns: minmax(0, 1fr); }
+  .business-name-form .button, .invite-fields .button { justify-self: start; }
+  .person-row { grid-template-columns: minmax(0, 1fr); }
+  .person-actions { grid-column: 1; grid-row: auto; justify-content: flex-start; }
+}
+.business-settings-link { color: var(--on-inverse-2); text-decoration: none; }

@@ -7,7 +7,7 @@ import { readWebsite, ReaderError, type ReadPage, type ReadResult } from "@/lib/
 import type { AnalysisResult, AnalyzeEvent } from "@/lib/analysis/types";
 import { normalizeWebsiteUrl } from "@/lib/analysis/url-safety";
 import { completeAnalysis, ensureWorkspace, failAnalysis, startAnalysis, StoreError } from "@/lib/data/analysis-store";
-import { pickedBusiness } from "@/lib/data/viewer";
+import { loadBusinesses, pickedBusiness } from "@/lib/data/viewer";
 import { integrationStatus, isEmailAllowed } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -60,7 +60,10 @@ export async function POST(request: Request) {
     const { data } = await supabase.auth.getClaims();
     if (!data?.claims?.sub) return Response.json({ error: "Sign in to run a live analysis." }, { status: 401 });
     user = { id: data.claims.sub, email: typeof data.claims.email === "string" ? data.claims.email : "" };
-    if (!isEmailAllowed(user.email)) return Response.json({ error: "This account isn't allowed to run analyses." }, { status: 403 });
+    // ALLOWED_EMAILS decides who may start a business; anyone invited into one may work in it.
+    if (!isEmailAllowed(user.email) && (await loadBusinesses(supabase, user.id)).businesses.length === 0) {
+      return Response.json({ error: "This account isn't allowed to run analyses." }, { status: 403 });
+    }
   } else if (process.env.NODE_ENV === "production") {
     return Response.json({ error: "Live analysis needs sign-in. Add your Supabase keys first." }, { status: 503 });
   }

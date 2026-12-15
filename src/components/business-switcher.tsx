@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
 import { addBusiness, switchBusiness, type AddBusinessState } from "@/app/actions/business";
 import { Icon } from "@/components/icon";
@@ -97,6 +98,11 @@ export function BusinessSwitcher({ businesses, currentId, onDone }: { businesses
               );
             })}
           </ul>
+
+          <Link href="/business" className="business-option business-settings-link" onClick={() => { close(); onDone(); }}>
+            <Icon name="settings" size={15} />
+            <span>Business settings and people</span>
+          </Link>
 
           {adding ? (
             <form className="business-add" action={add}>

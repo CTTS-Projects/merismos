@@ -39,6 +39,14 @@ This document walks through everything that works today, as user stories, in the
 - **Add a business** asks for its name and opens step 1 for it. Each business has its own facts, ad connections, Outreach keys, agent and weekly summary, and its own daily limits.
 - Up to 10 businesses per account. A platform sign-in always lands in the business where Connect was pressed.
 
+**Story 1.5: Bring my team in**
+*As an owner, I want my colleagues in the same business, so we work from the same facts and they get the alerts too.*
+
+- **Business settings and people** (in the business list at the top of the menu): rename the business, see who's in it, invite someone by email as an **owner** or an **editor**, change roles, remove people, or leave.
+- The invite email has a link that works for 14 days, and only with that email address. It lets them create an account even while sign-ups are limited. If email isn't set up, the owner copies the link instead.
+- Owners can do everything; editors can do everything except manage people and remove the business. Both get the agent's emails and connection alerts. A business always keeps at least one owner.
+- **Remove this business** deletes everything in it, including stored logins, after typing its name. It waits while an email campaign is still sending.
+
 ---
 
 ## 2. Home: the picture at a glance

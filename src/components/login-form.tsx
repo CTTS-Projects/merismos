@@ -4,9 +4,10 @@ import { useActionState, useState } from "react";
 import { signIn, signUp, type AuthState } from "@/app/actions/auth";
 import { Icon } from "@/components/icon";
 
-export function LoginForm({ next, initialError }: { next: string; initialError?: string }) {
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [email, setEmail] = useState("");
+/** `invite` comes from an invite link: it lets that email create an account even when sign-ups are limited. */
+export function LoginForm({ next, initialError, invite, defaultEmail, startMode = "signin" }: { next: string; initialError?: string; invite?: string; defaultEmail?: string; startMode?: "signin" | "signup" }) {
+  const [mode, setMode] = useState<"signin" | "signup">(startMode);
+  const [email, setEmail] = useState(defaultEmail ?? "");
   const [signInState, signInAction, signingIn] = useActionState<AuthState, FormData>(signIn, { error: initialError });
   const [signUpState, signUpAction, signingUp] = useActionState<AuthState, FormData>(signUp, {});
   const state = mode === "signin" ? signInState : signUpState;
@@ -15,6 +16,7 @@ export function LoginForm({ next, initialError }: { next: string; initialError?:
   return (
     <form className="auth-form" action={mode === "signin" ? signInAction : signUpAction}>
       <input type="hidden" name="next" value={next} />
+      {invite ? <input type="hidden" name="invite" value={invite} /> : null}
       <div className="auth-tabs" role="tablist" aria-label="Account">
         <button type="button" role="tab" aria-selected={mode === "signin"} className={mode === "signin" ? "active" : ""} onClick={() => setMode("signin")}>
           Sign in
