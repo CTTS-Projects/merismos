@@ -1,4 +1,4 @@
-# What Merismos can do (as of 24 November 2026)
+# What Merismos can do (as of 14 December 2026)
 
 Merismos is a marketing assistant for small businesses. It studies the business, its customers, its competitors and its ads, then tells the owner the one thing to do next, in plain words. It suggests; the owner decides. Nothing is posted, sent or changed in an ad account until the owner presses **Yes**.
 
@@ -244,6 +244,38 @@ Every decision lists 2–4 reasons with the numbers behind them, for example: "$
 *As an owner, I want a list of people and companies never to email, such as customers and competitors.*
 
 - The **Do-not-email list** takes emails and whole domains. Saving it also adds new entries to Instantly's block list.
+- With HubSpot connected, **Start sending** also looks every address up in HubSpot and leaves out customers, anyone in a deal, and anyone unsubscribed there. The result message says how many were left out. Read-only: nothing in HubSpot changes.
+
+**Story 5.8: Test two first emails**
+*As an owner, I want to try two openings and keep the one that gets more replies.*
+
+- Under the first email, **Test a version B** writes a second first email with a different subject and opening angle, same offer and same rules (or the owner writes it).
+- Instantly sends both, then more of whichever gets more replies. Each campaign shows version A against B: sent, replied and the rate, and calls a leader once each has 50 sends.
+
+**Story 5.9: Count meetings booked**
+*As an owner, I want to see which people I emailed booked a meeting.*
+
+- The owner pastes their own **Cal.com** API key (read-only). Each campaign then shows **Meetings** and who booked, matched against the people it emailed. Merismos keeps one-way fingerprints of the addresses for this, not the list itself.
+- Once someone books, the agent stops chasing them: any answer or follow-up waiting for them is closed.
+
+---
+
+## 5b. The agent
+
+**Story 5b.1: Let the routine work happen without me**
+*As an owner, I want Merismos to read replies and watch my ads every day, so nothing waits on me remembering.*
+
+- The **Agent** page (in the menu, above Ads) runs every morning (08:00 UTC) and afternoon (15:00 UTC), when the owner presses **Run now**, and reads replies when the owner opens Agent or Outreach.
+- Each run: reads new replies on every campaign, sorts them and drafts answers; honours every request to stop; pauses a campaign that's hurting the mailboxes; counts meetings from Cal.com; writes the follow-ups people asked for ("try me in March") when the day comes; and turns each ad decision (pause, raise, turn back on, new wording) into a task.
+- After a scheduled run with something new, owners and editors get one email: what's waiting, what it did, what it couldn't do.
+
+**Story 5b.2: Decide what it may do on its own**
+*As an owner, I want to start with it asking me, and let it act alone once I trust it.*
+
+- Every rule is **Off**, **Ask me** or **On its own**. Everything starts as Ask me, except pausing a campaign that's hurting the mailboxes, which starts On its own.
+- **Waiting for you** lists each task with its reason. Answers are editable before **Send**. Yes does it straight away; **No, dismiss** keeps the agent quiet about it for a week.
+- Limits it always keeps: at most 20 emails a day on its own, 3 ad pauses and 2 budget raises a day, raises of 20% at most and not more often than every 3 days per campaign. Turning ads back on and new ad wording always ask.
+- **Stop the agent** stops all of it at once. Everything it does, and every decision, is in **Done lately** and the audit log.
 
 ---
 
@@ -360,7 +392,8 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
 ## 11. Not built yet, and current limits
 
 - **LinkedIn Ads and Microsoft Ads**: waiting on platform approvals.
-- **Outreach**: one email version per step (no A/B variants yet), meetings are booked through the owner's own booking link rather than counted from Cal.com, and HubSpot contacts aren't yet checked before emailing (add customers to the do-not-email list for now).
+- **Outreach**: version B is for the first email only. HubSpot is read, not written: interested people aren't added to HubSpot yet (that needs HubSpot write access and a new app review).
+- **The agent's timing**: on Vercel's Hobby plan the two daily runs can land anywhere within their hour. Replies are also read whenever someone opens Agent or Outreach.
 - **Instantly's weekdays**: Instantly numbers days from Sunday; check the schedule on the first campaign in Instantly shows Monday to Friday.
 - **Outside customers on ad platforms**: each platform must approve the app first.
   - **Meta**: App Review for advanced access.

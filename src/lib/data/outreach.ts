@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isMissingSchema } from "@/lib/data/viewer";
 import { DB_UPDATE_NEEDED } from "@/lib/db-update";
-import type { CampaignStatus, EmailFacts, OutreachCampaign, OutreachDraft, OutreachEmail, OutreachSettings, Prospect, SortedReply } from "@/lib/outreach/types";
+import type { CampaignStatus, EmailFacts, Meeting, OutreachCampaign, OutreachDraft, OutreachEmail, OutreachSettings, Prospect, SortedReply } from "@/lib/outreach/types";
 
 /** Outreach settings and campaigns, per workspace. */
 
@@ -54,9 +54,12 @@ type CampaignRow = {
   error: string | null;
   created_at: string;
   started_at: string | null;
+  replies_checked_at: string | null;
+  meetings: Meeting[] | null;
+  lead_hashes: string[] | null;
 };
 
-const COLUMNS = "id, name, status, instantly_campaign_id, people_count, emails, facts, senders, daily_limit, timezone, replies, error, created_at, started_at";
+const COLUMNS = "id, name, status, instantly_campaign_id, people_count, emails, facts, senders, daily_limit, timezone, replies, error, created_at, started_at, replies_checked_at, meetings, lead_hashes";
 
 function toCampaign(row: Omit<CampaignRow, "people">): OutreachCampaign {
   return {
@@ -74,6 +77,7 @@ function toCampaign(row: Omit<CampaignRow, "people">): OutreachCampaign {
     startedAt: row.started_at,
     stats: null,
     replies: Object.values(row.replies ?? {}).sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)),
+    meetings: row.meetings ?? [],
   };
 }
 
@@ -105,22 +109,43 @@ export async function saveDraft(supabase: SupabaseClient, workspaceId: string, d
   return data.id as string;
 }
 
-export async function getCampaign(supabase: SupabaseClient, workspaceId: string, id: string): Promise<(OutreachCampaign & { people: Prospect[]; repliesById: Record<string, SortedReply> }) | null> {
+export type StoredCampaign = OutreachCampaign & { people: Prospect[]; repliesById: Record<string, SortedReply>; repliesCheckedAt: string | null; leadHashes: string[] };
+
+function toStored(row: CampaignRow): StoredCampaign {
+  return { ...toCampaign(row), people: row.people ?? [], repliesById: row.replies ?? {}, repliesCheckedAt: row.replies_checked_at, leadHashes: row.lead_hashes ?? [] };
+}
+
+export async function getCampaign(supabase: SupabaseClient, workspaceId: string, id: string): Promise<StoredCampaign | null> {
   const { data, error } = await supabase.from("outreach_campaigns").select(`${COLUMNS}, people`).eq("workspace_id", workspaceId).eq("id", id).maybeSingle();
   if (error) fail(error, "load the campaign");
   if (!data) return null;
-  const row = data as CampaignRow;
-  return { ...toCampaign(row), people: row.people ?? [], repliesById: row.replies ?? {} };
+  return toStored(data as CampaignRow);
+}
+
+/** Campaigns that have started and may still get replies: the agent's work list. */
+export async function activeCampaigns(supabase: SupabaseClient, workspaceId: string, sinceDays = 60): Promise<StoredCampaign[]> {
+  const since = new Date(Date.now() - sinceDays * 86_400_000).toISOString();
+  const { data, error } = await supabase
+    .from("outreach_campaigns")
+    .select(`${COLUMNS}, people`)
+    .eq("workspace_id", workspaceId)
+    .in("status", ["sending", "paused", "finished"])
+    .not("instantly_campaign_id", "is", null)
+    .gte("started_at", since)
+    .order("started_at", { ascending: false })
+    .limit(20);
+  if (error) fail(error, "load your campaigns");
+  return ((data ?? []) as CampaignRow[]).map(toStored);
 }
 
 export async function updateCampaign(
   supabase: SupabaseClient,
   workspaceId: string,
   id: string,
-  values: Partial<{ status: CampaignStatus; instantlyId: string; people: Prospect[]; peopleCount: number; emails: OutreachEmail[]; senders: string[]; dailyLimit: number; timezone: string; name: string; replies: Record<string, SortedReply>; error: string | null; startedAt: string }>,
+  values: Partial<{ status: CampaignStatus; instantlyId: string; people: Prospect[]; peopleCount: number; emails: OutreachEmail[]; senders: string[]; dailyLimit: number; timezone: string; name: string; replies: Record<string, SortedReply>; error: string | null; startedAt: string; repliesCheckedAt: string; meetings: Meeting[]; leadHashes: string[] }>,
 ): Promise<void> {
   const row: Record<string, unknown> = { updated_at: new Date().toISOString() };
-  const map: Record<string, string> = { instantlyId: "instantly_campaign_id", peopleCount: "people_count", dailyLimit: "daily_limit", startedAt: "started_at" };
+  const map: Record<string, string> = { instantlyId: "instantly_campaign_id", peopleCount: "people_count", dailyLimit: "daily_limit", startedAt: "started_at", repliesCheckedAt: "replies_checked_at", leadHashes: "lead_hashes" };
   for (const [key, value] of Object.entries(values)) if (value !== undefined) row[map[key] ?? key] = value;
   const { error } = await supabase.from("outreach_campaigns").update(row).eq("workspace_id", workspaceId).eq("id", id);
   if (error) fail(error, "update the campaign");

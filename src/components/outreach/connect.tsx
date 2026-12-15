@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { connectApollo, connectInstantly, disconnectOutreachTool } from "@/app/actions/outreach";
+import { connectApollo, connectCalcom, connectInstantly, disconnectOutreachTool } from "@/app/actions/outreach";
 import { Icon } from "@/components/icon";
 import type { ToolState } from "@/lib/outreach/connection";
 import type { Mailbox } from "@/lib/outreach/types";
@@ -25,7 +25,15 @@ const TOOLS = {
     where: "In Apollo: Settings → Integrations → API Keys → Create new key. Turn on People API Search and Bulk People Enrichment.",
     connect: connectApollo,
   },
+  calcom: {
+    title: "Count meetings with Cal.com",
+    pitch: "Optional. See which people you emailed booked a meeting, per campaign. The agent stops chasing anyone who has booked.",
+    where: "In Cal.com: Settings → Security → API keys → New. Read-only use: Merismos never changes your bookings.",
+    connect: connectCalcom,
+  },
 } as const;
+
+const NAMES = { instantly: "Instantly", apollo: "Apollo", calcom: "Cal.com" } as const;
 
 export function ToolCard({ tool, state, live, mailboxes = [], error }: { tool: keyof typeof TOOLS; state: ToolState; live: boolean; mailboxes?: Mailbox[]; error?: string | null }) {
   const info = TOOLS[tool];
@@ -79,8 +87,10 @@ export function ToolCard({ tool, state, live, mailboxes = [], error }: { tool: k
             ) : (
               <p className="muted">No mailboxes yet. Add one in Instantly (Email accounts → Add new) and let it warm up for two weeks before sending.</p>
             )
-          ) : (
+          ) : tool === "apollo" ? (
             <p className="muted">Searching is free. Each email found uses one credit from your Apollo plan.</p>
+          ) : (
+            <p className="muted">Meetings booked by people you emailed show on each campaign. Checked every morning and afternoon.</p>
           )}
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <div className="tool-actions">
@@ -97,8 +107,8 @@ export function ToolCard({ tool, state, live, mailboxes = [], error }: { tool: k
               spellCheck={false}
               value={key}
               maxLength={400}
-              placeholder={`Your ${tool === "instantly" ? "Instantly" : "Apollo"} API key`}
-              aria-label={`${tool === "instantly" ? "Instantly" : "Apollo"} API key`}
+              placeholder={`Your ${NAMES[tool]} API key`}
+              aria-label={`${NAMES[tool]} API key`}
               onChange={(event) => setKey(event.target.value)}
               onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); connect(); } }}
             />

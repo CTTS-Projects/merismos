@@ -10,8 +10,10 @@ import type { SalesSummary } from "@/lib/ads/types";
 const API = "https://api.hubapi.com";
 
 export class HubSpotError extends Error {
-  constructor(message: string, readonly expired = false) {
+  readonly expired: boolean;
+  constructor(message: string, expired = false) {
     super(message);
+    this.expired = expired;
   }
 }
 
@@ -90,4 +92,46 @@ export async function salesSummary(token: string, days = 30): Promise<SalesSumma
   }
 
   return { days, newContacts, fromPaidSocial, wonDeals, wonAmount, currency: account.companyCurrency ?? "USD" };
+}
+
+// --- Who not to cold-email ------------------------------------------------------
+
+type ContactProperties = Record<string, string | null | undefined>;
+
+/**
+ * Why HubSpot says this person shouldn't get a cold email, or null: they
+ * unsubscribed from all email, they're a customer, or a deal is open with
+ * them. Pure.
+ */
+export function holdReason(properties: ContactProperties): string | null {
+  if (properties.hs_email_optout === "true") return "unsubscribed in HubSpot";
+  const stage = properties.lifecyclestage ?? "";
+  if (stage === "customer" || stage === "evangelist") return "a customer in HubSpot";
+  if (stage === "opportunity") return "in an open deal in HubSpot";
+  if (Number(properties.num_associated_deals ?? 0) > 0) return "has a deal in HubSpot";
+  return null;
+}
+
+/**
+ * Looks the emails up in HubSpot, 100 at a time, and returns the ones to
+ * leave out with the reason. Emails HubSpot doesn't know are fine to email.
+ * Read-only: needs only permission to read contacts.
+ */
+export async function hubspotHolds(token: string, emails: string[]): Promise<Map<string, string>> {
+  const held = new Map<string, string>();
+  const unique = [...new Set(emails.map((email) => email.trim().toLowerCase()).filter(Boolean))].slice(0, 1000);
+  for (let start = 0; start < unique.length; start += 100) {
+    const data = await call<{ results?: { properties: ContactProperties }[] }>(token, "/crm/v3/objects/contacts/batch/read", {
+      idProperty: "email",
+      inputs: unique.slice(start, start + 100).map((id) => ({ id })),
+      properties: ["email", "hs_email_optout", "lifecyclestage", "num_associated_deals"],
+      propertiesWithHistory: [],
+    });
+    for (const contact of data.results ?? []) {
+      const reason = holdReason(contact.properties);
+      const email = contact.properties.email?.toLowerCase();
+      if (reason && email) held.set(email, reason);
+    }
+  }
+  return held;
 }

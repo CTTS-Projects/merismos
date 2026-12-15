@@ -6,7 +6,7 @@ import { DB_UPDATE_NEEDED } from "@/lib/db-update";
 
 /** Saved platform connections. Tokens are encrypted before they're stored. */
 
-export type ConnectionPlatform = AdPlatformId | "hubspot" | "instantly" | "apollo";
+export type ConnectionPlatform = AdPlatformId | "hubspot" | "instantly" | "apollo" | "calcom";
 
 export type Connection = {
   id: string;

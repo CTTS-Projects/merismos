@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { LIVE_PLATFORMS, PLATFORM_NAMES, type LiveAdPlatform } from "@/lib/ads/check";
 import { emailReady, sendEmail } from "@/lib/delivery/email";
+import { workspaceRecipients } from "@/lib/delivery/recipients";
 import { siteUrl } from "@/lib/site";
 import { checkConnection, markAlerted, type CheckOutcome } from "./health.ts";
 import { alertEmail } from "./health-rules.ts";
@@ -57,22 +58,14 @@ export async function runConnectionChecks(admin: SupabaseClient): Promise<{ chec
 
 /** Emails the workspace's owners and editors. True when it went out. */
 async function tellWorkspace(admin: SupabaseClient, workspaceId: string, outcomes: CheckOutcome[]): Promise<boolean> {
-  const [{ data: workspace }, { data: members }] = await Promise.all([
-    admin.from("workspaces").select("name").eq("id", workspaceId).maybeSingle(),
-    admin.from("workspace_members").select("user_id, role").eq("workspace_id", workspaceId).in("role", ["owner", "editor"]),
-  ]);
-  const emails: string[] = [];
-  for (const member of (members ?? []) as { user_id: string }[]) {
-    const { data } = await admin.auth.admin.getUserById(member.user_id);
-    if (data.user?.email) emails.push(data.user.email);
-  }
+  const { name, emails } = await workspaceRecipients(admin, workspaceId);
   if (emails.length === 0) return false;
   const content = alertEmail(
-    (workspace as { name?: string } | null)?.name ?? "Your workspace",
+    name,
     outcomes.map((outcome) => ({ platform: PLATFORM_NAMES[outcome.platform].short, health: outcome.health })),
     siteUrl(),
   );
-  const sent = await sendEmail({ to: emails.slice(0, 10), ...content });
+  const sent = await sendEmail({ to: emails, ...content });
   if (!sent.sent) console.error("[cron/connections] email not sent:", sent.error);
   return sent.sent;
 }

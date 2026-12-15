@@ -1,5 +1,5 @@
-import type { CampaignStats, Mailbox, OutreachEmail } from "./types.ts";
-import { sequenceSteps, WEEKDAYS } from "./checks.ts";
+import type { CampaignStats, Mailbox, OutreachEmail, VersionStats } from "./types.ts";
+import { hasVersionB, sequenceSteps, WEEKDAYS } from "./checks.ts";
 
 /**
  * Instantly API v2: sends from the customer's own mailboxes, with warm-up,
@@ -123,6 +123,8 @@ export function campaignBody(spec: CampaignSpec) {
     open_tracking: false,
     link_tracking: false,
     insert_unsubscribe_header: true,
+    // With a version B, Instantly sends more of whichever gets more replies.
+    ...(hasVersionB(spec.emails[0]) ? { auto_variant_select: { trigger: "reply_rate" } } : {}),
   };
 }
 
@@ -211,6 +213,31 @@ export async function campaignStats(key: string, campaignIds: string[]): Promise
   for (const id of campaignIds.slice(0, 50)) query.append("ids", id);
   const rows = await call<AnalyticsRow[]>(key, "GET", "campaigns/analytics", undefined, query);
   return toStats(Array.isArray(rows) ? rows : []);
+}
+
+type StepRow = { step: string | null; variant: string | null; sent?: number; unique_replies?: number; unique_replies_automatic?: number };
+
+/** The first email's versions (A, B…) with sends and replies. Pure. */
+export function toVersions(rows: StepRow[]): VersionStats[] {
+  const byVersion = new Map<string, VersionStats>();
+  // The first email is the lowest step seen (Instantly's examples count steps from 1).
+  const steps = rows.filter((row) => row.step !== null && row.variant !== null).map((row) => Number(row.step));
+  const first = steps.length ? Math.min(...steps) : null;
+  for (const row of rows) {
+    if (row.variant === null || row.step === null || Number(row.step) !== first) continue;
+    const version = String.fromCharCode(65 + Number(row.variant));
+    const found = byVersion.get(version) ?? { version, sent: 0, replies: 0 };
+    found.sent += row.sent ?? 0;
+    found.replies += Math.max(0, (row.unique_replies ?? 0) - (row.unique_replies_automatic ?? 0));
+    byVersion.set(version, found);
+  }
+  return [...byVersion.values()].sort((a, b) => a.version.localeCompare(b.version));
+}
+
+/** How each version of the first email is doing in one campaign. */
+export async function versionStats(key: string, campaignId: string): Promise<VersionStats[]> {
+  const rows = await call<StepRow[]>(key, "GET", "campaigns/analytics/steps", undefined, new URLSearchParams({ campaign_id: campaignId }));
+  return toVersions(Array.isArray(rows) ? rows : []);
 }
 
 // --- Replies ------------------------------------------------------------------

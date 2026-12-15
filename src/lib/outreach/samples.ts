@@ -100,6 +100,11 @@ export function sampleCampaigns(): OutreachCampaign[] {
       startedAt: "2026-11-17T09:05:00Z",
       stats: { people: 120, contacted: 96, sent: 214, replies: 9, bounced: 2, unsubscribed: 1, problem: null },
       replies: SAMPLE_REPLIES,
+      meetings: [{ id: "sample-booking-1", email: "jon@quarry.example", start: "2026-11-26T14:00:00Z", status: "accepted", title: "20 minutes with Sam" }],
+      versions: [
+        { version: "A", sent: 48, replies: 3 },
+        { version: "B", sent: 48, replies: 6 },
+      ],
     },
     {
       id: "00000000-0000-4000-8000-000000000002",
@@ -116,6 +121,7 @@ export function sampleCampaigns(): OutreachCampaign[] {
       startedAt: "2026-11-10T09:05:00Z",
       stats: { people: 40, contacted: 40, sent: 98, replies: 1, bounced: 3, unsubscribed: 2, problem: null },
       replies: [],
+      meetings: [],
     },
   ];
 }

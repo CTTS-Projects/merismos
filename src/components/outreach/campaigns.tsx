@@ -105,10 +105,11 @@ function CampaignRow({ campaign, live, aiReady }: { campaign: OutreachCampaign; 
     setMessage(null);
     try {
       const response = await fetch("/api/outreach/replies", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ campaignId: campaign.id }) });
-      const data = (await response.json()) as { replies?: SortedReply[]; added?: number; stopped?: number; error?: string };
+      const data = (await response.json()) as { replies?: SortedReply[]; added?: number; stopped?: number; agent?: { done: string[]; asked: number } | null; error?: string };
       if (!response.ok || !data.replies) throw new Error(data.error ?? "Reading replies failed.");
       setReplies([...data.replies].sort((a, b) => b.receivedAt.localeCompare(a.receivedAt)));
-      setMessage({ ok: true, text: data.added ? `${data.added} new repl${data.added === 1 ? "y" : "ies"} sorted.${data.stopped ? " Anyone who asked to stop won't be emailed again." : ""}` : "No new replies." });
+      const agentNote = data.agent ? [data.agent.done.length ? ` The agent answered ${data.agent.done.length} on its own.` : "", data.agent.asked ? ` ${data.agent.asked} waiting for you on the Agent page.` : ""].join("") : "";
+      setMessage({ ok: true, text: data.added ? `${data.added} new repl${data.added === 1 ? "y" : "ies"} sorted.${data.stopped ? " Anyone who asked to stop won't be emailed again." : ""}${agentNote}` : "No new replies." });
     } catch (caught) {
       setMessage({ ok: false, text: caught instanceof Error ? caught.message : "Reading replies failed." });
     } finally {
@@ -141,9 +142,16 @@ function CampaignRow({ campaign, live, aiReady }: { campaign: OutreachCampaign; 
           <div><dt>Replied</dt><dd>{stats.replies}<small>{pct(stats.replies, stats.contacted)}</small></dd></div>
           <div><dt>Bounced</dt><dd>{stats.bounced}<small>{pct(stats.bounced, stats.contacted)}</small></dd></div>
           <div><dt>Asked to stop</dt><dd>{stats.unsubscribed}</dd></div>
+          {campaign.meetings.length ? <div><dt>Meetings</dt><dd>{campaign.meetings.length}<small>{pct(campaign.meetings.length, stats.contacted)}</small></dd></div> : null}
         </dl>
       ) : campaign.status !== "failed" ? (
         <p className="muted">{campaign.peopleCount} people. Numbers will show once Instantly has them.</p>
+      ) : null}
+
+      {campaign.versions?.length ? <Versions versions={campaign.versions} /> : null}
+
+      {campaign.meetings.length ? (
+        <p className="campaign-meetings"><Icon name="calendar" size={15} />{campaign.meetings.slice(0, 3).map((meeting) => `${meeting.email} (${day(meeting.start)})`).join(", ")}{campaign.meetings.length > 3 ? ` and ${campaign.meetings.length - 3} more` : ""} booked a meeting.</p>
       ) : null}
 
       {advice ? <p className={`campaign-advice advice-${advice.tone}`}>{advice.tone === "act" ? <Icon name="alert" size={15} /> : advice.tone === "good" ? <Icon name="check" size={15} /> : <Icon name="clock" size={15} />}{advice.text}</p> : null}
@@ -187,6 +195,23 @@ function CampaignRow({ campaign, live, aiReady }: { campaign: OutreachCampaign; 
         )
       ) : null}
     </li>
+  );
+}
+
+/** Version A against version B of the first email: sends and reply rate, with the leader marked once there's enough to judge. */
+function Versions({ versions }: { versions: { version: string; sent: number; replies: number }[] }) {
+  const rate = (item: { sent: number; replies: number }) => (item.sent ? item.replies / item.sent : 0);
+  const judged = versions.every((item) => item.sent >= 50);
+  const leader = judged ? [...versions].sort((a, b) => rate(b) - rate(a))[0] : null;
+  return (
+    <div className="version-stats">
+      {versions.map((item) => (
+        <span key={item.version} className={leader?.version === item.version ? "is-leader" : undefined}>
+          <strong>Version {item.version}</strong> {item.sent} sent · {item.replies} replied ({pct(item.replies, item.sent)}){leader?.version === item.version ? " · ahead" : ""}
+        </span>
+      ))}
+      <small className="muted">{judged ? "Instantly now sends more of the version that gets more replies." : "Too early to call: wait for 50 sends of each."}</small>
+    </div>
   );
 }
 

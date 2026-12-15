@@ -233,8 +233,16 @@ export function sequenceSteps(emails: OutreachEmail[], signOff: string) {
     type: "email" as const,
     delay: emails[index + 1]?.waitDays ?? 0,
     delay_unit: "days" as const,
-    variants: [{ subject: email.subject.trim(), body: toHtml(`${email.body.trim()}\n\n${signOff}`) }],
+    variants: [
+      { subject: email.subject.trim(), body: toHtml(`${email.body.trim()}\n\n${signOff}`) },
+      ...(index === 0 && hasVersionB(email) ? [{ subject: email.versionB!.subject.trim(), body: toHtml(`${email.versionB!.body.trim()}\n\n${signOff}`) }] : []),
+    ],
   }));
+}
+
+/** A version B worth sending: it has a subject and a body. */
+export function hasVersionB(email: OutreachEmail | undefined): boolean {
+  return Boolean(email?.versionB && email.versionB.subject.trim() && email.versionB.body.trim());
 }
 
 export type CheckItem = { key: string; label: string; ok: boolean; blocking: boolean; detail?: string };
@@ -256,7 +264,8 @@ export function startChecks(input: StartInput): CheckItem[] {
   const notReady = picked.filter((mailbox) => !mailbox.ready);
   const cold = picked.filter((mailbox) => mailbox.ready && mailbox.warmupScore !== null && mailbox.warmupScore < 90);
   const written = input.emails.filter((email) => email.body.trim());
-  const placeholders = [...new Set(input.emails.flatMap((email) => unknownPlaceholders(`${email.subject} ${email.body}`)))];
+  const placeholders = [...new Set(input.emails.flatMap((email) => unknownPlaceholders(`${email.subject} ${email.body} ${email.versionB?.subject ?? ""} ${email.versionB?.body ?? ""}`)))];
+  const halfB = Boolean(input.emails[0]?.versionB) && !hasVersionB(input.emails[0]) && Boolean(`${input.emails[0]?.versionB?.subject ?? ""}${input.emails[0]?.versionB?.body ?? ""}`.trim());
   const noSubject = !input.emails[0]?.subject.trim();
 
   return [
@@ -279,9 +288,9 @@ export function startChecks(input: StartInput): CheckItem[] {
     {
       key: "emails",
       label: written.length ? `${written.length} email${written.length === 1 ? "" : "s"} written` : "Write the emails",
-      ok: written.length > 0 && !noSubject && placeholders.length === 0,
+      ok: written.length > 0 && !noSubject && placeholders.length === 0 && !halfB,
       blocking: true,
-      detail: noSubject && written.length ? "The first email needs a subject." : placeholders.length ? `${placeholders.join(", ")} won't be filled in. Use {{firstName}}, {{lastName}} or {{companyName}}.` : undefined,
+      detail: noSubject && written.length ? "The first email needs a subject." : placeholders.length ? `${placeholders.join(", ")} won't be filled in. Use {{firstName}}, {{lastName}} or {{companyName}}.` : halfB ? "Version B needs both a subject and a body, or remove it." : undefined,
     },
     {
       key: "sender",

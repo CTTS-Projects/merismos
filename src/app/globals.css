@@ -5788,3 +5788,91 @@ a.platform-tile-name:focus-visible { outline: none; }
   .no-website { align-items: stretch; flex-direction: column; padding: 16px; }
   .questions-actions .button-primary { flex: 1; justify-content: center; }
 }
+
+/* The agent (14 Dec 2026): status, waiting tasks, rules, and what it did ---- */
+
+.tool-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+.agent-page .card-header { flex-wrap: wrap; }
+.agent-page .card-header > div:first-child { flex: 1 1 260px; min-width: 0; }
+
+.agent-status { align-items: center; display: grid; gap: 14px 24px; grid-template-columns: minmax(0, 1fr) auto; padding: 20px 24px; }
+.agent-status.is-stopped { border-left: 3px solid var(--accent); }
+.agent-status-main { align-items: flex-start; display: flex; gap: 14px; min-width: 0; }
+.agent-status-main strong { font-size: 18px; letter-spacing: -0.01em; }
+.agent-status-main p { line-height: 1.5; margin: 4px 0 0; }
+.agent-status-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.agent-status > .form-success, .agent-status > .form-error, .agent-status > .agent-hint { grid-column: 1 / -1; margin: 0; }
+.agent-problems { margin-top: 8px !important; }
+.agent-hint a { color: var(--accent); font-weight: 600; }
+
+.task-list, .upcoming-list, .done-list { border: 1px solid var(--line); display: grid; list-style: none; margin: 0; padding: 0; }
+.task-item { border-top: 1px solid var(--line-faint); display: grid; gap: 10px; padding: 16px; }
+.task-item:first-child, .upcoming-item:first-child, .done-item:first-child { border-top: 0; }
+.task-item.area-outreach { border-left: 3px solid var(--accent); }
+.task-item.area-ads { border-left: 3px solid var(--ink); }
+.task-head { align-items: baseline; display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.task-head strong { flex: 1 1 240px; font-size: 16px; min-width: 0; overflow-wrap: anywhere; }
+.task-tag { background: var(--hover); color: var(--ink-2); font-size: 12px; font-weight: 650; padding: 2px 8px; }
+.area-outreach .task-tag { background: var(--accent-weak); color: var(--accent-strong); }
+.task-reason { color: var(--ink-2); font-size: 15px; line-height: 1.5; margin: 0; }
+.task-meta { font-size: 14px; margin: 0; }
+.task-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.task-item .fix-confirm { justify-self: start; }
+
+.upcoming-item, .done-item { align-items: center; border-top: 1px solid var(--line-faint); display: grid; gap: 4px 14px; grid-template-columns: auto minmax(0, 1fr) auto; padding: 12px 16px; }
+.upcoming-item > span:nth-child(2), .done-item > span { display: grid; gap: 2px; min-width: 0; }
+.upcoming-item strong, .done-item strong { font-size: 15px; overflow-wrap: anywhere; }
+.upcoming-date { border: 1px solid var(--line-strong); font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 650; padding: 4px 8px; text-align: center; white-space: nowrap; }
+.done-item svg { color: var(--ink-3); }
+.done-item.is-done svg { color: var(--ink); }
+.done-item.is-failed svg { color: var(--accent); }
+
+.rule-group + .rule-group { margin-top: 20px; }
+.rule-group h3 { font-size: 15px; margin: 0 0 8px; }
+.rule-list { border: 1px solid var(--line); display: grid; list-style: none; margin: 0; padding: 0; }
+.rule-row { align-items: center; border-top: 1px solid var(--line-faint); display: grid; gap: 10px 20px; grid-template-columns: minmax(0, 1fr) auto; padding: 12px 16px; }
+.rule-row:first-child { border-top: 0; }
+.rule-row > span { display: grid; gap: 2px; min-width: 0; }
+.rule-row strong { font-size: 15px; }
+.rule-row small { font-size: 13px; line-height: 1.45; }
+.mode-picker { border: 1px solid var(--line-strong); display: inline-flex; }
+.mode-picker label { color: var(--ink-2); cursor: pointer; font-size: 13px; font-weight: 600; padding: 6px 12px; white-space: nowrap; }
+.mode-picker label + label { border-left: 1px solid var(--line-strong); }
+.mode-picker label.is-on { background: var(--ink); color: var(--on-inverse); }
+.mode-picker label.is-on.mode-auto { background: var(--accent); color: var(--on-accent); }
+.mode-picker label.is-on.mode-off { background: var(--hover); color: var(--ink); }
+.mode-picker input { height: 1px; opacity: 0; position: absolute; width: 1px; }
+.mode-picker label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rule-limits { font-size: 14px; line-height: 1.5; margin: 16px 0 0; }
+
+/* Outreach: version B, version numbers and meetings */
+.version-b { border-left: 3px solid var(--line-strong); display: grid; gap: 10px; padding-left: 14px; }
+.version-b .email-editor-head { flex-wrap: wrap; }
+.version-b-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.version-b-actions .muted { font-size: 14px; }
+.version-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.version-stats span { border: 1px solid var(--line); font-size: 14px; font-variant-numeric: tabular-nums; padding: 6px 10px; }
+.version-stats span.is-leader { border-color: var(--ink); }
+.version-stats small { align-self: center; flex-basis: 100%; font-size: 13px; }
+.campaign-meetings { align-items: center; display: flex; font-size: 15px; gap: 8px; margin: 0; overflow-wrap: anywhere; }
+.campaign-stats:has(> div:nth-child(6)) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+@media (max-width: 760px) {
+  .agent-status { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .agent-status-actions { justify-content: flex-start; }
+  .rule-row { grid-template-columns: minmax(0, 1fr); }
+  .upcoming-item, .done-item { grid-template-columns: auto minmax(0, 1fr); }
+  .upcoming-item > :last-child, .done-item > small:last-child { grid-column: 2; }
+  .campaign-stats:has(> div:nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.agent-page .card:not(.agent-status) > :not(.card-header) { margin: 16px 20px 0; }
+.agent-page .card:not(.agent-status) > :last-child:not(.card-header) { margin-bottom: 20px; }
+.agent-strip { align-items: center; background: var(--surface); border: 1px solid var(--line); color: var(--ink); display: grid; gap: 14px; grid-template-columns: auto minmax(0, 1fr) auto; padding: 14px 20px; text-decoration: none; transition: background-color 0.15s var(--ease); }
+.agent-strip:hover { background: var(--hover); }
+.agent-strip.has-waiting { border-left: 3px solid var(--accent); }
+.agent-strip > span { display: grid; gap: 2px; min-width: 0; }
+.agent-strip strong { font-size: 16px; }
+.agent-strip small { color: var(--ink-3); font-size: 14px; }
+.rule-row .mode-picker { justify-self: start; }
+@media (min-width: 761px) { .rule-row .mode-picker { justify-self: end; } }

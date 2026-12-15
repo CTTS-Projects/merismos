@@ -22,6 +22,9 @@ export type OutreachToolProps = {
   aiReady: boolean;
   instantly: { state: ToolState; mailboxes: Mailbox[]; error: string | null };
   apollo: { state: ToolState };
+  calcom: { state: ToolState };
+  /** HubSpot is connected, so customers and unsubscribed people are left out at start. */
+  hubspot: boolean;
   settings: OutreachSettings;
   draft: OutreachDraft | null;
   campaigns: OutreachCampaign[];
@@ -34,7 +37,7 @@ export type OutreachToolProps = {
 const EMPTY: OutreachDraft = { id: null, name: "", people: [], emails: [], facts: { claimsUsed: [], unapproved: [] } };
 
 export function OutreachTool(props: OutreachToolProps) {
-  const { live, aiReady, instantly, apollo, campaigns, company } = props;
+  const { live, aiReady, instantly, apollo, calcom, campaigns, company } = props;
   const [draft, setDraft] = useState<OutreachDraft>(props.draft ?? EMPTY);
   const [settings, setSettings] = useState(props.settings);
   const readyBoxes = instantly.mailboxes.filter((mailbox) => mailbox.ready);
@@ -74,7 +77,10 @@ export function OutreachTool(props: OutreachToolProps) {
   }
 
   const signOff = footer(settings, company);
-  const checks = startChecks({ instantlyConnected: live ? instantly.state === "connected" : true, mailboxes: instantly.mailboxes, senders, people: draft.people.length, emails: draft.emails, settings, unapproved: draft.facts.unapproved, confirmed });
+  const checks = [
+    ...startChecks({ instantlyConnected: live ? instantly.state === "connected" : true, mailboxes: instantly.mailboxes, senders, people: draft.people.length, emails: draft.emails, settings, unapproved: draft.facts.unapproved, confirmed }),
+    ...(props.hubspot ? [{ key: "hubspot", label: "Checked against HubSpot when you start", ok: true, blocking: false, detail: "Customers, people in a deal, and anyone unsubscribed in HubSpot are left out." }] : []),
+  ];
   const ready = canStart(checks);
   const dailyLimit = perMailbox * senders.length;
   const days = useMemo(() => (dailyLimit ? Math.ceil(draft.people.length / dailyLimit) : 0), [dailyLimit, draft.people.length]);
@@ -104,9 +110,10 @@ export function OutreachTool(props: OutreachToolProps) {
 
   return (
     <>
-      <div className="dash-grid halves">
+      <div className="tool-grid">
         <ToolCard tool="instantly" state={instantly.state} live={live} mailboxes={instantly.mailboxes} error={instantly.error} />
         <ToolCard tool="apollo" state={apollo.state} live={live} />
+        <ToolCard tool="calcom" state={calcom.state} live={live} />
       </div>
 
       {props.statsError ? <div className="inline-notice strong" role="alert"><Icon name="alert" size={15} /><span><strong>Couldn&rsquo;t get the latest numbers.</strong> {props.statsError}</span></div> : null}

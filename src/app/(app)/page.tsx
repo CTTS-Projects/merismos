@@ -11,6 +11,7 @@ import { BrandMark } from "@/components/logo";
 import { PageHeader } from "@/components/primitives";
 import { countVerdicts, VERDICT_LABELS, type Verdict } from "@/lib/ads/decisions";
 import { allDecisions, combine, resultWords, weekChange } from "@/lib/dashboard";
+import { getAgentState, waitingCount } from "@/lib/data/agent";
 import { getProgress } from "@/lib/data/progress";
 import { getViewer, type Workspace } from "@/lib/data/viewer";
 import { readiness } from "@/lib/growth/readiness";
@@ -54,12 +55,35 @@ export default async function HomePage() {
 
       {example ? (
         <div className="inline-notice" role="status"><Icon name="layers" size={15} /><span><strong>Example numbers.</strong> Your own appear once you sign in and connect your ads.</span></div>
+      ) : workspace ? (
+        <Suspense fallback={null}>
+          <AgentStrip workspaceId={workspace.id} />
+        </Suspense>
       ) : null}
 
       <Suspense fallback={<DashboardWaiting />}>
         <Dashboard workspace={example ? null : workspace} />
       </Suspense>
     </div>
+  );
+}
+
+/** One line about the agent: how many things wait for a yes, and a way in. */
+async function AgentStrip({ workspaceId }: { workspaceId: string }) {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return null;
+  const state = await getAgentState(supabase, workspaceId).catch(() => null);
+  if (!state || state.setupNeeded) return null;
+  const waiting = state.enabled ? await waitingCount(supabase, workspaceId) : 0;
+  return (
+    <Link href="/agent" className={`agent-strip${waiting ? " has-waiting" : ""}`}>
+      <Icon name="bot" size={18} />
+      <span>
+        <strong>{!state.enabled ? "The agent is stopped" : waiting ? `${waiting} thing${waiting === 1 ? "" : "s"} waiting for your yes or no` : "The agent is on. Nothing needs you right now."}</strong>
+        <small>{state.enabled ? (state.lastRun ? `It last ran on ${new Date(state.lastRun.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}: ${state.lastRun.done.length} done on its own.` : "It runs every morning and afternoon.") : "It isn't reading replies or watching your ads. Turn it on from the Agent page."}</small>
+      </span>
+      <Icon name="arrowRight" size={16} />
+    </Link>
   );
 }
 
