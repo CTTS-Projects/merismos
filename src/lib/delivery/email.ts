@@ -15,14 +15,29 @@ export function emailReady(): boolean {
   return emailConfig() !== null;
 }
 
-export async function sendEmail(message: { to: string[]; subject: string; html: string; text: string }): Promise<SendResult> {
+/** EMAIL_FROM's address with another display name, e.g. "Acme" <hello@merismos.io>. */
+export function fromWithName(from: string, name: string): string {
+  const address = from.match(/<([^>]+)>/)?.[1] ?? from;
+  const clean = name.replace(/["<>\r\n\\]/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
+  return clean ? `"${clean}" <${address.trim()}>` : from;
+}
+
+export async function sendEmail(message: { to: string[]; subject: string; html: string; text: string; fromName?: string; replyTo?: string; headers?: Record<string, string> }): Promise<SendResult> {
   const config = emailConfig();
   if (!config) return { sent: false, error: "Email isn't set up yet: add RESEND_API_KEY and EMAIL_FROM." };
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${config.key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: config.from, to: message.to, subject: message.subject, html: message.html, text: message.text }),
+      body: JSON.stringify({
+        from: message.fromName ? fromWithName(config.from, message.fromName) : config.from,
+        to: message.to,
+        subject: message.subject,
+        html: message.html,
+        text: message.text,
+        ...(message.replyTo ? { reply_to: message.replyTo } : {}),
+        ...(message.headers ? { headers: message.headers } : {}),
+      }),
       signal: AbortSignal.timeout(15_000),
     });
     if (response.ok) return { sent: true };
