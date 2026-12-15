@@ -1,4 +1,5 @@
 import { schemaMarkup, type AiFixesResult, type FaqItem } from "./ai-fixes-rules.ts";
+import type { CompetitorAdsResult } from "./competitor-ads-rules.ts";
 import { summarise, scoreAnswer } from "./visibility-score.ts";
 import type { CompetitorResearch, CustomerResearch, VisibilityResult } from "./types.ts";
 
@@ -142,5 +143,35 @@ export function sampleAiFixes(): AiFixesResult {
     faq,
     schema: schemaMarkup({ company: "Sample Co", domain: "sample.example", description: "Automatic invoice reminders for small agencies.", faq }),
     basedOn: ["2 pages from your website", "2 approved facts", "2 questions where AI didn't name you"],
+  };
+}
+
+/** What competitors' live ads look like before an AI key is added. */
+export function sampleCompetitorAds(): CompetitorAdsResult {
+  const ad = (id: string, pageName: string, title: string, body: string, days: number) => ({
+    id,
+    pageName,
+    bodies: [body],
+    titles: [title],
+    descriptions: [],
+    startedAt: new Date(Date.now() - days * 86_400_000).toISOString(),
+    platforms: ["facebook", "instagram"],
+    libraryUrl: `https://www.facebook.com/ads/library/?id=${id}`,
+    days,
+  });
+  return {
+    mode: "development",
+    createdAt: now(),
+    saved: null,
+    checkedAt: now(),
+    competitors: [
+      { name: "Rival One", page: "Rival One", ads: [ad("1001", "Rival One", "Accounts receivable, automated", "Finance teams cut days-to-pay with Rival One. Book a demo.", 142), ad("1002", "Rival One", "See it in 20 minutes", "A guided demo for finance leaders.", 21)] },
+      { name: "Rival Two", page: "Rival Two", ads: [ad("2001", "Rival Two", "Built for agencies", "Stop chasing invoices. Rival Two sends reminders for you.", 63)] },
+    ],
+    themes: [
+      { competitor: "Rival One", saying: "Speaks to finance teams and pushes a demo; the message is speed of payment.", longest: "Cut days-to-pay" },
+      { competitor: "Rival Two", saying: "Speaks to agencies about not chasing invoices by hand.", longest: "Stop chasing invoices" },
+    ],
+    gaps: ["Neither says how quickly you can be set up: your 15-minute setup is yours to own.", "Neither mentions keeping the client relationship friendly."],
   };
 }

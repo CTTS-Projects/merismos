@@ -112,6 +112,14 @@ Before anything is connected, Home shows clearly labelled example numbers.
 - **How you can stand out**: angles to own, each with the reason, plus a list of what not to copy.
 - About 2 minutes, 5–40 cents.
 
+**Story 3.5b: See the ads my competitors are running**
+*As an owner, I want to see the Facebook and Instagram ads my competitors keep running, so I know what works for them and what nobody is saying.*
+
+- On the same page, **Look at their ads** looks up the competitors from 3.5 in Meta's public Ad Library, using the owner's own Facebook connection.
+- For each competitor: up to 8 of their own live ads (not ads from other pages that mention them), longest-running first, with how many days each has run, the headline, the text, where it shows, and a link to the ad in the Ad Library.
+- What each one keeps saying, and **what none of them say, and you can**, using only approved facts.
+- About a minute, about 1 cent. The newest result is kept and shown on the page.
+
 ### Step 4: AI search
 
 **Story 3.6: Find out if AI assistants recommend me**
@@ -143,7 +151,7 @@ Before anything is connected, Home shows clearly labelled example numbers.
 
 - Merismos loads the site and checks the tracking tags (Google tag, Meta pixel, TikTok pixel, consent and others). It lists what's missing, duplicated or broken, most serious first. About 30 seconds, free.
 
-**Story 3.8: Let my ad platforms count the results pixels miss**
+**Story 3.7b: Let my ad platforms count the results pixels miss**
 *As an owner, I want Meta and TikTok to count every lead and sale, even when a browser blocks their pixel, so their ads learn who buys.*
 
 - On the same page, the owner adds the Meta pixel ID and a Conversions API access token (made in Events Manager), and/or the TikTok pixel code and an Events API access token. Tokens are encrypted; only their last four characters are shown again.
@@ -473,4 +481,5 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
 - **Follow-up emails** are sent through Merismos's email account (Resend), with the business's name as the sender and replies going to the owner. Up to 150 go out a day across all businesses for now; the rest go the next day.
 - **Landing page visitor counts** come from the visitor's browser, so someone determined could inflate them. Leads are checked on the server.
 - **Page fixes for AI search** are suggestions to copy. Merismos doesn't edit the website; whoever runs it pastes the changes in.
+- **Competitors' ads** come from Meta's Ad Library, which lists everyday ads only when they were shown in the EU or UK (elsewhere it lists only political ads). A competitor who advertises only outside the EU and UK shows no ads. Meta may also ask the owner to confirm their identity at facebook.com/ID before the Ad Library answers; Merismos says so when that happens. Ads are matched to a competitor by page name, so a competitor whose Facebook page has a very different name can be missed.
 - **Content links** come from live search. Merismos keeps only links the search returned, but posts can still be deleted after the fact.

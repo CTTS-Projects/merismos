@@ -78,6 +78,8 @@ Mark each one as you go: **Result: ☐ Pass ☐ Fix needed**.
 | 38 | Landing pages | Two versions from approved facts, a lead form, and which version wins |
 | 39 | Server-side conversions | Leads and sales sent to Meta and TikTok from the server |
 | 40 | Follow-up emails | Emails to new leads until they buy, with 1 in 10 held back to prove they work |
+| **I** | **More tools** | |
+| 41 | Competitors' ads | Their live Facebook and Instagram ads, and what none of them say |
 
 ---
 
@@ -820,6 +822,28 @@ Result: ☐ Pass ☐ Fix needed
 **Pass when**
 - Emails arrive on the right days, only to leads in the email group, and stop on customer, unsubscribe or **Stop emails**.
 - Every email has the unsubscribe line.
+
+Result: ☐ Pass ☐ Fix needed
+
+## I. More tools
+
+### 41. Competitors' ads
+
+Needs test 7 (competitors found) and test 12 (Facebook connected).
+
+**You**
+1. Open **Competitors**. Under **Their ads on Facebook and Instagram right now**, press **Look at their ads**.
+2. If Meta asks you to confirm your identity, the card says so. Do it at facebook.com/ID, wait a few minutes, and press **Look again**.
+3. Press **See it** on one ad. It should open that ad in Meta's Ad Library.
+
+**Me**
+- Advertiser matching, longest-running first, repeats removed, and that Meta's own snapshot link (which carries the login token) is never kept (tests).
+- The card without a Facebook connection and without competitors: the button is off and the reason is shown.
+
+**Pass when**
+- Each competitor shows their own ads (not ads from pages that only mention them), with days running, or "No live ads found" when they have none in the EU or UK.
+- **What none of them say, and you can** uses only facts you approved.
+- Reload the page: the result is still there.
 
 Result: ☐ Pass ☐ Fix needed
 
