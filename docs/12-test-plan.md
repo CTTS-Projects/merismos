@@ -74,6 +74,8 @@ Mark each one as you go: **Result: ☐ Pass ☐ Fix needed**.
 | 36 | Help and the test calculator | Plain answers; is my A/B test big enough |
 | **G** | **Trust** | |
 | 37 | Limits, costs and the audit log | Costs shown first, 40 runs a day, every change recorded |
+| **H** | **Landing pages** | |
+| 38 | Landing pages | Two versions from approved facts, a lead form, and which version wins |
 
 ---
 
@@ -749,8 +751,37 @@ Result: ☐ Pass ☐ Fix needed
 
 ---
 
+## H. Landing pages
+
+### 38. Landing pages
+
+**You**
+1. Open **Landing pages**. Type what visitors should do (for example "Book a free call") and press **Write it for me**.
+2. Read both versions. Change a headline, press **Save changes**, then **Preview** each version.
+3. Add your privacy policy link and save. Press **Put it live**.
+4. Open the address in a private window. Fill in the form with an email you can check.
+5. Open it again in another private window (or another browser) and fill it in with a second email.
+6. Back on the page in Merismos: check the visitors, the leads and where they came from. Press **Download all (CSV)**.
+7. Open the address with `?utm_source=test&utm_campaign=may` on the end and send the form once more.
+8. Press **Turn off**, then open the address again.
+
+**Me**
+- On the test database: drafts can't be seen from outside, the same email on the same page isn't saved twice in a day, more than 5 tries in 15 minutes from one place are refused, and someone outside the business can't read the pages, numbers or leads.
+- The A/B maths: no verdict before 50 visitors on each version and 10 leads; a clear difference is called; a small one says how many more visitors would settle it.
+
+**Pass when**
+- Every number and promise on the page is in your approved facts, or you wrote it.
+- Each visitor counts once, and a preview isn't counted.
+- Each lead shows in Merismos, with "test · may" for step 7. The owners get an email for each new lead (when email is set up).
+- The CSV opens in a spreadsheet with every lead.
+- After **Turn off**, the address shows "not found" and the form can't be sent.
+
+Result: ☐ Pass ☐ Fix needed
+
+---
+
 ## Not testable yet
 
 - **LinkedIn and Microsoft ads**: not built; they wait on platform approvals.
-- **Adding interested people to HubSpot**: not built; it needs HubSpot write access and a new app review.
+- **Adding interested people to HubSpot**: built, but waits on the one-time HubSpot setup step (see docs/08, section 11).
 - **Customers outside your test lists on Facebook, Google, TikTok and X**: waits on each platform's app approval.

@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseConfig } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/login", "/join", "/auth", "/privacy", "/terms", "/data-deletion", "/welcome", "/connect/done", "/opengraph-image", "/twitter-image", "/robots.txt", "/sitemap.xml"];
+const PUBLIC_PATHS = ["/login", "/join", "/p", "/auth", "/privacy", "/terms", "/data-deletion", "/welcome", "/connect/done", "/opengraph-image", "/twitter-image", "/robots.txt", "/sitemap.xml"];
 
 /**
  * Refreshes the Supabase session on every navigation. Signed-out visitors see
