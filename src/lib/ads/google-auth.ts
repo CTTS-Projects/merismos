@@ -9,22 +9,27 @@ import { GoogleAdsError, refreshGoogleTokens } from "./google.ts";
 
 type Stored = { access: string; refresh: string };
 
-export async function googleAccessToken(supabase: SupabaseClient, workspaceId: string, saved: { token: string; tokenExpiresAt: string | null }): Promise<string> {
+export async function googleAccessToken(
+  supabase: SupabaseClient,
+  workspaceId: string,
+  saved: { token: string; tokenExpiresAt: string | null },
+  platform: "google" | "search_console" = "google",
+): Promise<string> {
   let stored: Stored;
   try {
     stored = JSON.parse(saved.token) as Stored;
   } catch {
-    throw new GoogleAdsError("The saved Google connection is damaged. Reconnect Google Ads.", true);
+    throw new GoogleAdsError(`The saved Google connection is damaged. Reconnect ${platform === "google" ? "Google Ads" : "Search Console"}.`, true);
   }
   const expiresAt = saved.tokenExpiresAt ? Date.parse(saved.tokenExpiresAt) : 0;
   if (expiresAt - Date.now() > 60_000) return stored.access;
 
   try {
     const fresh = await refreshGoogleTokens(stored.refresh);
-    await updateToken(supabase, workspaceId, "google", JSON.stringify({ access: fresh.access, refresh: fresh.refresh } satisfies Stored), fresh.expiresAt);
+    await updateToken(supabase, workspaceId, platform, JSON.stringify({ access: fresh.access, refresh: fresh.refresh } satisfies Stored), fresh.expiresAt);
     return fresh.access;
   } catch (error) {
-    if (error instanceof GoogleAdsError && error.expired) await markExpired(supabase, workspaceId, "google");
+    if (error instanceof GoogleAdsError && error.expired) await markExpired(supabase, workspaceId, platform);
     throw error;
   }
 }

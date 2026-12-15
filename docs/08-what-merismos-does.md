@@ -265,6 +265,17 @@ Every decision lists 2–4 reasons with the numbers behind them, for example: "$
 - Every email says why the person got it and has an unsubscribe link. Mail apps get a one-click unsubscribe too. Unsubscribing stops all emails to that address from that business, now and on any later form.
 - **Do the emails work?** compares how many leads became customers with and without the emails. It waits for 30 leads in the no-email group and 10 customers, then says plainly whether the emails help, hurt or make no clear difference yet (a standard test at 95%).
 
+**Story 4.9: Pages that bring people from Google, without spam**
+*As an owner, I want a useful page for each industry, city or product I serve, built on my own data, so more of the right people find me in Google, without pages Google would treat as copies.*
+
+- On **Landing pages → SEO pages**, the owner names a set, writes the page title with a column in curly brackets (e.g. "Invoice reminders for {industry}"), and pastes their own data from a spreadsheet or picks a CSV file (up to 100 rows, 15 columns).
+- **Check before writing**, shown as they type: each row needs at least 3 details of its own besides the title, and must differ from every row above it in at least 2 of them. Rows that would make the same page with a word swapped, or the same address, are listed with the reason and never written.
+- **Write the pages** writes 6 at a time from each row's details and approved facts (400 to 700 words: an answer up front, 3 to 5 sections, 2 to 4 questions, a next step). About 1 cent a page; every 6 pages count as one of the day's 40 runs.
+- **Check after writing**: a page is marked **Blocked** if it is under 300 words, doesn't use its row's own details, or shares too much text with another page in the set (more than half of its five-word runs). **Write again** rewrites one page. A page that leans on an unapproved fact says so.
+- The owner reads each page and approves it, or approves all drafts at once.
+- **Put them on your website**: the folder they'll live in (e.g. `https://www.example.com/for/`), then **Download** the approved pages as a CSV (title, description, heading, HTML body and FAQ markup per row, ready for Webflow's CMS import, a WordPress import plugin, or pasting) and a **sitemap** to add in Search Console. Merismos doesn't host these pages: they need to be on the owner's own website to help it.
+- **They're live on my website** starts the watch. With **Google Search Console** connected (read-only, with the same Google app as Google Ads), Merismos checks every morning for 60 days and shows, per page: in Google, waiting for Google (first 2 weeks), not in Google after 2 weeks, or **Google dropped it** (shown before, not seen for 10 days), plus times shown, clicks and average position. **Check now** runs it at once. Google's numbers run 2–3 days behind.
+
 ## 5. Outreach
 
 **Story 5.1: Send from my own mailboxes**
@@ -490,6 +501,7 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
 - **Follow-up emails** are sent through Merismos's email account (Resend), with the business's name as the sender and replies going to the owner. Up to 150 go out a day across all businesses for now; the rest go the next day.
 - **Landing page visitor counts** come from the visitor's browser, so someone determined could inflate them. Leads are checked on the server.
 - **Page fixes for AI search** are suggestions to copy. Merismos doesn't edit the website; whoever runs it pastes the changes in.
+- **SEO pages** are downloaded and added to the owner's website by them (or their web person); Merismos doesn't publish into WordPress, Webflow or Shopify directly yet. Search Console needs its API turned on in the Google Cloud project and its read-only scope added to the Google app (docs/07, section 1); while that app is in Testing, the connection lasts 7 days like Google Ads.
 - **Video ads** are words on screen, with an optional voiceover. AI-made footage (Veo, Kling, Seedance) isn't built: it costs dollars per clip and isn't needed to test angles. Videos are recorded in real time in the browser, so the tab must stay in front while it records, and nothing is uploaded to the ad platforms for you.
 - **Competitors' ads** come from Meta's Ad Library, which lists everyday ads only when they were shown in the EU or UK (elsewhere it lists only political ads). A competitor who advertises only outside the EU and UK shows no ads. Meta may also ask the owner to confirm their identity at facebook.com/ID before the Ad Library answers; Merismos says so when that happens. Ads are matched to a competitor by page name, so a competitor whose Facebook page has a very different name can be missed.
 - **Content links** come from live search. Merismos keeps only links the search returned, but posts can still be deleted after the fact.

@@ -81,6 +81,7 @@ Mark each one as you go: **Result: ☐ Pass ☐ Fix needed**.
 | **I** | **More tools** | |
 | 41 | Competitors' ads | Their live Facebook and Instagram ads, and what none of them say |
 | 42 | Video ads | Three short scripts, edited, played and saved as an MP4, with an optional voiceover |
+| 43 | SEO pages | Checked rows, written and checked pages, CSV and sitemap, and 60 days of Search Console |
 
 ---
 
@@ -865,6 +866,29 @@ Result: ☐ Pass ☐ Fix needed
 - The words are big and readable on a phone, every scene shows long enough to read, and the last card shows your name, the call to action and your website.
 - The file plays and Meta or TikTok Ads Manager accepts it.
 - No script states anything you haven't approved, or it says **Check before using**.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 43. SEO pages
+
+Before: in Google Cloud, turn on the Search Console API and add the redirect URL and scope (docs/07, section 1, step 10).
+
+**You**
+1. Open **Landing pages → SEO pages**. Name a set, write a title like "Invoice reminders for {industry}", and paste 5 to 10 rows from a spreadsheet with at least 4 columns. Add one row that copies another row's details. Check the line under the box says which rows pass and why one doesn't. Press **Save and check the rows**.
+2. Press **Write N pages**. Read two of them with **Read it**. Approve the good ones; press **Write again** on any marked **Blocked**.
+3. Type the folder the pages would live in on your website, press **Save**, then **Download** the CSV and the sitemap. Open the CSV in a spreadsheet: one row per approved page, with the HTML.
+4. Press **Connect Google Search Console** and sign in with the login that has your website. Back on the set, the property is picked for you.
+5. Optional, only if you really put a page live: press **They're live on my website**, then **Check now** a few days later.
+
+**Me**
+- The checks before and after writing, reading pasted tables and CSV files, the export, the sitemap and the watch states (tests).
+- On the test database: another business can't see, add or change your sets or pages, can't put a page into your set, and visitors can't read them at all.
+- The screens on a computer and a phone.
+
+**Pass when**
+- No two pages in a set read like copies, and each uses its own row's details.
+- The CSV opens cleanly, and the sitemap lists the approved pages at your folder's address.
+- Search Console connects and shows your property.
 
 Result: ☐ Pass ☐ Fix needed
 

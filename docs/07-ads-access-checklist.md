@@ -69,6 +69,11 @@ The live site always sends `https://merismos.io/...` as the return address, even
    - Google Auth Platform → **Branding**: add logo, home page, privacy policy and terms URLs, and your authorized domain (it must be verified in Search Console). Then **Submit for verification**.
    - Once that's approved, go back to Google Ads API → Overview → **Apply for Basic**. That gives 15,000 operations a day, and Google says it's reviewed within minutes.
 9. *Later, before outside customers connect:* the adwords scope needs Google's OAuth app verification (from a few days to several weeks). Standard access needs a manual review of about 10 business days and Google's required minimum features.
+10. **For SEO pages (Search Console, read-only)**, in the same project:
+    - **APIs & Services → Library** → search "Google Search Console API" → **Enable**.
+    - **Google Auth Platform → Data access → Add or remove scopes.** Add `https://www.googleapis.com/auth/webmasters.readonly`.
+    - **Google Auth Platform → Clients → Merismos web → Authorized redirect URIs**: add the two redirect URLs again with `search_console` as the platform, e.g. `https://merismos.io/api/connect/search_console/callback` and `http://localhost:3000/api/connect/search_console/callback`.
+    - No new keys: it uses `GOOGLE_ADS_CLIENT_ID` and `GOOGLE_ADS_CLIENT_SECRET`.
 
 **Send back**
 

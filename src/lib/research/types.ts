@@ -4,7 +4,7 @@ import type { Citation, Provider, Usage } from "../ai/core.ts";
 
 export type { Citation, Usage };
 
-export type ResearchKind = "customers" | "competitors" | "visibility" | "tracking" | "report" | "ads" | "ad_drafts" | "content" | "best_seller" | "outreach_emails" | "outreach_replies" | "agent" | "ai_fixes" | "landing_page" | "follow_ups" | "competitor_ads" | "video_scripts" | "voiceover";
+export type ResearchKind = "customers" | "competitors" | "visibility" | "tracking" | "report" | "ads" | "ad_drafts" | "content" | "best_seller" | "outreach_emails" | "outreach_replies" | "agent" | "ai_fixes" | "landing_page" | "follow_ups" | "competitor_ads" | "video_scripts" | "voiceover" | "seo_pages";
 
 export type RunMeta = {
   mode: "live" | "development";
