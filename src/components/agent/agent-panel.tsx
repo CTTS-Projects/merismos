@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { approveTask, dismissTask, setAgentOn, setAgentRule } from "@/app/actions/agent";
 import { Icon } from "@/components/icon";
-import { CAPS, MODE_LABELS, RULE_IDS, RULES, type AdChange, type Mode, type RuleId, type Rules, type RunSummary } from "@/lib/agent/rules";
+import { CAPS, modeLabel, RULE_IDS, RULES, type AdChange, type Mode, type RuleGroup, type RuleId, type Rules, type RunSummary } from "@/lib/agent/rules";
 import type { AgentTask } from "@/lib/data/agent";
 
 /**
@@ -305,7 +305,7 @@ function RulesCard({ live, rules }: { live: boolean; rules: Rules }) {
     });
   }
 
-  const group = (area: "outreach" | "ads", title: string) => (
+  const group = (area: RuleGroup, title: string) => (
     <div className="rule-group">
       <h3>{title}</h3>
       <ul className="rule-list">
@@ -319,7 +319,7 @@ function RulesCard({ live, rules }: { live: boolean; rules: Rules }) {
               {RULES[id].modes.map((mode) => (
                 <label key={mode} className={current[id] === mode ? `is-on mode-${mode}` : undefined}>
                   <input type="radio" name={id} value={mode} checked={current[id] === mode} onChange={() => choose(id, mode)} />
-                  {MODE_LABELS[mode]}
+                  {modeLabel(id, mode)}
                 </label>
               ))}
             </div>
@@ -339,6 +339,7 @@ function RulesCard({ live, rules }: { live: boolean; rules: Rules }) {
       </div>
       {group("outreach", "Outreach")}
       {group("ads", "Ads")}
+      {group("notes", "Keeping you posted")}
       <p className="muted rule-limits">
         Limits it always keeps: at most {CAPS.autoAnswersPerDay} emails a day on its own, {CAPS.adPausesPerDay} ad pauses and {CAPS.adRaisesPerDay} budget raises a day, never more than 20% at once or more often than every {CAPS.raiseCooldownDays} days per campaign. It never emails anyone who asked to stop, and stops chasing anyone who books a meeting.
       </p>

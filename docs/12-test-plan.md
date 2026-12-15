@@ -596,6 +596,7 @@ Result: ☐ Pass ☐ Fix needed
 **Pass when**
 - The answer arrives in inbox 2 by itself.
 - It shows in **Done lately** as sent on its own.
+- With HubSpot connected and allowed to add contacts: inbox 1 (interested) is now a HubSpot contact, with the first name you gave.
 
 Result: ☐ Pass ☐ Fix needed
 
@@ -663,6 +664,7 @@ Result: ☐ Pass ☐ Fix needed
 **Pass when**
 - One email to owners and editors, listing what's waiting, what it did and what it couldn't do.
 - The button opens the Agent page.
+- If the weekly summary goes to Slack, Teams or Google Chat, the same note appears there.
 
 Result: ☐ Pass ☐ Fix needed
 

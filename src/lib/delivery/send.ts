@@ -1,6 +1,6 @@
 import type { DeliveryKind, DeliveryResult } from "@/lib/research/types";
 import { sendEmail, type SendResult } from "./email";
-import { CHANNEL_NAMES, emailContent, googleChatPayload, parseTarget, slackPayload, teamsPayload, type ReportContent } from "./format";
+import { CHANNEL_NAMES, emailContent, googleChatPayload, noticePayload, parseTarget, slackPayload, teamsPayload, type ChatNotice, type ReportContent } from "./format";
 
 /** A saved destination with its decrypted link, ready to send to. */
 export type DeliverableChannel = { id: string; kind: DeliveryKind; label: string; recipients: string[] | null; secret: string | null };
@@ -40,4 +40,14 @@ export async function deliver(channel: DeliverableChannel, report: ReportContent
 
 export function deliverAll(channels: DeliverableChannel[], report: ReportContent, appUrl: string): Promise<DeliveryResult[]> {
   return Promise.all(channels.map((channel) => deliver(channel, report, appUrl)));
+}
+
+/** Posts a short notice (the agent's note) to a chat destination. Email destinations are skipped: the agent emails owners and editors itself. */
+export async function deliverNotice(channel: DeliverableChannel, notice: ChatNotice): Promise<DeliveryResult> {
+  const base = { kind: channel.kind, label: channel.label };
+  if (channel.kind === "email") return { ...base, sent: false, error: "Email destinations get the weekly summary only." };
+  if (!channel.secret) return { ...base, sent: false, error: "This link couldn't be unlocked. Remove it and add it again." };
+  const target = parseTarget(channel.kind, channel.secret);
+  if (!target.ok || !target.secret) return { ...base, sent: false, error: "This link isn't valid any more. Remove it and add it again." };
+  return { ...base, ...(await postJson(target.secret, noticePayload(channel.kind, notice), CHANNEL_NAMES[channel.kind])) };
 }

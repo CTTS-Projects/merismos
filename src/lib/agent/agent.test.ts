@@ -9,9 +9,13 @@ import { adTask, answerRule, CAPS, defaultRules, digestEmail, emptySummary, foll
 
 const NOW = new Date("2026-12-14T10:00:00Z");
 
-test("agent: every rule starts as 'ask me', except pausing a campaign that hurts the mailboxes", () => {
+test("agent: every rule that sends or changes something starts as 'ask me', except pausing a campaign that hurts the mailboxes", () => {
   const rules = defaultRules();
-  for (const id of RULE_IDS) assert.equal(rules[id], id === "pause_unhealthy" ? "auto" : "ask", id);
+  // Adding people to your own HubSpot and posting the note to your own chat start on: neither reaches anyone outside.
+  const startOn = new Set(["pause_unhealthy", "hubspot_add", "post_to_chat"]);
+  for (const id of RULE_IDS) assert.equal(rules[id], startOn.has(id) ? "auto" : "ask", id);
+  assert.deepEqual(RULES.hubspot_add.modes, ["off", "auto"]);
+  assert.deepEqual(RULES.post_to_chat.modes, ["off", "auto"]);
   assert.ok(!RULES.ads_resume.modes.includes("auto"), "turning ads back on always asks");
   assert.ok(!RULES.ads_revise.modes.includes("auto"));
 });

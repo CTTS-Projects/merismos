@@ -282,7 +282,8 @@ Every decision lists 2–4 reasons with the numbers behind them, for example: "$
 
 - The **Agent** page (in the menu, above Ads) runs every morning (08:00 UTC) and afternoon (15:00 UTC), when the owner presses **Run now**, and reads replies when the owner opens Agent or Outreach.
 - Each run: reads new replies on every campaign, sorts them and drafts answers; honours every request to stop; pauses a campaign that's hurting the mailboxes; counts meetings from Cal.com; writes the follow-ups people asked for ("try me in March") when the day comes; and turns each ad decision (pause, raise, turn back on, new wording) into a task.
-- After a scheduled run with something new, owners and editors get one email: what's waiting, what it did, what it couldn't do.
+- After a scheduled run with something new, owners and editors get one email: what's waiting, what it did, what it couldn't do. The same note goes to the Slack, Teams or Google Chat channels the weekly summary goes to (**Post its note to your chat channels**, on by default).
+- **Add interested people to HubSpot** (on by default): anyone who replies interested or books a meeting is added to HubSpot contacts, with the name and company Instantly holds. It needs HubSpot connected with permission to add contacts; nothing else in HubSpot changes.
 
 **Story 5b.2: Decide what it may do on its own**
 *As an owner, I want to start with it asking me, and let it act alone once I trust it.*
@@ -407,7 +408,8 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
 ## 11. Not built yet, and current limits
 
 - **LinkedIn Ads and Microsoft Ads**: waiting on platform approvals.
-- **Outreach**: version B is for the first email only. HubSpot is read, not written: interested people aren't added to HubSpot yet (that needs HubSpot write access and a new app review).
+- **Outreach**: version B is for the first email only.
+- **Adding people to HubSpot** needs a one-time step: upload the HubSpot app (`cd hubspot && hs project upload`, which asks for permission to add contacts as optional), set `HUBSPOT_WRITE_CONTACTS=true` in Vercel, then reconnect HubSpot on Ads.
 - **The agent's timing**: on Vercel's Hobby plan the two daily runs can land anywhere within their hour. Replies are also read whenever someone opens Agent or Outreach.
 - **Instantly's weekdays**: Instantly numbers days from Sunday; check the schedule on the first campaign in Instantly shows Monday to Friday.
 - **Outside customers on ad platforms**: each platform must approve the app first.

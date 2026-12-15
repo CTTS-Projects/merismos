@@ -10,6 +10,8 @@ import type { CampaignStats, ReplyKind } from "../outreach/types.ts";
 
 export type Mode = "off" | "ask" | "auto";
 export type Area = "ads" | "outreach";
+/** Where a rule shows on the Agent page: with outreach, with ads, or with how it keeps you posted. */
+export type RuleGroup = Area | "notes";
 
 export type RuleId =
   | "answer_interested"
@@ -21,9 +23,11 @@ export type RuleId =
   | "ads_pause"
   | "ads_scale"
   | "ads_resume"
-  | "ads_revise";
+  | "ads_revise"
+  | "hubspot_add"
+  | "post_to_chat";
 
-export type Rule = { area: Area; label: string; detail: string; modes: Mode[]; start: Mode };
+export type Rule = { area: RuleGroup; label: string; detail: string; modes: Mode[]; start: Mode; modeLabels?: Partial<Record<Mode, string>> };
 
 export const RULES: Record<RuleId, Rule> = {
   answer_interested: {
@@ -96,11 +100,31 @@ export const RULES: Record<RuleId, Rule> = {
     modes: ["off", "ask"],
     start: "ask",
   },
+  hubspot_add: {
+    area: "outreach",
+    label: "Add interested people to HubSpot",
+    detail: "When someone replies interested or books a meeting, they're added to your HubSpot contacts with their name and company. Needs HubSpot connected with permission to add contacts.",
+    modes: ["off", "auto"],
+    start: "auto",
+    modeLabels: { auto: "On" },
+  },
+  post_to_chat: {
+    area: "notes",
+    label: "Post its note to your chat channels",
+    detail: "The same note as the email, to the Slack, Teams or Google Chat channels your weekly summary goes to.",
+    modes: ["off", "auto"],
+    start: "auto",
+    modeLabels: { auto: "On" },
+  },
 };
 
 export const RULE_IDS = Object.keys(RULES) as RuleId[];
 
 export const MODE_LABELS: Record<Mode, string> = { off: "Off", ask: "Ask me", auto: "On its own" };
+
+export function modeLabel(id: RuleId, mode: Mode): string {
+  return RULES[id].modeLabels?.[mode] ?? MODE_LABELS[mode];
+}
 
 /** Limits the agent keeps whatever the rules say. */
 export const CAPS = {
@@ -257,6 +281,18 @@ export function worthTelling(summary: RunSummary, previous?: RunSummary | null):
 
 function escapeHtml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/** The same note for Slack, Teams or Google Chat: a title, short sections and a link. */
+export type DigestNotice = { title: string; sections: { title: string; lines: string[] }[]; link: string; linkLabel: string };
+
+export function digestNotice(workspace: string, summary: RunSummary, appUrl: string): DigestNotice {
+  const sections = [
+    { title: "Waiting for you", lines: summary.asked.slice(0, 10) },
+    { title: "Done on its own", lines: summary.done.slice(0, 10) },
+    { title: "Couldn't do", lines: summary.problems.slice(0, 5) },
+  ].filter((section) => section.lines.length > 0);
+  return { title: `Merismos agent · ${workspace}`, sections, link: `${appUrl.replace(/\/$/, "")}/agent`, linkLabel: "Open the agent" };
 }
 
 /** The email after a scheduled run: what it did, what needs a yes, what went wrong. */
