@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { markCustomer, stopLeadEmails } from "@/app/actions/follow-ups";
 import { deleteLead, deletePage, pickWinner, savePage, setPageStatus, type PageActionResult } from "@/app/actions/pages";
 import { Icon } from "@/components/icon";
 import { StatusPill } from "@/components/primitives";
@@ -174,10 +175,21 @@ export function PageEditor({ page, url, verdict, leads, leadCount }: { page: Pag
 
 function LeadsCard({ pageId, leads, leadCount, twoVersions }: { pageId: string; leads: LeadRecord[]; leadCount: number; twoVersions: boolean }) {
   const [removed, setRemoved] = useState<string[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const shown = leads.filter((lead) => !removed.includes(lead.id));
+
+  function act(action: () => Promise<{ ok: true; message: string } | { ok: false; error: string }>) {
+    setError(null);
+    setNotice(null);
+    start(async () => {
+      const result = await action();
+      if (result.ok) setNotice(result.message);
+      else setError(result.error);
+    });
+  }
 
   function remove(id: string) {
     setError(null);
@@ -196,6 +208,7 @@ function LeadsCard({ pageId, leads, leadCount, twoVersions }: { pageId: string; 
         {leadCount ? <a className="button button-small" href={`/api/pages/${pageId}/leads`} download><Icon name="arrowDownRight" size={14} />Download all (CSV)</a> : null}
       </div>
       {error ? <p className="form-error pages-note" role="alert">{error}</p> : null}
+      {notice ? <p className="form-success pages-note" role="status">{notice}</p> : null}
       {shown.length === 0 ? (
         <p className="muted pages-note">No leads yet.</p>
       ) : (
@@ -208,6 +221,11 @@ function LeadsCard({ pageId, leads, leadCount, twoVersions }: { pageId: string; 
                 {lead.company ? <span>{lead.company}</span> : null}
                 {lead.message ? <p>{lead.message}</p> : null}
                 <small>{date.format(new Date(lead.createdAt))} · {lead.source}{twoVersions && lead.version ? ` · version ${lead.version.toUpperCase()}` : ""}</small>
+                {lead.followUp || lead.customer ? <small>{lead.customer ? <strong className="lead-customer">Customer</strong> : null}{lead.customer && lead.followUp ? " · " : ""}{lead.followUp}</small> : null}
+                <span className="lead-actions">
+                  <button className="button button-small" type="button" disabled={pending} onClick={() => act(() => markCustomer(lead.id, !lead.customer))}>{lead.customer ? "Not a customer" : "Became a customer"}</button>
+                  {lead.canStop && !lead.customer ? <button className="button button-small" type="button" disabled={pending} onClick={() => act(() => stopLeadEmails(lead.id))}>Stop emails</button> : null}
+                </span>
               </div>
               {confirming === lead.id ? (
                 <span className="lead-confirm">

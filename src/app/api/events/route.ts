@@ -81,5 +81,14 @@ export async function POST(request: Request) {
     ttclid: input.ttclid,
   };
   const result = await forwardEvent(admin, workspaceId, settings, event, "site");
+  // A sale from someone who came in as a lead: they're a customer now, so their follow-up emails stop.
+  if (event.name === "Purchase" && !result.duplicate && input.email?.includes("@")) {
+    await admin
+      .from("leads")
+      .update({ customer_at: new Date().toISOString(), flow_next_at: null })
+      .eq("workspace_id", workspaceId)
+      .eq("email", input.email.trim().toLowerCase())
+      .is("customer_at", null);
+  }
   return Response.json({ ok: true, event_id: event.id, ...result });
 }

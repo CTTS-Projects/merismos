@@ -34,7 +34,22 @@ export type LeadRecord = {
   company: string | null;
   message: string | null;
   source: string;
+  /** Where they are in the follow-up emails, in a few words; null when they're not in them. */
+  followUp: string | null;
+  canStop: boolean;
+  customer: boolean;
 };
+
+function followUpWords(row: { flow_group: string | null; flow_step: number; flow_stopped: string | null; unsubscribed_at: string | null; customer_at: string | null }): { words: string | null; canStop: boolean } {
+  if (row.unsubscribed_at) return { words: "Unsubscribed", canStop: false };
+  if (row.flow_group === "holdout") return { words: "Gets no follow-ups (the 1 in 10)", canStop: false };
+  if (row.flow_group !== "emails") return { words: null, canStop: false };
+  const sent = `${row.flow_step} follow-up${row.flow_step === 1 ? "" : "s"} sent`;
+  if (row.customer_at) return { words: `${sent}, then became a customer`, canStop: false };
+  if (row.flow_stopped === "owner") return { words: `${sent}, then stopped by you`, canStop: false };
+  if (row.flow_stopped === "done") return { words: `All ${row.flow_step} follow-ups sent`, canStop: false };
+  return { words: `${sent} so far`, canStop: true };
+}
 
 const PAGE_COLUMNS = "id, slug, name, status, versions, winner, ask_company, ask_message, privacy_url, notify, created_at, published_at";
 
@@ -97,7 +112,7 @@ export async function getPage(supabase: SupabaseClient, workspaceId: string, id:
   const [page, stats, leads] = await Promise.all([
     supabase.from("landing_pages").select(PAGE_COLUMNS).eq("workspace_id", workspaceId).eq("id", id).maybeSingle(),
     supabase.from("landing_stats").select("version, views, leads").eq("page_id", id).limit(2000),
-    supabase.from("leads").select("id, created_at, version, email, name, company, message, source", { count: "exact" }).eq("workspace_id", workspaceId).eq("page_id", id).order("created_at", { ascending: false }).limit(100),
+    supabase.from("leads").select("id, created_at, version, email, name, company, message, source, flow_group, flow_step, flow_stopped, unsubscribed_at, customer_at", { count: "exact" }).eq("workspace_id", workspaceId).eq("page_id", id).order("created_at", { ascending: false }).limit(100),
   ]);
   if (page.error || !page.data) return null;
   const totals = emptyStats();
@@ -107,7 +122,7 @@ export async function getPage(supabase: SupabaseClient, workspaceId: string, id:
   }
   return {
     page: { ...toRecord(page.data as PageRow), stats: totals },
-    leads: ((leads.data ?? []) as { id: string; created_at: string; version: VersionKey | null; email: string; name: string | null; company: string | null; message: string | null; source: Record<string, string> }[]).map((row) => ({
+    leads: ((leads.data ?? []) as { id: string; created_at: string; version: VersionKey | null; email: string; name: string | null; company: string | null; message: string | null; source: Record<string, string>; flow_group: string | null; flow_step: number; flow_stopped: string | null; unsubscribed_at: string | null; customer_at: string | null }[]).map((row) => ({
       id: row.id,
       createdAt: row.created_at,
       version: row.version,
@@ -116,6 +131,9 @@ export async function getPage(supabase: SupabaseClient, workspaceId: string, id:
       company: row.company,
       message: row.message,
       source: sourceLabel(row.source ?? {}),
+      followUp: followUpWords(row).words,
+      canStop: followUpWords(row).canStop,
+      customer: Boolean(row.customer_at),
     })),
     leadCount: leads.count ?? 0,
   };

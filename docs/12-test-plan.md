@@ -77,6 +77,7 @@ Mark each one as you go: **Result: ☐ Pass ☐ Fix needed**.
 | **H** | **Landing pages and conversions** | |
 | 38 | Landing pages | Two versions from approved facts, a lead form, and which version wins |
 | 39 | Server-side conversions | Leads and sales sent to Meta and TikTok from the server |
+| 40 | Follow-up emails | Emails to new leads until they buy, with 1 in 10 held back to prove they work |
 
 ---
 
@@ -799,6 +800,26 @@ Result: ☐ Pass ☐ Fix needed
 - The test events show on the platforms, and real leads and sales show as "Sent".
 - A wrong token or pixel shows the platform's reason in Recent events.
 - The old site key stops working as soon as a new one is made.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 40. Follow-up emails
+
+**You**
+1. Open **Landing pages → Follow-up emails**. Press **Write them for me** (or edit the starter emails). Set **Replies go to** to your email and press **Save emails**.
+2. Press **Send me a test** on each email. Check they arrive, show your business's name as the sender, and that replying goes to your address.
+3. Press **Turn on**. Leave a lead on your live landing page with an email you can check.
+4. Next afternoon (after 15:00 UTC), check the lead got email 1 (unless it landed in the 1 in 10, shown on the lead as "Gets no follow-ups").
+5. On that lead, press **Became a customer**. Check no more emails arrive and **Do the emails work?** counts them.
+6. Leave a second lead and click **Unsubscribe** in its first email. Then leave a third lead with the same email: it shouldn't get emails.
+
+**Me**
+- On the test database: about 1 in 10 of 400 new leads went to the no-email group; leads from before the emails were on aren't enrolled; unsubscribing stops every email to that address in that business; owners can mark a customer but can't change a lead's email.
+- The timing, the name filling, the unsubscribe footer and the comparison maths (tests).
+
+**Pass when**
+- Emails arrive on the right days, only to leads in the email group, and stop on customer, unsubscribe or **Stop emails**.
+- Every email has the unsubscribe line.
 
 Result: ☐ Pass ☐ Fix needed
 

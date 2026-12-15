@@ -239,6 +239,15 @@ Every decision lists 2–4 reasons with the numbers behind them, for example: "$
 - **Show B to everyone** ends the test; **Test both versions again** restarts it.
 - Protection: at most 5 leads in 15 minutes from one place, the same email on the same page isn't saved twice in a day, and a hidden field and a timing check stop simple bots.
 
+**Story 4.8: Follow up with new leads, and know it helps**
+*As an owner, I want new leads to get a few short emails from me until they buy, and to know whether those emails really make a difference.*
+
+- On **Landing pages → Follow-up emails**, Merismos starts with three plain emails (day 1, day 4, day 10), or **Write them for me** writes them from approved facts. The owner edits them, sets the from name and where replies go, sends themselves a test, then presses **Turn on**.
+- From then on, each new lead from a landing page gets the emails, once a day in the afternoon (UTC). About 1 in 10 new leads get none: that's the comparison group.
+- The emails stop when the lead becomes a customer (the owner presses **Became a customer**, or the website reports a sale with their email to `/api/events`), unsubscribes, or the owner presses **Stop emails**. Replies go straight to the owner's inbox.
+- Every email says why the person got it and has an unsubscribe link. Mail apps get a one-click unsubscribe too. Unsubscribing stops all emails to that address from that business, now and on any later form.
+- **Do the emails work?** compares how many leads became customers with and without the emails. It waits for 30 leads in the no-email group and 10 customers, then says plainly whether the emails help, hurt or make no clear difference yet (a standard test at 95%).
+
 ## 5. Outreach
 
 **Story 5.1: Send from my own mailboxes**
@@ -461,6 +470,7 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
 - **TikTok and X** only return people to an https address, so they connect on merismos.io, not on a local copy.
 - **Google test connections** last 7 days while the Google app is in Testing.
 - **Server-side conversions** go to Meta and TikTok. Google Ads, LinkedIn and X conversions aren't sent yet. TikTok's event format follows its Events API 2.0; send a test first to confirm it on your account.
+- **Follow-up emails** are sent through Merismos's email account (Resend), with the business's name as the sender and replies going to the owner. Up to 150 go out a day across all businesses for now; the rest go the next day.
 - **Landing page visitor counts** come from the visitor's browser, so someone determined could inflate them. Leads are checked on the server.
 - **Page fixes for AI search** are suggestions to copy. Merismos doesn't edit the website; whoever runs it pastes the changes in.
 - **Content links** come from live search. Merismos keeps only links the search returned, but posts can still be deleted after the fact.

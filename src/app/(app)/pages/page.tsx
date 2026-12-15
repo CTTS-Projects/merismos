@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icon } from "@/components/icon";
 import { PageHeader, StatusPill } from "@/components/primitives";
 import { NewPage } from "@/components/pages/new-page";
 import { getViewer } from "@/lib/data/viewer";
@@ -22,6 +23,12 @@ export default async function PagesPage() {
     <div className="page pages-page">
       <PageHeader title="Landing pages" description="A page for your ads with a form for leads. Test two versions to see which brings more." />
       <NewPage live={integrationStatus().ai} signedIn={Boolean(workspace)} ready={pages !== null} />
+      {workspace ? (
+        <Link href="/pages/follow-up" className="card follow-link">
+          <span><strong>Follow-up emails</strong><small>Short emails to new leads until they become a customer, and proof they work: 1 in 10 leads get none.</small></span>
+          <Icon name="chevronRight" size={18} />
+        </Link>
+      ) : null}
 
       {pages && pages.length ? (
         <section className="card">

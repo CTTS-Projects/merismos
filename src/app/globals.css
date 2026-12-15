@@ -6143,3 +6143,23 @@ a.platform-tile-name:focus-visible { outline: none; }
   .conversions-platform, .conversions-section { padding: 16px; }
   .conversions-log .table-scroll { margin: 0 -16px; }
 }
+
+/* Unsubscribe page */
+.lp-unsubscribe-box { display: grid; flex: 1; gap: 16px; align-content: center; justify-items: start; margin: 0 auto; max-width: 480px; padding: 64px 24px; width: 100%; box-sizing: border-box; }
+.lp-unsubscribe-box h1 { font-size: 32px; letter-spacing: -0.02em; margin: 0; }
+.lp-unsubscribe-box p { color: var(--ink-2); margin: 0; }
+
+/* Follow-up emails */
+.follow-link { align-items: center; color: var(--ink); display: flex; gap: 16px; justify-content: space-between; padding: 18px 20px; text-decoration: none; }
+.follow-link span { display: grid; gap: 2px; }
+.follow-link small { color: var(--ink-3); font-size: 14px; }
+.follow-link:hover { border-color: var(--accent-line); }
+.follow-link:hover strong { color: var(--accent); }
+.follow-step { border-top: 1px solid var(--line); display: grid; gap: 12px; padding: 18px 20px; }
+.follow-step-head { align-items: center; display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.follow-step-head .version-actions { margin-left: auto; }
+.follow-day { align-items: center; color: var(--ink-3); display: inline-flex; font-size: 14px; gap: 6px; }
+.follow-day input { border: 1px solid var(--line-strong); border-radius: 2px; font: inherit; padding: 4px 6px; width: 56px; }
+.lead-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.lead-customer { color: var(--accent); font-weight: 600; }
+@media (max-width: 640px) { .follow-step { padding: 16px; } .follow-step-head .version-actions { margin-left: 0; } }
