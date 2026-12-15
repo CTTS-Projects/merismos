@@ -124,6 +124,18 @@ Before anything is connected, Home shows clearly labelled example numbers.
   - the questions where the business is missing.
 - Cost is shown before running, usually around 20 cents.
 
+**Story 3.6b: Make my pages easy for AI to quote**
+*As an owner, I want to know what to change on my website so AI assistants quote it, without making anything up.*
+
+- On the same page, **Write page fixes** takes up to 10 pages read in step 1, the approved facts and the latest check's missing questions. For each page it writes:
+  - the buyer question the page should answer;
+  - a new opening of two sentences that answers it directly, using only approved facts (a page with no approved fact behind it is marked **Approve facts first**);
+  - up to three numbers to show, or the number to publish when none is approved yet;
+  - whose name and role to show, and one more change.
+- It also writes 3 to 6 FAQ answers (kept only when an approved fact backs them) and the schema markup to paste into the page (who you are, plus the FAQ). The markup is built by Merismos, not by the AI, so it is always valid.
+- About a minute, 5–15 cents. The newest result is kept and shown on the page.
+- The llms.txt summary file sits under it, ready to copy.
+
 ### Step 5: Website check
 
 **Story 3.7: Make sure my numbers can be trusted**
@@ -419,4 +431,5 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
   - **X**: Ads API access.
 - **TikTok and X** only return people to an https address, so they connect on merismos.io, not on a local copy.
 - **Google test connections** last 7 days while the Google app is in Testing.
+- **Page fixes for AI search** are suggestions to copy. Merismos doesn't edit the website; whoever runs it pastes the changes in.
 - **Content links** come from live search. Merismos keeps only links the search returned, but posts can still be deleted after the fact.

@@ -39,7 +39,7 @@ Mark each one as you go: **Result: ☐ Pass ☐ Fix needed**.
 | 5 | Approving facts | Only facts you approve are ever stated |
 | 6 | Customers | What customers love and dislike, from reviews and notes |
 | 7 | Competitors | Finds the right competitors and the angles they leave open |
-| 8 | AI search | How often AI assistants name you, and who they name instead |
+| 8 | AI search | How often AI assistants name you, who they name instead, and page fixes |
 | 9 | Website check | Are the tracking tags on your site sound |
 | 10 | Weekly summary | One report every Monday, to email, Slack, Teams or Google Chat |
 | 11 | Home | The next step, and the last 30 days in pictures |
@@ -225,9 +225,15 @@ Result: ☐ Pass ☐ Fix needed
 **Me**
 - Run it for a business that AI knows well and one it doesn't. Check the two results differ the way they should.
 
+2. Under the results, press **Write page fixes**.
+
 **Pass when**
 - How often you were named, who was named instead, and the websites the answers relied on.
 - The questions where you were missing are listed.
+- Page fixes: each page shows the question it should answer, a new opening, numbers to show and whose name to show. Openings with no approved fact behind them say **Approve facts first**.
+- No made-up numbers: every number is in your approved facts, or starts with "Publish:".
+- The schema markup copies. Paste it into https://validator.schema.org and it shows no errors.
+- Refresh the page: the fixes are still there.
 
 Result: ☐ Pass ☐ Fix needed
 

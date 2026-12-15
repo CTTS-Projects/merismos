@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Icon } from "@/components/icon";
 import { EmptyState, StatusPill } from "@/components/primitives";
 import { runStream } from "@/lib/ndjson";
@@ -16,12 +16,15 @@ export function VisibilityTool({
   engines,
   live,
   llmsTxt,
+  fixes,
 }: {
   initial: VisibilityResult | null;
   defaults: { brand: string; domain: string; competitors: string[]; questions: string[] };
   engines: Record<Engine, boolean>;
   live: boolean;
   llmsTxt: string | null;
+  /** Page fixes for AI search, shown under the results. */
+  fixes?: ReactNode;
 }) {
   const [brand, setBrand] = useState(defaults.brand);
   const [domain, setDomain] = useState(defaults.domain);
@@ -115,6 +118,8 @@ export function VisibilityTool({
           <EmptyState icon="eye" title="No check yet" body="Press “Write questions for me”, then “Run the check”. Run it again each week with the same questions to see if you're improving." />
         </section>
       )}
+
+      {fixes}
 
       {llmsTxt ? (
         <details className="card more-detail">

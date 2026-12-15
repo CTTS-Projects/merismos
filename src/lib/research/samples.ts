@@ -1,3 +1,4 @@
+import { schemaMarkup, type AiFixesResult, type FaqItem } from "./ai-fixes-rules.ts";
 import { summarise, scoreAnswer } from "./visibility-score.ts";
 import type { CompetitorResearch, CustomerResearch, VisibilityResult } from "./types.ts";
 
@@ -101,3 +102,45 @@ export const SAMPLE_QUESTIONS = [
   "Rival One vs Rival Two for accounts receivable",
   "software that chases late payments automatically",
 ];
+
+/** What page fixes for AI search look like, before an AI key is added. */
+export function sampleAiFixes(): AiFixesResult {
+  const faq: FaqItem[] = [
+    { question: "How quickly can Sample Co be set up?", answer: "Most agencies connect their invoicing tool and send their first automatic reminder in under 15 minutes.", facts: ["Setup takes under 15 minutes for most agencies."] },
+    { question: "Does Sample Co work with Xero and QuickBooks?", answer: "Yes. It reads open invoices from Xero and QuickBooks and stops reminding as soon as an invoice is paid.", facts: ["Works with Xero and QuickBooks."] },
+  ];
+  return {
+    mode: "development",
+    createdAt: now(),
+    saved: null,
+    company: "Sample Co",
+    domain: "sample.example",
+    pages: [
+      {
+        url: "https://sample.example/",
+        title: "Sample Co: invoice reminders for agencies",
+        question: "best tool to automate invoice reminders for a small agency",
+        opening: "Sample Co sends polite, automatic reminders for unpaid invoices, so small agencies get paid without chasing. It works with Xero and QuickBooks, and most agencies are set up in under 15 minutes.",
+        numbers: ["Set up in under 15 minutes", "Publish: the average days-to-pay before and after using Sample Co"],
+        author: "Show the founder's name and role under the opening, linked to a short about page.",
+        other: "Add a comparison table with Rival One and Rival Two, using only what each publicly states.",
+        facts: ["Setup takes under 15 minutes for most agencies.", "Works with Xero and QuickBooks."],
+        backed: true,
+      },
+      {
+        url: "https://sample.example/pricing",
+        title: "Pricing",
+        question: "how much does invoice reminder software cost",
+        opening: "Sample Co costs a flat monthly fee with no charge per invoice. Every plan includes automatic reminders, Xero and QuickBooks sync, and a free trial.",
+        numbers: ["Publish: the price of each plan as a number, not only on the sign-up page"],
+        author: "Name who answers billing questions, with a direct email.",
+        other: "Answer \"Is there a contract?\" in one sentence near the top.",
+        facts: [],
+        backed: false,
+      },
+    ],
+    faq,
+    schema: schemaMarkup({ company: "Sample Co", domain: "sample.example", description: "Automatic invoice reminders for small agencies.", faq }),
+    basedOn: ["2 pages from your website", "2 approved facts", "2 questions where AI didn't name you"],
+  };
+}
