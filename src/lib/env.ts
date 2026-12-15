@@ -32,6 +32,8 @@ export function integrationStatus() {
     hubspot: value("HUBSPOT_SERVICE_KEY") !== undefined || Boolean(value("HUBSPOT_CLIENT_ID") && value("HUBSPOT_CLIENT_SECRET")),
     xai: value("XAI_API_KEY") !== undefined,
     email: value("RESEND_API_KEY") !== undefined && value("EMAIL_FROM") !== undefined,
+    /** Voiceovers for video ads. */
+    voice: value("ELEVENLABS_API_KEY") !== undefined,
   };
 }
 
@@ -71,6 +73,10 @@ export function xaiConfig(): { key: string; model: string; baseUrl: string } | n
 }
 
 export type IntegrationStatus = ReturnType<typeof integrationStatus>;
+
+export function elevenLabsKey(): string | undefined {
+  return value("ELEVENLABS_API_KEY");
+}
 
 export function firecrawlKey(): string | undefined {
   return value("FIRECRAWL_API_KEY");
