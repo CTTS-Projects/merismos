@@ -6202,3 +6202,36 @@ a.platform-tile-name:focus-visible { outline: none; }
   .video-canvas { max-height: 60vh; }
 }
 @media (max-width: 640px) { .video-columns { padding: 16px; } .video-maker > .pages-note { padding: 14px 16px 16px; } }
+
+/* SEO pages */
+.button.is-disabled { opacity: 0.5; pointer-events: none; }
+.seo-note { font-size: 14px; margin: 0; overflow-wrap: anywhere; }
+.seo-table-input { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; white-space: pre; }
+.seo-file input { font-size: 14px; }
+.seo-blocked { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.seo-blocked li { display: grid; font-size: 14px; gap: 2px; }
+.seo-blocked span { color: var(--ink-3); }
+.seo-pages { list-style: none; margin: 0; padding: 0; }
+.seo-page { border-top: 1px solid var(--line); }
+.seo-page-head { align-items: center; display: grid; gap: 8px 16px; grid-template-columns: minmax(0, 1fr) auto auto; padding: 14px 20px; }
+.seo-page-main { display: grid; gap: 2px; min-width: 0; }
+.seo-page-main strong { overflow-wrap: anywhere; }
+.seo-page-main small { color: var(--ink-3); font-size: 13px; overflow-wrap: anywhere; }
+.seo-problem { color: var(--accent-strong); font-size: 13px; }
+.seo-page-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.seo-preview { background: var(--sunken, #faf8f5); border-top: 1px solid var(--line-faint); display: grid; gap: 10px; padding: 16px 20px 20px; }
+.seo-preview h3 { font-size: 20px; margin: 4px 0 0; }
+.seo-preview h4 { font-size: 16px; margin: 8px 0 0; }
+.seo-preview p { line-height: 1.6; margin: 0; max-width: 72ch; }
+.seo-meta { border: 1px solid var(--line); display: grid; gap: 2px; padding: 10px 12px; }
+.seo-meta span { color: var(--accent-strong); font-weight: 600; }
+.seo-meta small { color: var(--ink-3); font-size: 13px; }
+.seo-howto { display: grid; font-size: 14px; gap: 4px; line-height: 1.5; margin: 0; padding-left: 20px; }
+.seo-tally { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; font-size: 14px; gap: 6px 20px; margin: 0; padding: 14px 20px; }
+.seo-watch tr.is-flagged td:nth-child(2) { color: var(--accent-strong); font-weight: 600; }
+.danger-zone { border-color: var(--line-strong); }
+@media (max-width: 720px) {
+  .seo-page-head { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 16px; }
+  .seo-page-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .seo-preview { padding: 14px 16px 18px; }
+}

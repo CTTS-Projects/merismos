@@ -2,14 +2,15 @@ import { runAgentForAll } from "@/lib/agent/run";
 import { runConnectionChecks } from "@/lib/connect/check-all";
 import { cronAuthorised } from "@/lib/cron-auth";
 import { runWeeklyReports } from "@/lib/research/weekly-run";
+import { runSeoWatch } from "@/lib/seo/search-console";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 300;
 
 /**
  * GET /api/cron/daily → the morning job (vercel.json, 08:00 UTC). It checks
- * every ad connection, then runs the agent for every workspace (ads and
- * outreach), and on Mondays writes and sends the weekly summaries. Vercel
+ * every ad connection, updates published SEO pages from Search Console, then
+ * runs the agent for every workspace (ads and outreach), and on Mondays writes and sends the weekly summaries. Vercel
  * Cron calls it with "Authorization: Bearer $CRON_SECRET".
  */
 export async function GET(request: Request) {
@@ -25,6 +26,13 @@ export async function GET(request: Request) {
   } catch (failure) {
     console.error("[cron/daily] connections", failure);
     outcome.connections = { error: failure instanceof Error ? failure.message : "failed" };
+  }
+  try {
+    // Published SEO pages, for 60 days: a few quick Search Console reads.
+    outcome.seo = await runSeoWatch(admin, started + 60_000);
+  } catch (failure) {
+    console.error("[cron/daily] seo", failure);
+    outcome.seo = { error: failure instanceof Error ? failure.message : "failed" };
   }
   try {
     // Leave time for Monday's summaries.

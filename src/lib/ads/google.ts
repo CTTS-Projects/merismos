@@ -37,13 +37,14 @@ function requireApp() {
 
 /* Sign-in ------------------------------------------------------------------ */
 
-export function googleLoginUrl(redirectUri: string, state: string): string {
+/** `scope` is Google Ads by default; Search Console asks for its own (src/lib/seo/search-console.ts). */
+export function googleLoginUrl(redirectUri: string, state: string, scope: string = GOOGLE_ADS_SCOPE): string {
   const app = requireApp();
   const url = new URL(AUTHORIZE_URL);
   url.searchParams.set("client_id", app.clientId);
   url.searchParams.set("redirect_uri", redirectUri);
   url.searchParams.set("response_type", "code");
-  url.searchParams.set("scope", GOOGLE_ADS_SCOPE);
+  url.searchParams.set("scope", scope);
   // offline + consent: Google only hands out a lasting (refresh) token this way.
   url.searchParams.set("access_type", "offline");
   url.searchParams.set("prompt", "consent");
@@ -89,11 +90,13 @@ async function tokenRequest(fields: Record<string, string>): Promise<GoogleToken
   };
 }
 
-export async function exchangeGoogleCode(code: string, redirectUri: string): Promise<GoogleTokens> {
+export async function exchangeGoogleCode(
+  code: string,
+  redirectUri: string,
+  need: { scope: string; missing: string } = { scope: GOOGLE_ADS_SCOPE, missing: "Google didn't share access to your ads. Try again and tick the box for Google Ads." },
+): Promise<GoogleTokens> {
   const tokens = await tokenRequest({ grant_type: "authorization_code", code, redirect_uri: redirectUri });
-  if (!tokens.scope.split(" ").includes(GOOGLE_ADS_SCOPE)) {
-    throw new GoogleAdsError("Google didn't share access to your ads. Try again and tick the box for Google Ads.");
-  }
+  if (!tokens.scope.split(" ").includes(need.scope)) throw new GoogleAdsError(need.missing);
   if (!tokens.refresh) throw new GoogleAdsError("Google didn't give a lasting connection. Try again.");
   return { access: tokens.access, refresh: tokens.refresh, expiresAt: tokens.expiresAt };
 }

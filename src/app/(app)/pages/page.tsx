@@ -29,6 +29,12 @@ export default async function PagesPage() {
           <Icon name="chevronRight" size={18} />
         </Link>
       ) : null}
+      {workspace ? (
+        <Link href="/pages/seo" className="card follow-link">
+          <span><strong>SEO pages</strong><small>One useful page for each row of your own data, e.g. each industry or city you serve, checked so none is a copy, then watched in Google.</small></span>
+          <Icon name="chevronRight" size={18} />
+        </Link>
+      ) : null}
 
       {pages && pages.length ? (
         <section className="card">
