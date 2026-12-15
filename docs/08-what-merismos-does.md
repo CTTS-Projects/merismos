@@ -210,6 +210,25 @@ Every decision lists 2–4 reasons with the numbers behind them, for example: "$
 
 ---
 
+## 4b. Landing pages
+
+**Story 4.6: A page for my ads that collects leads**
+*As an owner, I want a simple page to send ad clicks to, with a form, without building a website.*
+
+- On **Landing pages**, the owner says what visitors should do ("Book a free call"). Merismos writes two versions from approved facts, customers' words and the angles competitors leave open. Each lists the approved facts it uses. Or the owner starts from a blank page.
+- The owner edits the headline, the text under it, up to four points and the button, then puts the page live at `merismos.io/p/<name>`. Each version has a preview, which isn't counted.
+- The form asks for an email and, optionally, a name, a company and a message. In the visitor's browser, one cookie remembers which version they saw and one stored note stops them being counted twice. Nothing else.
+- Each lead shows in Merismos with where it came from (Meta ad, Google ad, or the `utm_source` and `utm_campaign` in the address). The owners get an email for each new lead. All leads download as a CSV.
+- Pages stay out of search results; they are for ads.
+
+**Story 4.7: Find out which version brings more leads**
+*As an owner, I want to test two versions fairly and know when one has really won.*
+
+- Half of visitors see each version, and a returning visitor sees the same one.
+- Merismos waits for at least 50 visitors on each version and 10 leads before saying anything. Then it uses a standard test at 95%: it names the winner when the difference is very unlikely to be chance, and otherwise says how many more visitors would settle it.
+- **Show B to everyone** ends the test; **Test both versions again** restarts it.
+- Protection: at most 5 leads in 15 minutes from one place, the same email on the same page isn't saved twice in a day, and a hidden field and a timing check stop simple bots.
+
 ## 5. Outreach
 
 **Story 5.1: Send from my own mailboxes**
@@ -431,5 +450,6 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
   - **X**: Ads API access.
 - **TikTok and X** only return people to an https address, so they connect on merismos.io, not on a local copy.
 - **Google test connections** last 7 days while the Google app is in Testing.
+- **Landing page visitor counts** come from the visitor's browser, so someone determined could inflate them. Leads are checked on the server.
 - **Page fixes for AI search** are suggestions to copy. Merismos doesn't edit the website; whoever runs it pastes the changes in.
 - **Content links** come from live search. Merismos keeps only links the search returned, but posts can still be deleted after the fact.

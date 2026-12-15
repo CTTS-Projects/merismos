@@ -6,7 +6,9 @@ import { supabaseConfig } from "@/lib/env";
  * nobody signed in (the Monday report). It bypasses row-level security, so
  * never use it for anything a visitor's request can reach. The one exception
  * is saving a validated early-access request (src/app/actions/access.ts),
- * which only ever inserts into a table nobody can read.
+ * which only ever inserts into a table nobody can read. The other is telling
+ * owners about a new lead (notifyOwners in src/lib/pages/store.ts): it reads a
+ * page by its address and the owners' emails, and returns nothing to the visitor.
  */
 export function createSupabaseAdminClient(): SupabaseClient | null {
   const config = supabaseConfig();
