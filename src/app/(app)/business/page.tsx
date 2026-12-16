@@ -40,6 +40,10 @@ export default async function BusinessPage() {
     <div className="page business-page">
       <PageHeader title="Business settings" description={`${workspace.name}: its name, who can open it, and removing it. Each business in your account has its own.`} />
       {setupNeeded ? <div className="inline-notice strong" role="alert"><Icon name="alert" size={15} /><span>{DB_UPDATE_NEEDED}</span></div> : null}
+      <Link href="/brand" className="card follow-link">
+        <span><strong>Brand kit</strong><small>Your colours, fonts, logo and tone of voice. Read them from your website, or set them up here if you don&rsquo;t have one.</small></span>
+        <Icon name="chevronRight" size={18} />
+      </Link>
       <BusinessSettings
         key={workspace.id}
         name={workspace.name}

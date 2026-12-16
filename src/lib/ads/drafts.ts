@@ -2,6 +2,7 @@ import * as z from "zod/v4";
 import { generate, type Usage } from "@/lib/ai";
 import { checkDrafts } from "./draft-check.ts";
 import type { AdDraft } from "./types.ts";
+import { voiceBlock } from "../brand/rules.ts";
 
 /**
  * Writes ad drafts from what's already been checked: approved facts about
@@ -37,6 +38,8 @@ export const DRAFT_FORMATS = {
 export type DraftPlatform = keyof typeof DRAFT_FORMATS;
 
 export type DraftContext = {
+  /** How the business sounds, from its brand kit. */
+  voice?: string;
   platform?: DraftPlatform;
   /** Rewriting one campaign's ads: its name and what's wrong with them now. */
   revise?: { campaignName: string; problem: string };
@@ -59,7 +62,7 @@ export async function writeDrafts(context: DraftContext): Promise<{ drafts: AdDr
 What it sells: ${context.summary || "not given"}
 Who buys: ${context.buyer || "not given"}
 
-Approved facts (the only facts you may state):
+${voiceBlock(context.voice)}Approved facts (the only facts you may state):
 ${list(context.approvedClaims, "- (none approved yet: write ads from the customer's problem and words only, with no factual claims)")}
 
 Never say:

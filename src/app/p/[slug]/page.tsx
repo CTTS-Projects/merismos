@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { LandingView, type ShownPage } from "@/components/pages/landing-view";
+import { pageBrand, type PageBrand } from "@/lib/brand/rules";
 import { chooseVersion, cleanSource, isSlug, type LandingVersion, type VersionKey } from "@/lib/pages/rules";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -25,6 +26,21 @@ const loadPage = cache(async (slug: string): Promise<ShownPage | null> => {
   if (!own) return null;
   const business = (own.workspaces as unknown as { name: string } | null)?.name ?? "";
   return { slug: own.slug, name: own.name, business, versions: own.versions ?? [], winner: own.winner, askCompany: own.ask_company, askMessage: own.ask_message, privacyUrl: own.privacy_url, live: false };
+});
+
+/** The business's logo and colours. Live pages read them through a database function; previews through the member's own access. */
+const loadBrand = cache(async (slug: string, live: boolean): Promise<PageBrand | null> => {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return null;
+  if (live) {
+    const { data } = await supabase.rpc("landing_brand", { p_slug: slug });
+    const row = (Array.isArray(data) ? data[0] : null) as { logo: string | null; colours: Record<string, string> | null } | null;
+    return pageBrand(row);
+  }
+  const { data: page } = await supabase.from("landing_pages").select("workspace_id").eq("slug", slug).maybeSingle();
+  if (!page) return null;
+  const { data: kit } = await supabase.from("brand_kits").select("logo, colours").eq("workspace_id", page.workspace_id).maybeSingle();
+  return pageBrand(kit as { logo: string | null; colours: Record<string, string> | null } | null);
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -50,5 +66,7 @@ export default async function LandingPage({ params, searchParams }: { params: Pr
   const key = forced ?? chooseVersion(page.versions, page.winner, remembered, Math.random());
   const version = page.versions.find((item) => item.key === key) ?? page.versions[0];
 
-  return <LandingView page={page} version={version} preview={preview} source={JSON.stringify(cleanSource(query))} />;
+  // Before migration 0017 there's no brand: the page looks as it always did.
+  const brand = await loadBrand(page.slug, page.live).catch(() => null);
+  return <LandingView page={page} version={version} preview={preview} source={JSON.stringify(cleanSource(query))} brand={brand} />;
 }

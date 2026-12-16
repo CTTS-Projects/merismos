@@ -24,13 +24,13 @@ export function sampleContent(): ContentResearch {
     company: "Example Co",
     focus: "",
     trends: [
-      { title: "“Show me your invoice follow-up” threads", platform: "X", what: "Agency owners are sharing the exact message they send when a client pays late, and asking others to rate it.", whyItWorks: "It's practical, a little awkward, and everyone has a version.", link: null },
-      { title: "Before-and-after cash flow screenshots", platform: "LinkedIn", what: "Founders post their bank balance curve before and after changing how they invoice.", whyItWorks: "A simple picture of a painful problem getting better.", link: null },
-      { title: "30-second ‘what I'd do differently’ videos", platform: "TikTok", what: "Small business owners list one money mistake from their first year.", whyItWorks: "Short, honest and easy to relate to.", link: null },
+      { title: "“Show me your invoice follow-up” threads", platform: "X", what: "Agency owners are sharing the exact message they send when a client pays late, and asking others to rate it.", whyItWorks: "It's practical, a little awkward, and everyone has a version.", link: null, fit: "make", borrow: "Share your own real message and ask people to rate it." },
+      { title: "Before-and-after cash flow screenshots", platform: "LinkedIn", what: "Founders post their bank balance curve before and after changing how they invoice.", whyItWorks: "A simple picture of a painful problem getting better.", link: null, fit: "maybe", borrow: "A before-and-after picture of one number your customers care about." },
+      { title: "30-second ‘what I'd do differently’ videos", platform: "TikTok", what: "Small business owners list one money mistake from their first year.", whyItWorks: "Short, honest and easy to relate to.", link: null, fit: "make", borrow: "One honest lesson in under 30 seconds, straight to camera or as words on screen." },
     ],
     competitorPosts: [
-      { competitor: "Rival One", platform: "LinkedIn", what: "A carousel listing ten features, each with a screenshot.", angle: "Feature tour", whyItWorks: "Looks thorough, but says little about the buyer's problem.", link: null },
-      { competitor: "Rival Two", platform: "Instagram", what: "A customer story video with the founder of a design studio.", angle: "Customer story", whyItWorks: "A real face and a real result build trust.", link: null },
+      { competitor: "Rival One", platform: "LinkedIn", what: "A carousel listing ten features, each with a screenshot.", angle: "Feature tour", whyItWorks: "Looks thorough, but says little about the buyer's problem.", link: null, fit: "skip", borrow: "" },
+      { competitor: "Rival Two", platform: "Instagram", what: "A customer story video with the founder of a design studio.", angle: "Customer story", whyItWorks: "A real face and a real result build trust.", link: null, fit: "maybe", borrow: "A short story told by a real customer, once you have their permission." },
     ],
     formats: [
       { name: "Fill-in-the-blank posts", why: "People reply with their own version, which spreads the post." },

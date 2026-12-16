@@ -9,6 +9,7 @@ import { sampleContent } from "@/lib/growth/samples";
 import { CONTENT_PLATFORMS, type ContentResearch } from "@/lib/growth/types";
 import { ndjsonResponse } from "@/lib/ndjson";
 import { routeContext } from "@/lib/research/route-context";
+import { brandVoiceFor } from "@/lib/brand/store";
 
 export const maxDuration = 300;
 
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
           buyer: growth.buyer,
           segments: growth.segments,
           approvedClaims: growth.approvedClaims,
+          voice: await brandVoiceFor(context.supabase, workspaceId),
           neverClaim: growth.neverClaim,
           competitors,
           platforms,

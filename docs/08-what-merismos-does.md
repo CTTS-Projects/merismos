@@ -403,6 +403,48 @@ Every decision lists 2–4 reasons with the numbers behind them, for example: "$
 - Everything states only approved facts; anything that doesn't is flagged before posting.
 - About 2 minutes, 20–40 cents. A test run on Merismos itself found real recent posts and three real competitors, for 37 cents.
 
+**Story 6.4: Make my own version of what's working**
+*As an owner, I want to be told which viral or competitor posts are worth copying, and get my own version of them, so I ride what works without copying anyone.*
+
+- Every trending post and competitor post is marked **Worth making yours**, **Could work** or **Not for you**, with what to borrow (the format, structure or kind of hook, never the words). The ones worth making come first.
+- **Make one like this** on any of them writes three of the owner's own posts: one on the same platform and in the same format, and two with a different hook or for another of their channels. Only approved facts; no names, slogans or wording from the original.
+- A version that repeats 8 or more words in a row from the original is marked **Repeats their wording too closely**. About 20 seconds, 1–2 cents; the versions are kept with that Content run.
+
+---
+
+## 6b. Brand kit
+
+**Story 6b.1: Keep my brand in one place**
+*As an owner, I want my colours, fonts, logo and tone of voice saved once, so everything Merismos makes looks and sounds like my business.*
+
+- **Brand kit** (in the menu, and linked from Business settings). **Read from my website** finds the colours, fonts and logo on the business's website. Nothing is saved until **Save brand kit**.
+- **No website?** Pick one of eight ready-made palettes (each checked for readable text), upload a logo (PNG, JPG, WebP or SVG, up to 300 KB), or **make a simple text logo** from the name, colours and heading font in one of three styles. Logos can be downloaded, SVGs also as PNG.
+- **Tone of voice**: a sentence, tone words, words it uses, what it never does, and example lines. **Write it for me** drafts it from the website and customers' words (about 15 seconds, under 1 cent); the owner edits it.
+- **Where it's used**: video ads start in the brand colours; landing pages and the media kit show the logo and main colour; content, "make one like this", ads, video scripts, landing pages, outreach emails and press releases are written in the tone of voice.
+- SVG logos with scripts or outside links are refused, so a downloaded logo can't run anything.
+
+---
+
+## 6c. Publicity
+
+**Story 6c.1: Write a press release**
+*As an owner, I want a proper press release for my news without hiring a PR agency.*
+
+- **Publicity → Press release**: say the news in a sentence or two, the kind of news, the date, the city (optional), who the quote is from and the media contact. Merismos writes it in the standard newswire format: headline, subhead, dateline, the story, a quote, About and the media contact.
+- It states only the owner's news and approved facts. The quote is in the owner's name, so it says to change it to what they'd really say. Copy it or download it as text. About 20 seconds, 1–3 cents.
+
+**Story 6c.2: Find journalists and pitch them**
+*As an owner, I want to know who writes about my market and what to send them.*
+
+- **Find journalists** searches the web and X for journalists, newsletters and podcasts that covered the market or the competitors recently, and writes a short pitch for each that mentions their piece. Anyone whose piece can't be traced back to the search is left out.
+- Merismos never guesses email addresses. The owner finds the address (their contact page link is shown when the search found one), types it in, and **Open in my email** opens the pitch in their own email app, ready to read and send. About 2 minutes, 20–40 cents.
+
+**Story 6c.3: Give journalists one page with everything**
+*As an owner, I want a media kit page to point journalists to.*
+
+- **Media kit**: a one-line description, About, key facts (picked from approved facts only), the founder, the press contact, up to five links and the latest press release. The logo and colours come from the brand kit, with a download button.
+- **Publish the page** puts it at merismos.io/m/<business-name>; **Hide the page** takes it down. Until it's published only people in the business can open it, marked as a preview. It needs a one-line description, About and a contact email to publish.
+
 ---
 
 ## 7. Best-seller plan
@@ -487,6 +529,8 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
 
 ## 11. Not built yet, and current limits
 
+- **Press pitches** open in the owner's own email app one at a time rather than going through Instantly: Instantly's documentation doesn't say how text written for each person is put into an email, and a broken pitch to a journalist can't be taken back.
+- **Brand fonts** are saved by name; Merismos's own screens and the media kit don't load them, and video ads use the app's font.
 - **Marketing mix modelling** (how much each channel really adds, including what ads don't get credit for) is left for later: it needs about two years of weekly spend and sales per channel to say anything reliable. Until then the follow-up hold-back (1 in 10) and landing page A/B tests measure what works.
 - **Outreach**: version B is for the first email only.
 - **Adding people to HubSpot** needs a one-time step: upload the HubSpot app (`cd hubspot && hs project upload`, which asks for permission to add contacts as optional), set `HUBSPOT_WRITE_CONTACTS=true` in Vercel, then reconnect HubSpot on Ads.

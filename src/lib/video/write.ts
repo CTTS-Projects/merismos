@@ -3,6 +3,7 @@ import { unapprovedClaims } from "@/lib/ads/draft-check";
 import { generate, type Usage } from "@/lib/ai";
 import type { RunMeta } from "@/lib/research/types";
 import { cleanScript, type VideoScript } from "./rules.ts";
+import { voiceBlock } from "../brand/rules.ts";
 
 /**
  * Writes short motion-text video ads: words on screen plus an optional
@@ -36,6 +37,8 @@ const ScriptsSchema = z.object({
 });
 
 export type VideoContext = {
+  /** How the business sounds, from its brand kit. */
+  voice?: string;
   company: string;
   summary: string;
   buyer: string;
@@ -57,7 +60,7 @@ What it sells: ${context.summary || "not given"}
 Who buys: ${context.buyer || "not given"}
 What the video should get people to do: ${context.goal || "visit the website"}
 
-Approved facts (the only facts you may state):
+${voiceBlock(context.voice)}Approved facts (the only facts you may state):
 ${list(context.approvedClaims, "- (none approved yet: write from the viewer's problem only, with no factual claims)")}
 
 Never say:

@@ -9,6 +9,7 @@ import { insertDraft } from "@/lib/pages/store";
 import { writePage } from "@/lib/pages/write";
 import { routeContext, twinContext } from "@/lib/research/route-context";
 import type { CompetitorResearch, CustomerResearch } from "@/lib/research/types";
+import { brandVoiceFor } from "@/lib/brand/store";
 
 export const maxDuration = 120;
 
@@ -38,6 +39,7 @@ export async function POST(request: Request) {
       summary: twin.summary,
       buyer: twin.buyer,
       approvedClaims: twin.approvedClaims,
+      voice: await brandVoiceFor(supabase, workspace.id),
       neverClaim: knowledge?.twin.neverClaim ?? [],
       hooks: customers?.result.hooks.map((hook) => hook.text) ?? [],
       angles: competitors?.result.anglesToOwn.map((angle) => angle.angle) ?? [],

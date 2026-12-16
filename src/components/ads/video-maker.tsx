@@ -11,7 +11,9 @@ const DEFAULT_LOOK = { background: "#1b1512", text: "#ffffff", accent: "#b5321e"
 type Download = { url: string; name: string; size: number; ext: string };
 
 /** Writes short video ad scripts, shows them as motion text, and records an MP4 in the browser. */
-export function VideoMaker({ initial, live, voice }: { initial: VideoScriptsResult | null; live: boolean; voice: boolean }) {
+export function VideoMaker({ initial, live, voice, brandLook }: { initial: VideoScriptsResult | null; live: boolean; voice: boolean; brandLook?: typeof DEFAULT_LOOK | null }) {
+  // The brand kit's colours when there is one; Merismos's own otherwise.
+  const startLook = brandLook ?? DEFAULT_LOOK;
   const [result, setResult] = useState<VideoScriptsResult | null>(initial);
   const [goal, setGoal] = useState(initial?.goal ?? "");
   const [writing, setWriting] = useState(false);
@@ -19,7 +21,7 @@ export function VideoMaker({ initial, live, voice }: { initial: VideoScriptsResu
   const [chosen, setChosen] = useState(initial?.scripts[0]?.id ?? "v1");
   const [edits, setEdits] = useState<Record<string, VideoScene[]>>({});
   const [format, setFormat] = useState<VideoFormat>("9:16");
-  const [colours, setColours] = useState(DEFAULT_LOOK);
+  const [colours, setColours] = useState(startLook);
   const [withVoice, setWithVoice] = useState(false);
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
   const [voiceLoading, setVoiceLoading] = useState(false);
@@ -274,11 +276,11 @@ export function VideoMaker({ initial, live, voice }: { initial: VideoScriptsResu
                 <div className="video-colours">
                   {(["background", "text", "accent"] as const).map((key) => (
                     <label key={key} className="video-colour">
-                      <input type="color" value={colours[key]} onChange={(event) => { setColours((current) => ({ ...current, [key]: cleanColour(event.target.value, DEFAULT_LOOK[key]) })); setDownload(null); }} disabled={busy} />
+                      <input type="color" value={colours[key]} onChange={(event) => { setColours((current) => ({ ...current, [key]: cleanColour(event.target.value, startLook[key]) })); setDownload(null); }} disabled={busy} />
                       <span>{key === "background" ? "Background" : key === "text" ? "Words" : "Highlight"}</span>
                     </label>
                   ))}
-                  <button className="button button-small" type="button" onClick={() => setColours(DEFAULT_LOOK)} disabled={busy}>Reset colours</button>
+                  <button className="button button-small" type="button" onClick={() => setColours(startLook)} disabled={busy}>{brandLook ? "Use my brand colours" : "Reset colours"}</button>
                 </div>
                 {lowContrast ? <p className="form-error" role="alert">The words are hard to read on this background. Pick a lighter or darker colour.</p> : null}
               </div>

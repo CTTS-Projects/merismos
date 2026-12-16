@@ -83,6 +83,9 @@ Mark each one as you go: **Result: ☐ Pass ☐ Fix needed**.
 | 42 | Video ads | Three short scripts, edited, played and saved as an MP4, with an optional voiceover |
 | 43 | SEO pages | Checked rows, written and checked pages, CSV and sitemap, and 60 days of Search Console |
 | 44 | LinkedIn and Microsoft Ads | Connect, see the numbers and decisions, and change a campaign after Yes |
+| 45 | Make one like this | Which viral and competitor posts to copy, and your own versions |
+| 46 | Brand kit | Colours, fonts, logo and tone of voice, from your website or by hand |
+| 47 | Publicity | Press release, journalists with pitches, and a media kit page |
 
 ---
 
@@ -912,6 +915,64 @@ Needs the LinkedIn app with the Advertising API approved, and the Microsoft app 
 - Spend, clicks and results match the platform (LinkedIn's results are lead form fills plus website conversions; Microsoft's are conversions).
 - The day-by-day chart fills in.
 - A change only happens after **Yes, do it**, and shows up on the platform.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 45. Make one like this
+
+Needs test 34 (a Content run).
+
+**You**
+1. Open **Content**. Each trending and competitor post has a tag: **Worth making yours**, **Could work** or **Not for you**, and a **Borrow** line. The ones worth making come first.
+2. Press **Make one like this** on a competitor post marked **Worth making yours**.
+3. Reload the page: the three versions are still there.
+
+**Me**
+- The ordering, the "repeats their wording" check (8 words in a row), and that the post is taken from the saved run, never from the browser (tests).
+
+**Pass when**
+- Three versions: one on the same platform and format, two with a different hook or channel.
+- None uses the competitor's name, slogan or wording, and each says what it borrows.
+- Facts are only approved ones, or marked.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 46. Brand kit
+
+**You**
+1. Open **Brand kit** (in the menu). Press **Read from my website**. Check the colours, fonts and logo it found, change anything that's wrong, and press **Save brand kit**.
+2. Press **Write it for me** under Tone of voice, edit it, and save.
+3. Try a text logo: **Use this** on one, save, then **Download as PNG**.
+4. Open **Ads → Video ads**: the colours start as your brand's. Open one of your live landing pages: your logo is at the top and the button is in your main colour.
+5. Make new content or ads: they should sound like your tone of voice.
+
+**Me**
+- Reading colours, fonts and logos from a page; refusing SVGs with scripts or outside links; the palettes' contrast; the text logos (tests).
+- On the test database: another business can't see or change your kit, visitors can't read it, and a landing page shows your brand only once it's live.
+- The screens on a computer and a phone.
+
+**Pass when**
+- The colours and logo match your website (or what you set).
+- Landing pages, video ads and new writing use them.
+
+Result: ☐ Pass ☐ Fix needed
+
+### 47. Publicity
+
+**You**
+1. Open **Publicity**. Write a real piece of news, fill in the quote and contact, and press **Write the press release**.
+2. Press **Find journalists**. Open two of their recent pieces.
+3. On one, type your own email address as theirs and press **Open in my email**: the pitch opens in your email app. Don't send it to a journalist yet.
+4. Press **Put it on my media kit**, fill in the media kit, **Save**, then **Publish the page**. Open the page in a private window, then **Hide the page**.
+
+**Me**
+- The newswire format, the email links, approved facts only on the media kit, its address (tests).
+- On the test database: another business can't see, change or publish your media kit; visitors only see it once it's published.
+
+**Pass when**
+- The release states only your news and approved facts.
+- Every journalist's recent piece opens and is about your market.
+- The media kit shows your logo and colours, and disappears when hidden.
 
 Result: ☐ Pass ☐ Fix needed
 

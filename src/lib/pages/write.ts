@@ -2,6 +2,7 @@ import * as z from "zod/v4";
 import { unapprovedClaims } from "@/lib/ads/draft-check";
 import { generate, type Usage } from "@/lib/ai";
 import { cleanVersion, type LandingVersion, type VersionKey } from "./rules.ts";
+import { voiceBlock } from "../brand/rules.ts";
 
 /**
  * Writes two versions of a landing page, each from a different angle, using
@@ -25,6 +26,8 @@ const PageSchema = z.object({
 });
 
 export type PageContext = {
+  /** How the business sounds, from its brand kit. */
+  voice?: string;
   company: string;
   summary: string;
   buyer: string;
@@ -47,7 +50,7 @@ What it sells: ${context.summary || "not given"}
 Who buys: ${context.buyer || "not given"}
 What the page is for: ${context.goal}
 
-Approved facts (the only facts you may state):
+${voiceBlock(context.voice)}Approved facts (the only facts you may state):
 ${list(context.approvedClaims, "- (none approved yet: write from the customer's problem only, with no factual claims)")}
 
 Never say:

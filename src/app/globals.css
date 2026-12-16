@@ -6235,3 +6235,90 @@ a.platform-tile-name:focus-visible { outline: none; }
   .seo-page-actions { grid-column: 1 / -1; justify-content: flex-start; }
   .seo-preview { padding: 14px 16px 18px; }
 }
+
+/* ==========================================================================
+   Brand kit (16 Dec 2026): colours, fonts, logo and tone of voice.
+   ========================================================================== */
+
+.brand-kit { display: grid; gap: 20px; }
+.brand-kit .tool-body { display: grid; gap: 16px; }
+.brand-logo-previews { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.brand-logo-tile { align-items: center; border: 1px solid var(--line); border-radius: var(--radius); display: flex; height: 120px; justify-content: center; padding: 16px; }
+.brand-logo-tile img { display: block; max-height: 100%; max-width: 100%; object-fit: contain; }
+.brand-made-logos { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+.brand-made-logos li { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+.brand-made-logos .brand-logo-tile { height: 88px; width: 100%; box-sizing: border-box; }
+.brand-colours { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.brand-colour { align-items: center; border: 1px solid var(--line); border-radius: var(--radius); display: flex; gap: 12px; padding: 10px 12px; }
+.brand-colour input[type="color"] { background: none; border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; flex: 0 0 auto; height: 40px; padding: 2px; width: 48px; }
+.brand-colour span { display: grid; gap: 2px; min-width: 0; }
+.brand-colour code { color: var(--ink-2); font-size: 13px; margin-left: 6px; }
+.brand-colour em { color: var(--ink-3); font-size: 13px; font-style: normal; }
+.brand-sample { align-items: center; border-radius: var(--radius); display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 18px 20px; position: relative; }
+.brand-sample strong { font-size: 18px; }
+.brand-sample-dot { border-radius: 50%; height: 14px; margin-left: auto; width: 14px; }
+.brand-palette { gap: 8px; }
+.brand-swatches { display: inline-flex; }
+.brand-swatches span { border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 50%; height: 14px; margin-right: -3px; width: 14px; }
+.brand-font-sample { font-size: 20px; margin: 0; }
+.brand-font-sample em { font-size: 13px; }
+.brand-save { align-items: center; bottom: 12px; display: flex; flex-wrap: wrap; gap: 12px; padding: 14px 18px; position: sticky; z-index: 2; }
+.brand-save .form-error { flex-basis: 100%; margin: 0; }
+@media (max-width: 720px) {
+  .brand-logo-previews, .brand-colours, .brand-made-logos { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Content: "Make one like this". */
+.fit-tag { align-items: center; background: var(--accent-weak); border: 1px solid var(--accent-line); border-radius: var(--radius); color: var(--accent-strong); display: inline-flex; font-size: 13px; font-weight: 650; gap: 5px; justify-self: start; padding: 2px 8px; }
+.fit-tag.quiet { background: transparent; border-color: var(--line); color: var(--ink-3); }
+.found-list .borrow { color: var(--ink-2); }
+.found-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 4px; }
+.like-versions { display: grid; gap: 10px; list-style: none; margin: 10px 0 0; padding: 0; }
+.like-versions .draft { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+
+/* Landing pages in the business's own colours and logo (brand kit). */
+.lp-logo { display: block; height: 36px; max-width: 220px; object-fit: contain; object-position: left center; width: auto; }
+.lp-branded .lp-points svg { color: var(--lp-brand); }
+.lp-branded .lp-button { background: var(--lp-brand); color: var(--lp-on-brand); }
+.lp-branded .lp-button:hover:not(:disabled) { background: var(--lp-brand); filter: brightness(0.9); }
+
+/* Media kit, at /m/<slug>: the landing page look, as one column. */
+.mk-body { box-sizing: border-box; display: grid; gap: 36px; margin: 0 auto; max-width: 760px; padding: 56px 24px 80px; width: 100%; }
+.mk-label { color: var(--ink-3); font-size: 14px; font-weight: 650; letter-spacing: 0.02em; margin: 0 0 8px; }
+.mk-intro h1 { font-size: clamp(32px, 4.4vw, 48px); font-weight: 650; letter-spacing: -0.025em; line-height: 1.08; margin: 0; }
+.mk-section { border-top: 1px solid var(--line); display: grid; gap: 10px; padding-top: 24px; }
+.mk-section h2 { font-size: 20px; margin: 0; }
+.mk-section h3 { font-size: 17px; margin: 0; }
+.mk-section p { margin: 0; }
+.mk-text { line-height: 1.6; white-space: pre-line; }
+.mk-facts { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.mk-logo-row { align-items: center; display: flex; flex-wrap: wrap; gap: 16px; }
+.mk-logo-tile { align-items: center; border: 1px solid var(--line); border-radius: 2px; display: flex; height: 96px; justify-content: center; padding: 12px 20px; }
+.mk-logo-tile img { display: block; max-height: 100%; max-width: 240px; object-fit: contain; }
+.mk-download { text-decoration: none; }
+.mk-colours { display: flex; flex-wrap: wrap; gap: 10px 20px; list-style: none; margin: 0; padding: 0; }
+.mk-colours li { align-items: center; display: inline-flex; gap: 8px; }
+.mk-swatch { border: 1px solid rgba(0, 0, 0, 0.12); border-radius: 2px; display: inline-block; height: 22px; width: 22px; }
+.mk-links { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; margin: 0; padding: 0; }
+
+/* Publicity: the press release, journalists and the media kit editor. */
+.press-release { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); padding: 24px 28px; }
+.press-release .draft-actions { flex-wrap: wrap; }
+@media (max-width: 720px) { .press-release { padding: 18px 16px; } }
+.press-release h2 { font-size: 24px; letter-spacing: -0.015em; margin: 0; }
+.press-release h3 { font-size: 16px; margin: 8px 0 0; }
+.press-release p { line-height: 1.6; margin: 0; }
+.press-release .press-sub { color: var(--ink-2); font-size: 17px; }
+.press-release blockquote { border-left: 3px solid var(--accent); margin: 0; padding: 4px 0 4px 16px; }
+.journalist-list { display: grid; list-style: none; margin: 0; padding: 0; }
+.journalist { border-top: 1px solid var(--line); display: grid; gap: 6px; padding: 16px 20px; }
+.journalist p { margin: 0; }
+.journalist-head { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.journalist-pitch summary { cursor: pointer; font-weight: 600; }
+.journalist-pitch[open] { display: grid; gap: 10px; }
+.journalist-pitch textarea { box-sizing: border-box; width: 100%; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); font: inherit; font-size: 15px; line-height: 1.5; margin-top: 10px; padding: 10px 12px; resize: vertical; }
+.journalist-send { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; }
+.journalist-send input { background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); font: inherit; font-size: 15px; min-width: 220px; padding: 7px 10px; }
+.media-kit-editor .tool-body { display: grid; gap: 16px; }
+.media-kit-release { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.mk-section a:not(.lp-button) { color: var(--lp-brand); text-decoration: underline; text-underline-offset: 3px; }
