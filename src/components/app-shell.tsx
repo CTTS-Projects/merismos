@@ -79,6 +79,8 @@ export function AppShell({
         <NavLink href="/pages" label="Landing pages" icon="layers" active={pathname === "/pages" || pathname.startsWith("/pages/")} close={close} />
         <NavLink href="/outreach" label="Outreach" icon="send" active={pathname === "/outreach"} close={close} />
         <NavLink href="/content" label="Content" icon="pen" active={pathname === "/content"} close={close} />
+        <NavLink href="/brand" label="Brand kit" icon="type" active={pathname === "/brand"} close={close} />
+        <NavLink href="/publicity" label="Publicity" icon="fileText" active={pathname === "/publicity" || pathname.startsWith("/publicity/")} close={close} />
         <NavLink href="/best-seller" label="Best-seller plan" icon="trophy" active={pathname === "/best-seller"} close={close} />
         <NavLink href="/guide" label="Help" icon="help" active={pathname === "/guide" || pathname === "/planner"} close={close} />
       </nav>

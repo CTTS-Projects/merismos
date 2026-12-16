@@ -3,6 +3,7 @@ import { unapprovedClaims } from "@/lib/ads/draft-check";
 import { generate, type Usage } from "@/lib/ai";
 import { MAX_EMAILS } from "./checks.ts";
 import type { EmailFacts, OutreachEmail, ReplyKind } from "./types.ts";
+import { voiceBlock } from "../brand/rules.ts";
 
 /**
  * The AI parts of outreach: writing a short sequence from approved facts and
@@ -11,6 +12,8 @@ import type { EmailFacts, OutreachEmail, ReplyKind } from "./types.ts";
  */
 
 export type EmailContext = {
+  /** How the business sounds, from its brand kit. */
+  voice?: string;
   company: string;
   summary: string;
   buyer: string;
@@ -57,7 +60,7 @@ Who usually buys: ${context.buyer || "not given"}
 Who these emails go to: ${context.audience || "the people on the list"}
 ${context.focus ? `Focus on: ${context.focus}\n` : ""}Booking link: ${context.bookingLink || "none (ask for a reply instead)"}
 
-Approved facts (the only facts you may state):
+${voiceBlock(context.voice)}Approved facts (the only facts you may state):
 ${list(context.approvedClaims, "- (none approved yet: write from the buyer's problem only, with no factual claims about the company)")}
 
 Never say:
@@ -185,7 +188,7 @@ What it sells: ${context.summary || "not given"}
 Who these emails go to: ${context.audience || "the people on the list"}
 Booking link: ${context.bookingLink || "none (ask for a reply instead)"}
 
-Approved facts (the only facts you may state):
+${voiceBlock(context.voice)}Approved facts (the only facts you may state):
 ${list(context.approvedClaims, "- (none approved yet: no factual claims about the company)")}
 
 Customers' own words:

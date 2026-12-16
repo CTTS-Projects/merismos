@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+import type { PageBrand } from "@/lib/brand/rules";
 import type { LandingVersion, VersionKey } from "@/lib/pages/rules";
 import { LandingVisit, LeadForm } from "./landing-public";
 
@@ -14,15 +16,16 @@ export type ShownPage = {
 };
 
 /** The landing page itself, as visitors see it. */
-export function LandingView({ page, version, preview, source }: { page: ShownPage; version: LandingVersion; preview: boolean; source: string }) {
+export function LandingView({ page, version, preview, source, brand = null }: { page: ShownPage; version: LandingVersion; preview: boolean; source: string; brand?: PageBrand | null }) {
+  const style = brand ? ({ "--lp-brand": brand.brand, "--lp-on-brand": brand.onBrand } as CSSProperties) : undefined;
   return (
-    <main className="lp">
+    <main className={brand ? "lp lp-branded" : "lp"} style={style}>
       {preview ? (
         <p className="lp-preview" role="status">
           Preview of version {version.key.toUpperCase()}{page.live ? "" : ": this page isn't live, so only people in your business can see it"}. Visits here aren&rsquo;t counted.
         </p>
       ) : null}
-      <header className="lp-top"><span className="lp-business">{page.business}</span></header>
+      <header className="lp-top">{brand?.logo ? <img className="lp-logo" src={brand.logo} alt={page.business} /> : <span className="lp-business">{page.business}</span>}</header>
       <section className="lp-hero">
         <div className="lp-copy">
           <h1>{version.headline}</h1>

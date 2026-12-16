@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { CopyButton, Progress, RunMetaLine } from "@/components/research/shared";
-import { CONTENT_PLATFORMS, type ContentFilters, type ContentPiece, type ContentPlatform, type ContentResearch } from "@/lib/growth/types";
+import { byFit, likeKey } from "@/lib/growth/like-rules";
+import { CONTENT_PLATFORMS, type ContentFilters, type ContentFit, type ContentPiece, type ContentPlatform, type ContentResearch, type LikeThisResult, type LikeThisSource } from "@/lib/growth/types";
 import { runStream } from "@/lib/ndjson";
 
 /**
@@ -13,8 +14,9 @@ import { runStream } from "@/lib/ndjson";
  */
 const MAX_COMPETITORS = 6;
 
-export function ContentTool({ initial, live, known }: { initial: ContentResearch | null; live: boolean; known: string[] }) {
+export function ContentTool({ initial, live, known, made: initialMade = {} }: { initial: ContentResearch | null; live: boolean; known: string[]; made?: Record<string, LikeThisResult> }) {
   const [result, setResult] = useState<ContentResearch | null>(initial);
+  const [made, setMade] = useState<Record<string, LikeThisResult>>(initialMade);
   const [focus, setFocus] = useState(initial?.focus ?? "");
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +57,7 @@ export function ContentTool({ initial, live, known }: { initial: ContentResearch
     setProgress("Starting");
     try {
       setResult(await runStream<ContentResearch>("/api/content", { focus, competitors: picked, platforms, days }, setProgress));
+      setMade({});
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Making your content failed.");
     } finally {
@@ -126,7 +129,7 @@ export function ContentTool({ initial, live, known }: { initial: ContentResearch
         </div>
       </section>
 
-      {result ? <ContentResult result={result} /> : null}
+      {result ? <ContentResult result={result} made={made} onMade={(item) => setMade((current) => ({ ...current, [likeKey(item.source)]: item }))} live={live} /> : null}
     </>
   );
 }
@@ -158,8 +161,72 @@ function Piece({ piece }: { piece: ContentPiece }) {
   );
 }
 
-function ContentResult({ result }: { result: ContentResearch }) {
+const FIT_LABEL: Record<ContentFit, string> = { make: "Worth making yours", maybe: "Could work", skip: "Not for you" };
+
+function FitTag({ fit }: { fit?: ContentFit }) {
+  if (!fit) return null;
+  return <span className={fit === "make" ? "fit-tag" : "fit-tag quiet"}>{fit === "make" ? <Icon name="check" size={13} strokeWidth={2.4} /> : null}{FIT_LABEL[fit]}</span>;
+}
+
+/** One trending or competitor post, with "Make one like this" and what it wrote. */
+function FoundItem({ kind, index, runId, label, title, what, why, borrow, fit, link, made, onMade, live }: { kind: LikeThisSource["kind"]; index: number; runId: string | null; label: string; title: string; what: string; why: string; borrow?: string; fit?: ContentFit; link: string | null; made?: LikeThisResult; onMade: (item: LikeThisResult) => void; live: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function make() {
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/content/like", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ runId, kind, index }) });
+      const data = (await response.json()) as LikeThisResult & { error?: string };
+      if (!response.ok || data.error) throw new Error(data.error ?? "Writing your versions failed.");
+      onMade(data);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Writing your versions failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <li>
+      <span className="trend-platform">{label}</span>
+      <FitTag fit={fit} />
+      <strong>{title}</strong>
+      <p>{what}</p>
+      <p className="muted">Why it works: {why}</p>
+      {borrow && fit !== "skip" ? <p className="borrow"><strong>Borrow:</strong> {borrow}</p> : null}
+      <div className="found-actions">
+        <button className={fit === "make" ? "button button-primary button-small" : "button button-small"} type="button" onClick={() => void make()} disabled={busy}>
+          {busy ? "Writing…" : made ? "Write three more" : "Make one like this"}
+        </button>
+        <LinkOut href={link} />
+        {!made && !busy ? <span className="muted">{live ? "About 20 seconds, 1–2 cents." : "Shows an example."}</span> : null}
+      </div>
+      {error ? <p className="form-error" role="alert">{error}</p> : null}
+      {made ? (
+        <ul className="like-versions" aria-label="Your versions">
+          {made.versions.map((version, at) => (
+            <li key={at} className="draft">
+              <div className="draft-top"><span className="eyebrow">{version.channel} · {version.format}</span></div>
+              <strong className="piece-title">{version.hook}</strong>
+              <p className="draft-text piece-body">{version.body}</p>
+              {version.callToAction ? <p className="muted">{version.callToAction}</p> : null}
+              <p className="muted">Borrows: {version.borrowed}</p>
+              {version.tooClose ? <p className="draft-warning"><Icon name="alert" size={14} />Repeats their wording too closely. Rewrite it in your own words before posting.</p> : null}
+              <Facts claimsUsed={version.claimsUsed} unapproved={version.unapproved} />
+              <div className="draft-actions"><CopyButton text={`${version.body}${version.callToAction ? `\n\n${version.callToAction}` : ""}`} label="Copy" /></div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </li>
+  );
+}
+
+function ContentResult({ result, made, onMade, live }: { result: ContentResearch; made: Record<string, LikeThisResult>; onMade: (item: LikeThisResult) => void; live: boolean }) {
   const { hero } = result;
+  const runId = result.saved?.runId ?? null;
   return (
     <>
       <RunMetaLine meta={result} extra={result.focus ? `focus: ${result.focus}` : undefined} />
@@ -202,31 +269,19 @@ function ContentResult({ result }: { result: ContentResearch }) {
 
       <div className="dash-grid halves">
         <section className="card">
-          <div className="card-header"><div><h2>Trending now</h2><p>What your buyers are engaging with.</p></div></div>
+          <div className="card-header"><div><h2>Trending now</h2><p>What your buyers are engaging with. The ones worth making your own version of come first.</p></div></div>
           <ul className="found-list">
-            {result.trends.map((trend) => (
-              <li key={trend.title}>
-                <span className="trend-platform">{trend.platform}</span>
-                <strong>{trend.title}</strong>
-                <p>{trend.what}</p>
-                <p className="muted">Why it works: {trend.whyItWorks}</p>
-                <LinkOut href={trend.link} />
-              </li>
+            {byFit(result.trends).map(({ item: trend, index }) => (
+              <FoundItem key={index} kind="trend" index={index} runId={runId} label={trend.platform} title={trend.title} what={trend.what} why={trend.whyItWorks} borrow={trend.borrow} fit={trend.fit} link={trend.link} made={made[likeKey({ kind: "trend", index })]} onMade={onMade} live={live} />
             ))}
           </ul>
         </section>
         <section className="card">
-          <div className="card-header"><div><h2>What competitors are posting</h2><p>To learn from, never to copy.</p></div></div>
+          <div className="card-header"><div><h2>What competitors are posting</h2><p>Make your own version of what works for them: the idea and format, never their words.</p></div></div>
           {result.competitorPosts.length ? (
             <ul className="found-list">
-              {result.competitorPosts.map((post, index) => (
-                <li key={index}>
-                  <span className="trend-platform">{post.competitor} · {post.platform}</span>
-                  <strong>{post.angle}</strong>
-                  <p>{post.what}</p>
-                  <p className="muted">Why it works: {post.whyItWorks}</p>
-                  <LinkOut href={post.link} />
-                </li>
+              {byFit(result.competitorPosts).map(({ item: post, index }) => (
+                <FoundItem key={index} kind="competitor" index={index} runId={runId} label={`${post.competitor} · ${post.platform}`} title={post.angle} what={post.what} why={post.whyItWorks} borrow={post.borrow} fit={post.fit} link={post.link} made={made[likeKey({ kind: "competitor", index })]} onMade={onMade} live={live} />
               ))}
             </ul>
           ) : (

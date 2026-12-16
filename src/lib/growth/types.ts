@@ -4,8 +4,15 @@ import type { Citation, RunMeta } from "../research/types.ts";
 
 // --- Content: what's working, then pieces made for you ----------------------
 
-export type TrendItem = { title: string; platform: string; what: string; whyItWorks: string; link: string | null };
-export type CompetitorPost = { competitor: string; platform: string; what: string; angle: string; whyItWorks: string; link: string | null };
+/** "make": worth making your own version; "maybe": could work with care; "skip": not for this business. Missing on older runs. */
+export type ContentFit = "make" | "maybe" | "skip";
+export type TrendItem = { title: string; platform: string; what: string; whyItWorks: string; link: string | null; fit?: ContentFit; borrow?: string };
+export type CompetitorPost = { competitor: string; platform: string; what: string; angle: string; whyItWorks: string; link: string | null; fit?: ContentFit; borrow?: string };
+
+/** "Make one like this": your own versions of a trending or competitor post. */
+export type LikeThisSource = { kind: "trend" | "competitor"; index: number; title: string; platform: string };
+export type LikeThisVersion = { channel: string; format: string; hook: string; body: string; callToAction: string; borrowed: string; claimsUsed: string[]; unapproved: string[]; tooClose: boolean };
+export type LikeThisResult = RunMeta & { contentRunId: string | null; source: LikeThisSource; versions: LikeThisVersion[] };
 export type FormatIdea = { name: string; why: string };
 
 /** The one piece made for your product, riding what's working now. */

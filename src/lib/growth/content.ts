@@ -3,6 +3,7 @@ import { addUsage, generate, searchAnswer, type Usage } from "@/lib/ai";
 import { unapprovedClaims } from "@/lib/ads/draft-check";
 import { keepFoundLink } from "./links.ts";
 import { CONTENT_PLATFORMS, type ContentFilters, type ContentResearch } from "./types";
+import { voiceBlock } from "../brand/rules.ts";
 
 /**
  * Content in two steps. First, a live search of the web and X for what's
@@ -13,6 +14,8 @@ import { CONTENT_PLATFORMS, type ContentFilters, type ContentResearch } from "./
  */
 
 export type ContentContext = {
+  /** How the business sounds, from its brand kit. */
+  voice?: string;
   company: string;
   domain: string;
   summary: string;
@@ -53,10 +56,12 @@ Only look on: ${where}. Only posts from the last ${days} days.
 }
 
 const ItemLink = z.string().describe("The full https link exactly as it appears in the research notes, or an empty string if there is none");
+const Fit = z.enum(["make", "maybe", "skip"]).describe("make: this business should make its own version now; maybe: could work with care; skip: doesn't suit this business or its buyers");
+const Borrow = z.string().describe("For make or maybe: what to borrow for this business's own version (the format, structure or hook pattern, never the words), one sentence. Empty for skip");
 
 const ContentSchema = z.object({
-  trends: z.array(z.object({ title: z.string(), platform: z.string(), what: z.string().describe("One or two sentences"), whyItWorks: z.string().describe("One sentence"), link: ItemLink })).describe("Up to six, strongest first"),
-  competitorPosts: z.array(z.object({ competitor: z.string(), platform: z.string(), what: z.string(), angle: z.string().describe("Two to five words"), whyItWorks: z.string(), link: ItemLink })).describe("Up to six"),
+  trends: z.array(z.object({ title: z.string(), platform: z.string(), what: z.string().describe("One or two sentences"), whyItWorks: z.string().describe("One sentence"), link: ItemLink, fit: Fit, borrow: Borrow })).describe("Up to six, strongest first"),
+  competitorPosts: z.array(z.object({ competitor: z.string(), platform: z.string(), what: z.string(), angle: z.string().describe("Two to five words"), whyItWorks: z.string(), link: ItemLink, fit: Fit, borrow: Borrow })).describe("Up to six"),
   formats: z.array(z.object({ name: z.string(), why: z.string() })).describe("Up to four"),
   hero: z.object({
     title: z.string().describe("Short working title"),
@@ -75,7 +80,7 @@ const ContentSchema = z.object({
   plan: z.array(z.object({ day: z.string().describe("Monday to Sunday"), channel: z.string(), piece: z.string().describe("The piece's title") })).describe("A posting order for the week, five to seven entries"),
 });
 
-const WRITE_SYSTEM = `You turn content research into content for one business. Make one standout piece (the hero) tailored to this business that rides the strongest trend or competitor gap, then build pieces around it for other channels. Rules: you may only state facts from the approved list; anything else must be phrased as a question, a feeling or the customer's own words. No made-up numbers, customers, results, awards or guarantees. Learn from competitors but never copy their wording. Plain, specific, human; no hype words. Links must be copied exactly from the research notes or left empty.`;
+const WRITE_SYSTEM = `You turn content research into content for one business. Make one standout piece (the hero) tailored to this business that rides the strongest trend or competitor gap, then build pieces around it for other channels. Rules: you may only state facts from the approved list; anything else must be phrased as a question, a feeling or the customer's own words. No made-up numbers, customers, results, awards or guarantees. Learn from competitors but never copy their wording. For every trend and competitor post, say whether this business should make its own version (make, maybe or skip) and what to borrow: mark make only for the two or three best fits for this business's buyers. Plain, specific, human; no hype words. Links must be copied exactly from the research notes or left empty.`;
 
 export async function researchContent(context: ContentContext, onProgress: (message: string) => void): Promise<{ result: Omit<ContentResearch, "mode" | "createdAt" | "saved">; usage: Usage }> {
   onProgress("Searching the web and X for what's working in your market");
@@ -86,7 +91,7 @@ export async function researchContent(context: ContentContext, onProgress: (mess
 What it sells: ${context.summary || "not given"}
 Who buys: ${context.buyer || "not given"}
 ${context.focus ? `Focus: ${context.focus}\n` : ""}
-Approved facts (the only facts you may state):
+${voiceBlock(context.voice)}Approved facts (the only facts you may state):
 ${list(context.approvedClaims, "- (none approved yet: no factual claims at all)")}
 
 Never say:
