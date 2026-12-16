@@ -6,6 +6,9 @@ import { googleAccessToken } from "@/lib/ads/google-auth";
 import { campaignsWithStats, setCampaignDailyBudget, setCampaignStatus } from "@/lib/ads/meta";
 import { setTikTokCampaignBudget, setTikTokCampaignStatus, tiktokCampaignsWithStats } from "@/lib/ads/tiktok";
 import type { Campaign } from "@/lib/ads/types";
+import { linkedinCampaignsWithStats, setLinkedInCampaignBudget, setLinkedInCampaignStatus } from "@/lib/ads/linkedin";
+import { microsoftCampaignsAndDaily, MicrosoftAdsError, setMicrosoftCampaignBudget, setMicrosoftCampaignStatus } from "@/lib/ads/microsoft";
+import { freshAccess } from "@/lib/ads/token-refresh";
 import { setXCampaignBudget, setXCampaignStatus, xCampaignsWithStats } from "@/lib/ads/x";
 import { audit, getConnection } from "@/lib/data/connections";
 
@@ -63,6 +66,29 @@ export async function connectedDriver(supabase: SupabaseClient, workspaceId: str
       setStatus: (campaign, pausing) => setXCampaignStatus(user, accountId, campaign.id, pausing ? "PAUSED" : "ACTIVE"),
       setBudget: (campaign, amount) => setXCampaignBudget(user, accountId, campaign.id, amount),
       noDailyBudget: "This campaign only has a total budget, so change it in X Ads.",
+    };
+  }
+  if (platform === "linkedin") {
+    const access = await freshAccess(supabase, workspaceId, "linkedin", { token, tokenExpiresAt: connection.tokenExpiresAt });
+    return {
+      campaigns: await linkedinCampaignsWithStats(access, accountId),
+      currency,
+      setStatus: (campaign, pausing) => setLinkedInCampaignStatus(access, accountId, campaign.id, pausing ? "PAUSED" : "ACTIVE"),
+      setBudget: (campaign, amount) => setLinkedInCampaignBudget(access, accountId, campaign.id, amount, currency),
+      noDailyBudget: "This campaign only has a total budget, so change it in LinkedIn Campaign Manager.",
+    };
+  }
+  if (platform === "microsoft") {
+    const access = await freshAccess(supabase, workspaceId, "microsoft", { token, tokenExpiresAt: connection.tokenExpiresAt });
+    return {
+      campaigns: (await microsoftCampaignsAndDaily(access, accountId)).campaigns,
+      currency,
+      setStatus: (campaign, pausing) => setMicrosoftCampaignStatus(access, accountId, campaign.id, pausing ? "Paused" : "Active"),
+      setBudget: async (campaign, amount) => {
+        if (campaign.budgetResource) throw new MicrosoftAdsError("This campaign shares its budget with others, so change it in Microsoft Ads.");
+        await setMicrosoftCampaignBudget(access, accountId, campaign.id, amount);
+      },
+      noDailyBudget: "This campaign shares its budget or has a total budget, so change it in Microsoft Ads.",
     };
   }
   const ref = parseAccountId(accountId);

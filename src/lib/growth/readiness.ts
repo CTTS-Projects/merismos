@@ -66,7 +66,7 @@ export function evidence(inputs: PlanInputs): { text: string; basedOn: string[] 
     parts.push(`AI search: named in ${Math.round(summary.mentionRate * 100)}% of answers. Brands named most: ${summary.brands.slice(0, 5).map((brand) => `${brand.name} ${Math.round(brand.mentionRate * 100)}%`).join(", ")}. Questions where competitors are named instead: ${summary.gaps.slice(0, 4).map((gap) => gap.question).join("; ") || "none"}.`);
   }
   for (const check of inputs.ads) {
-    basedOn.push(`${check.platform === "meta" ? "Facebook and Instagram" : check.platform === "google" ? "Google" : check.platform === "tiktok" ? "TikTok" : "X"} ad results`);
+    basedOn.push(`${check.platform === "meta" ? "Facebook and Instagram" : check.platform === "google" ? "Google" : check.platform === "tiktok" ? "TikTok" : check.platform === "linkedin" ? "LinkedIn" : check.platform === "microsoft" ? "Microsoft" : "X"} ad results`);
     const best = [...check.campaigns].filter((c) => c.leads > 0).sort((a, b) => a.spend / a.leads - b.spend / b.leads)[0];
     parts.push(`Ads on ${check.platform}: ${check.currency} ${Math.round(check.summary.spend)} spent in ${check.days} days, ${check.summary.leads} results${check.summary.costPerLead ? `, ${check.currency} ${check.summary.costPerLead.toFixed(2)} each` : ""}.${best ? ` Cheapest results: "${best.name}" at ${check.currency} ${(best.spend / best.leads).toFixed(2)} each.` : ""}`);
   }

@@ -3,7 +3,10 @@ import { isPlatformError, PLATFORM_NAMES, type LiveAdPlatform } from "@/lib/ads/
 import { listGoogleAccounts } from "@/lib/ads/google";
 import { googleAccessToken } from "@/lib/ads/google-auth";
 import { inspectMetaToken, listAdAccounts } from "@/lib/ads/meta";
+import { listLinkedInAccounts } from "@/lib/ads/linkedin";
+import { listMicrosoftAccounts } from "@/lib/ads/microsoft";
 import { listTikTokAccounts } from "@/lib/ads/tiktok";
+import { freshAccess } from "@/lib/ads/token-refresh";
 import { listXAccounts } from "@/lib/ads/x";
 import { CryptoKeyError } from "@/lib/crypto";
 import { getConnection, recordCheck, type Connection } from "@/lib/data/connections";
@@ -35,6 +38,16 @@ async function visibleAccounts(supabase: SupabaseClient, workspaceId: string, pl
     const stored = JSON.parse(token) as { access: string };
     return { accounts: await listTikTokAccounts(stored.access) };
   }
+  if (platform === "linkedin") {
+    const access = await freshAccess(supabase, workspaceId, "linkedin", { token, tokenExpiresAt: connection.tokenExpiresAt });
+    // Without a refresh token LinkedIn asks again after 60 days: say so a week ahead.
+    const stored = JSON.parse(token) as { refresh?: string | null };
+    return { accounts: await listLinkedInAccounts(access), endsAt: stored.refresh ? null : connection.tokenExpiresAt };
+  }
+  if (platform === "microsoft") {
+    const access = await freshAccess(supabase, workspaceId, "microsoft", { token, tokenExpiresAt: connection.tokenExpiresAt });
+    return { accounts: await listMicrosoftAccounts(access) };
+  }
   const stored = JSON.parse(token) as { token: string; secret: string };
   return { accounts: await listXAccounts(stored) };
 }
@@ -64,8 +77,9 @@ export async function checkConnection(supabase: SupabaseClient, workspaceId: str
       } else {
         accounts = seen.accounts;
         const ends = endsAt === undefined ? connection.tokenExpiresAt : endsAt;
-        // Google's and HubSpot's saved expiry is the hour-long access token, which renews itself.
-        health = platform === "meta" && ends && endingSoon(ends) ? { kind: "ending", endsAt: ends } : { kind: "ok" };
+        // Google's, Microsoft's and HubSpot's saved expiry is the hour-long access token, which renews itself.
+        // LinkedIn's only matters without a refresh token (visibleAccounts gives null otherwise).
+        health = (platform === "meta" || platform === "linkedin") && ends && endingSoon(ends) ? { kind: "ending", endsAt: ends } : { kind: "ok" };
       }
     } catch (error) {
       if (isPlatformError(error)) {

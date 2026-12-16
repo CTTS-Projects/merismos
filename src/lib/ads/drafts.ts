@@ -30,6 +30,8 @@ export const DRAFT_FORMATS = {
   google: { name: "Google search", spec: "Google responsive search ad: primary text is a description under 90 characters; headline under 30 characters; description field is a second description under 90 characters. Match what someone typed into Google." },
   tiktok: { name: "TikTok", spec: "Primary text is the on-screen script for a 15-second video, three short lines, spoken style; headline is the ad text under 100 characters; description is the call to action, two to four words." },
   x: { name: "X", spec: "Primary text is the post, under 250 characters, conversational; headline is the website card headline under 70 characters; description under 30 characters." },
+  linkedin: { name: "LinkedIn", spec: "LinkedIn single image ad for business buyers: primary text is the introductory text, under 150 characters so it isn't cut off, professional and specific; headline under 70 characters; description under 100 characters." },
+  microsoft: { name: "Microsoft (Bing) search", spec: "Microsoft responsive search ad: primary text is a description under 90 characters; headline under 30 characters; description field is a second description under 90 characters. Match what someone typed into Bing." },
 } as const;
 
 export type DraftPlatform = keyof typeof DRAFT_FORMATS;

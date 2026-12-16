@@ -81,7 +81,7 @@ export type AdDraft = {
 
 export type AdDrafts = {
   mode: "live" | "development";
-  platform?: "meta" | "google" | "tiktok" | "x";
+  platform?: "meta" | "google" | "tiktok" | "x" | "linkedin" | "microsoft";
   /** Set when these drafts replace one campaign's ads. */
   revise?: { campaignId: string; campaignName: string };
   createdAt: string;

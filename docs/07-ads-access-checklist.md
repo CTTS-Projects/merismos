@@ -131,7 +131,9 @@ The live site always sends `https://merismos.io/...` as the return address, even
 
 ---
 
-## 3. LinkedIn (Phase 4)
+## 3. LinkedIn (built)
+
+**In Merismos:** Ads → **Connect** on the **LinkedIn** box at the top. It reads campaign numbers (spend, clicks, form fills and website conversions) and can pause, turn on or change a daily budget after you press Yes. LinkedIn asks people to sign in again every 60 days; the morning check emails you 10 days before. It only works once LinkedIn approves the Advertising API (step 4).
 
 **Steps**
 
@@ -153,7 +155,8 @@ The live site always sends `https://merismos.io/...` as the return address, even
 5. Also request **Conversions API** if it's listed separately. It's used for sending qualified leads back in Phase 4.
 6. **Auth tab:**
    - Copy the **Client ID** and **Primary Client Secret**.
-   - Under **Authorized redirect URLs**, add the redirect URLs with `linkedin`.
+   - Under **Authorized redirect URLs**, add the redirect URLs with `linkedin`, e.g. `https://merismos.io/api/connect/linkedin/callback` and `http://localhost:3000/api/connect/linkedin/callback`.
+   - Merismos asks for the scopes `r_ads`, `r_ads_reporting` and `rw_ads`. They appear once the Advertising API is approved.
 7. In **Campaign Manager**, make sure your LinkedIn account has the Account Manager or Campaign Manager role on the ad account.
 8. *Later, for more than 5 accounts:* the Standard tier needs an application with a demo video.
 
@@ -163,7 +166,7 @@ The live site always sends `https://merismos.io/...` as the return address, even
 |---|---|---|
 | Client ID | `LINKEDIN_CLIENT_ID` | No |
 | Primary Client Secret | `LINKEDIN_CLIENT_SECRET` | **Yes** |
-| Ad account ID(s) (Campaign Manager, the number under the account name) | Tell me | No |
+| *(Optional)* API version, as YYYYMM | `LINKEDIN_API_VERSION` (default `202611`; LinkedIn retires each version after about a year) | No |
 | Advertising API approved? (Development tier) | Tell me | No |
 
 ---
@@ -239,7 +242,9 @@ The live site always sends `https://merismos.io/...` as the return address, even
 
 ---
 
-## 6. Microsoft Ads (Phase 5)
+## 6. Microsoft Ads (built)
+
+**In Merismos:** Ads → **Connect** on the **Microsoft Ads** box at the top. Sign in with the login you use at ads.microsoft.com and pick the account. It reads campaign numbers (one daily report gives the campaigns and the chart) and can pause, turn on or change a daily budget after you press Yes. Campaigns that share a budget are changed in Microsoft Ads itself.
 
 **Steps**
 
@@ -248,7 +253,7 @@ The live site always sends `https://merismos.io/...` as the return address, even
 3. **App registration:**
    - Go to [portal.azure.com](https://portal.azure.com) → **Microsoft Entra ID → App registrations → New registration**.
    - Supported account types: "Accounts in any organizational directory and personal Microsoft accounts".
-   - Redirect URI: Web, with `microsoft`. Register.
+   - Redirect URI: **Web**, the redirect URL with `microsoft`, e.g. `https://merismos.io/api/connect/microsoft/callback`. Register, then under **Authentication** add `http://localhost:3000/api/connect/microsoft/callback` too.
    - Copy the **Application (client) ID**.
    - Then go to **Certificates & secrets → New client secret** and copy the **Value**. It's only shown once.
 
@@ -259,7 +264,6 @@ The live site always sends `https://merismos.io/...` as the return address, even
 | Developer token | `MICROSOFT_ADS_DEVELOPER_TOKEN` | **Yes** |
 | Application (client) ID | `MICROSOFT_ADS_CLIENT_ID` | No |
 | Client secret value | `MICROSOFT_ADS_CLIENT_SECRET` | **Yes** |
-| Customer ID and Account ID (Microsoft Ads, Settings → Accounts & billing) | Tell me | No |
 
 ---
 

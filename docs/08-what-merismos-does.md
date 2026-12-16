@@ -183,9 +183,11 @@ Before anything is connected, Home shows clearly labelled example numbers.
 **Story 4.1: Connect my ad accounts myself**
 *As an owner, I want to connect my own ad accounts with my own login, so Merismos can read them without me sharing passwords.*
 
-- The top of the Ads page has a box per platform: **Facebook & Instagram**, **Google Ads**, **TikTok** and **X**. Each says whether it's connected, and the ones that aren't have a **Connect** button. Clicking a box shows that platform's numbers. The owner signs in on the platform's own page, picks the ad account (Google manager accounts are handled), and returns.
+- The top of the Ads page has a box per platform: **Facebook & Instagram**, **Google Ads**, **TikTok**, **X**, **LinkedIn** and **Microsoft Ads**. Each says whether it's connected, and the ones that aren't have a **Connect** button. Clicking a box shows that platform's numbers. The owner signs in on the platform's own page, picks the ad account (Google manager accounts are handled), and returns.
 - Connections are encrypted and belong to the workspace. Disconnect deletes the stored access straight away.
 - Instagram ads come with Facebook (same ad account). The Spent tile shows the split, for example "Facebook $2,290 · Instagram $1,410".
+- **LinkedIn** counts lead form fills and website conversions as results. LinkedIn asks people to sign in again every 60 days; the morning check emails 10 days before.
+- **Microsoft Ads** (Bing search, and Microsoft's other networks) signs in with the login used at ads.microsoft.com. A campaign that shares its budget with others has its budget changed in Microsoft Ads itself.
 
 **Story 4.2: See what each campaign costs and brings in**
 *As an owner, I want every campaign's spend, results and cost per result in one place, so I can compare them fairly.*
@@ -212,7 +214,7 @@ Every decision lists 2–4 reasons with the numbers behind them, for example: "$
 **Story 4.4: Revise tired ads with new content**
 *As an owner, I want fresh versions of a campaign's ads written for me, so I can fix a tired campaign without starting over.*
 
-- **Write new versions** on a Revise decision writes six replacements aimed at that campaign's problem, in the right format for the platform (Facebook text, Google 30/90-character lines, a TikTok spoken script, an X post). Each uses only approved facts and can be copied in one click. About a minute, 2–5 cents.
+- **Write new versions** on a Revise decision writes six replacements aimed at that campaign's problem, in the right format for the platform (Facebook text, Google 30/90-character lines, a TikTok spoken script, an X post, LinkedIn sponsored content, Microsoft search lines). Each uses only approved facts and can be copied in one click. About a minute, 2–5 cents.
 - **New ad ideas**, at the bottom of each platform's page, writes six fresh ads for that platform from approved facts and customers' words.
 
 **Story 4.4b: Make short video ads**
@@ -471,7 +473,7 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
 **Story 10.2: Your keys, and your customers' accounts**
 *As the platform owner, I want to know what my keys do, and what my customers bring themselves.*
 
-- **App keys** (Meta, Google, TikTok, X, HubSpot):
+- **App keys** (Meta, Google, TikTok, X, LinkedIn, Microsoft, HubSpot):
   - These identify Merismos to each platform; they don't give access to anyone's ads.
   - Every customer connects their own account through them, with their own login.
   - One set serves all customers.
@@ -479,13 +481,13 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
   - Merismos uses these on your account for everyone, so AI research, website reading and summary emails are billed to you.
   - Price your plans with that in mind.
 - **Customers' own keys** (Instantly, Apollo): for outreach there's no Merismos app to approve. Each customer pastes their own Instantly key (and Apollo key if they want it) on the Outreach screen, and pays for those plans themselves. You add nothing.
-- **Approvals** decide who can connect. Until each platform approves the app, only people you add as testers can connect: Meta app roles, Google test users, TikTok and X while in review.
+- **Approvals** decide who can connect. Until each platform approves the app, only people you add as testers can connect: Meta app roles, Google test users, TikTok and X while in review, LinkedIn until the Advertising API is approved.
 
 ---
 
 ## 11. Not built yet, and current limits
 
-- **LinkedIn Ads and Microsoft Ads**: waiting on platform approvals.
+- **Marketing mix modelling** (how much each channel really adds, including what ads don't get credit for) is left for later: it needs about two years of weekly spend and sales per channel to say anything reliable. Until then the follow-up hold-back (1 in 10) and landing page A/B tests measure what works.
 - **Outreach**: version B is for the first email only.
 - **Adding people to HubSpot** needs a one-time step: upload the HubSpot app (`cd hubspot && hs project upload`, which asks for permission to add contacts as optional), set `HUBSPOT_WRITE_CONTACTS=true` in Vercel, then reconnect HubSpot on Ads.
 - **The agent's timing**: on Vercel's Hobby plan the two daily runs can land anywhere within their hour. Replies are also read whenever someone opens Agent or Outreach.
@@ -495,6 +497,8 @@ About a minute, 3–5 cents. It gets sharper as more steps are done.
   - **Google**: OAuth verification, then Basic or Standard access. Explorer access allows 2,880 operations a day across all customers.
   - **TikTok**: app review.
   - **X**: Ads API access.
+  - **LinkedIn**: the Advertising API product (Development tier: edits on up to 5 ad accounts; Standard tier for more).
+  - **Microsoft**: a developer token (issued straight away for your own accounts; Microsoft may review it before outside customers use it).
 - **TikTok and X** only return people to an https address, so they connect on merismos.io, not on a local copy.
 - **Google test connections** last 7 days while the Google app is in Testing.
 - **Server-side conversions** go to Meta and TikTok. Google Ads, LinkedIn and X conversions aren't sent yet. TikTok's event format follows its Events API 2.0; send a test first to confirm it on your account.

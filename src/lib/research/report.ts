@@ -31,6 +31,8 @@ const AD_PLATFORM_WORDS: Record<string, { full: string; counter: string; result:
   google: { full: "Google", counter: "Google Ads", result: "conversions", title: "Google" },
   tiktok: { full: "TikTok", counter: "TikTok", result: "conversions", title: "TikTok" },
   x: { full: "X", counter: "X", result: "conversions", title: "X" },
+  linkedin: { full: "LinkedIn", counter: "LinkedIn", result: "leads", title: "LinkedIn" },
+  microsoft: { full: "Microsoft (Bing)", counter: "Microsoft Ads", result: "conversions", title: "Microsoft" },
 };
 
 const percent = (value: number) => `${Math.round(value * 100)}%`;

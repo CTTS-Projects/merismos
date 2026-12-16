@@ -14,7 +14,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Agent" };
 
-const AD_PLATFORMS = ["meta", "google", "tiktok", "x"] as const;
+const AD_PLATFORMS = ["meta", "google", "tiktok", "x", "linkedin", "microsoft"] as const;
 
 export default async function AgentPage() {
   const viewer = await getViewer();
