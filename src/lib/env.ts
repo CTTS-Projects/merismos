@@ -45,7 +45,7 @@ export function adPlatformStatus() {
     linkedin: Boolean(value("LINKEDIN_CLIENT_ID") && value("LINKEDIN_CLIENT_SECRET")),
     tiktok: Boolean(value("TIKTOK_APP_ID") && value("TIKTOK_APP_SECRET")),
     x: Boolean(value("X_ADS_CONSUMER_KEY") && value("X_ADS_CONSUMER_SECRET")),
-    microsoft: Boolean(value("MICROSOFT_ADS_CLIENT_ID") && value("MICROSOFT_ADS_DEVELOPER_TOKEN")),
+    microsoft: Boolean(value("MICROSOFT_ADS_CLIENT_ID") && value("MICROSOFT_ADS_CLIENT_SECRET") && value("MICROSOFT_ADS_DEVELOPER_TOKEN")),
   };
 }
 

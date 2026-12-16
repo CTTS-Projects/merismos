@@ -7,7 +7,7 @@ import type { AdsCheck, DailyPoint } from "./ads/types.ts";
  * can be tested and shared by the example screens.
  */
 
-export const PLATFORM_LABELS: Record<string, string> = { meta: "Facebook & Instagram", google: "Google Ads", tiktok: "TikTok", x: "X" };
+export const PLATFORM_LABELS: Record<string, string> = { meta: "Facebook & Instagram", google: "Google Ads", tiktok: "TikTok", x: "X", linkedin: "LinkedIn", microsoft: "Microsoft Ads" };
 
 /** Leads on Facebook, conversions everywhere else. */
 export function resultWords(platform: string): { one: string; many: string } {

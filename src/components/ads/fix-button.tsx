@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { applyAdFix } from "@/app/actions/ads";
 import { Icon } from "@/components/icon";
 
-type Platform = { platform: "meta" | "google" | "tiktok" | "x" };
+type Platform = { platform: "meta" | "google" | "tiktok" | "x" | "linkedin" | "microsoft" };
 type Fix = ({ action: "pause" | "resume"; campaignId: string } | { action: "budget"; campaignId: string; dailyBudget: number }) & Platform;
 
 /**

@@ -82,6 +82,7 @@ Mark each one as you go: **Result: ☐ Pass ☐ Fix needed**.
 | 41 | Competitors' ads | Their live Facebook and Instagram ads, and what none of them say |
 | 42 | Video ads | Three short scripts, edited, played and saved as an MP4, with an optional voiceover |
 | 43 | SEO pages | Checked rows, written and checked pages, CSV and sitemap, and 60 days of Search Console |
+| 44 | LinkedIn and Microsoft Ads | Connect, see the numbers and decisions, and change a campaign after Yes |
 
 ---
 
@@ -892,10 +893,31 @@ Before: in Google Cloud, turn on the Search Console API and add the redirect URL
 
 Result: ☐ Pass ☐ Fix needed
 
+### 44. LinkedIn and Microsoft Ads
+
+Needs the LinkedIn app with the Advertising API approved, and the Microsoft app and developer token (docs/07, sections 3 and 6), with their keys in Vercel. Either one can be tested on its own.
+
+**You**
+1. Open **Ads**. The boxes at the top now include **LinkedIn** and **Microsoft Ads**. Without keys, each says "Not set up yet".
+2. Press **Connect** on **LinkedIn**, sign in, and allow access. Pick the ad account if you have more than one.
+3. Press **Connect** on **Microsoft Ads**, sign in with the login you use at ads.microsoft.com, and pick the account.
+4. On each platform's page, check the numbers against Campaign Manager or Microsoft Ads for the same 30 days.
+5. Optional, only on a campaign you don't mind changing: **Pause this campaign**, then **Yes, do it**. Check it's paused on the platform, then **Turn back on**.
+
+**Me**
+- Reading LinkedIn's and Microsoft's answers: campaigns joined to their numbers, Microsoft's zipped report, error messages that say when to reconnect, shared budgets left alone (tests).
+- The Ads page with six boxes, on a computer and a phone.
+
+**Pass when**
+- Spend, clicks and results match the platform (LinkedIn's results are lead form fills plus website conversions; Microsoft's are conversions).
+- The day-by-day chart fills in.
+- A change only happens after **Yes, do it**, and shows up on the platform.
+
+Result: ☐ Pass ☐ Fix needed
+
 ---
 
 ## Not testable yet
 
-- **LinkedIn and Microsoft ads**: not built; they wait on platform approvals.
 - **Adding interested people to HubSpot**: built, but waits on the one-time HubSpot setup step (see docs/08, section 11).
-- **Customers outside your test lists on Facebook, Google, TikTok and X**: waits on each platform's app approval.
+- **Customers outside your test lists on Facebook, Google, TikTok, X and LinkedIn**: waits on each platform's app approval.

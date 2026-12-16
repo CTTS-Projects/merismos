@@ -13,7 +13,7 @@ import type { CompetitorResearch, CustomerResearch } from "@/lib/research/types"
 export const maxDuration = 120;
 
 const requestSchema = z.object({
-  platform: z.enum(["meta", "google", "tiktok", "x"]).default("meta"),
+  platform: z.enum(["meta", "google", "tiktok", "x", "linkedin", "microsoft"]).default("meta"),
   revise: z.object({ campaignId: z.string().max(60), campaignName: z.string().max(200), problem: z.string().max(300) }).optional(),
 });
 

@@ -5397,7 +5397,7 @@ code {
 .home-step.current .home-step-state { color: var(--accent); }
 
 /* Ads: every platform at the top, with its state and the one button it needs. */
-.platform-strip { display: grid; gap: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.platform-strip { display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .platform-tile { align-content: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); display: grid; gap: 4px; min-width: 0; padding: 14px 16px; position: relative; }
 .platform-tile:hover { border-color: var(--line-strong); }
 .platform-tile.current { border-color: var(--ink); box-shadow: inset 0 3px 0 var(--accent); }

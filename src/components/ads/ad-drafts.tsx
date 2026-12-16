@@ -5,7 +5,7 @@ import { Icon } from "@/components/icon";
 import { CopyButton, Progress } from "@/components/research/shared";
 import type { AdDrafts } from "@/lib/ads/types";
 
-const WHERE = { meta: "Facebook Ads Manager", google: "Google Ads", tiktok: "TikTok Ads Manager", x: "X Ads" } as const;
+const WHERE = { meta: "Facebook Ads Manager", google: "Google Ads", tiktok: "TikTok Ads Manager", x: "X Ads", linkedin: "LinkedIn Campaign Manager", microsoft: "Microsoft Ads" } as const;
 
 /** "Write new ads": drafts from approved facts and customers' words, in the format of the platform on screen. */
 export function AdDraftsTool({ initial, live, platform = "meta" }: { initial: AdDrafts | null; live: boolean; platform?: keyof typeof WHERE }) {

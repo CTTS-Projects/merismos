@@ -25,11 +25,12 @@ function describe(error: unknown): string {
   return "That didn't work. Try again.";
 }
 
-const PLATFORMS = ["meta", "google", "tiktok", "x"] as const;
+const PLATFORMS = ["meta", "google", "tiktok", "x", "linkedin", "microsoft"] as const;
 const platformSchema = z.enum(PLATFORMS).catch("meta");
 // Meta: act_123…  Google: 1234567890 or 1234567890:9876543210 (account:manager).
 // TikTok: a long number. X: a short code of letters and digits.
-const ACCOUNT_ID = { meta: /^act_\d+$/, google: /^\d{10}(:\d{10})?$/, tiktok: /^\d{5,25}$/, x: /^[a-z0-9]{2,20}$/i } as const;
+// LinkedIn: a number. Microsoft: customer:account, both numbers.
+const ACCOUNT_ID = { meta: /^act_\d+$/, google: /^\d{10}(:\d{10})?$/, tiktok: /^\d{5,25}$/, x: /^[a-z0-9]{2,20}$/i, linkedin: /^\d{3,20}$/, microsoft: /^\d{3,20}:\d{3,20}$/ } as const;
 
 export async function chooseAdAccount(formData: FormData): Promise<void> {
   const platform = platformSchema.parse(formData.get("platform"));

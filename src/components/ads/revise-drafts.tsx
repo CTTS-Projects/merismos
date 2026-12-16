@@ -5,7 +5,7 @@ import { Icon } from "@/components/icon";
 import { CopyButton, Progress } from "@/components/research/shared";
 import type { AdDrafts } from "@/lib/ads/types";
 
-type Platform = "meta" | "google" | "tiktok" | "x";
+type Platform = "meta" | "google" | "tiktok" | "x" | "linkedin" | "microsoft";
 
 /** "Write new versions" for one campaign whose ads have stopped working. */
 export function ReviseDrafts({ platform, campaignId, campaignName, problem, live }: { platform: Platform; campaignId: string; campaignName: string; problem: string; live: boolean }) {

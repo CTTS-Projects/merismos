@@ -6,26 +6,31 @@ import { hubspotTokenFor } from "@/lib/sales/hubspot-auth";
 import { auditCampaigns, summarise } from "./audit.ts";
 import { googleApp, googleCampaignsWithStats, googleDailyStats, GoogleAdsError, parseAccountId } from "./google.ts";
 import { googleAccessToken } from "./google-auth.ts";
+import { linkedinApp, linkedinCampaignsWithStats, linkedinDailyStats, LinkedInError } from "./linkedin.ts";
 import { campaignsWithStats, metaDailyStats, MetaError, metaApp, spendByPlacement } from "./meta.ts";
+import { microsoftApp, MicrosoftAdsError, microsoftCampaignsAndDaily } from "./microsoft.ts";
 import { tiktokApp, tiktokCampaignsWithStats, tiktokDailyStats, TikTokError } from "./tiktok.ts";
+import { freshAccess } from "./token-refresh.ts";
 import { xApp, XAdsError, xCampaignsWithStats, xDailyStats } from "./x.ts";
 import type { AdsCheck, Campaign } from "./types.ts";
 
 /** The ad platforms Merismos can connect to today. */
-export type LiveAdPlatform = "meta" | "google" | "tiktok" | "x";
+export type LiveAdPlatform = "meta" | "google" | "tiktok" | "x" | "linkedin" | "microsoft";
 
-export const LIVE_PLATFORMS: LiveAdPlatform[] = ["meta", "google", "tiktok", "x"];
+export const LIVE_PLATFORMS: LiveAdPlatform[] = ["meta", "google", "tiktok", "x", "linkedin", "microsoft"];
 
 export const PLATFORM_NAMES: Record<LiveAdPlatform, { short: string; full: string; counter: string; tab: string; signIn: string }> = {
   meta: { short: "Facebook", full: "Facebook and Instagram", counter: "Facebook", tab: "Facebook & Instagram", signIn: "Facebook" },
   google: { short: "Google Ads", full: "Google", counter: "Google Ads", tab: "Google Ads", signIn: "Google" },
   tiktok: { short: "TikTok", full: "TikTok", counter: "TikTok", tab: "TikTok", signIn: "TikTok" },
   x: { short: "X", full: "X", counter: "X", tab: "X", signIn: "X" },
+  linkedin: { short: "LinkedIn", full: "LinkedIn", counter: "LinkedIn", tab: "LinkedIn", signIn: "LinkedIn" },
+  microsoft: { short: "Microsoft Ads", full: "Microsoft (Bing)", counter: "Microsoft Ads", tab: "Microsoft Ads", signIn: "Microsoft" },
 };
 
 /** Any of the platforms' own errors: each has a plain message and says whether the connection expired. */
-export function isPlatformError(error: unknown): error is MetaError | GoogleAdsError | TikTokError | XAdsError {
-  return error instanceof MetaError || error instanceof GoogleAdsError || error instanceof TikTokError || error instanceof XAdsError;
+export function isPlatformError(error: unknown): error is MetaError | GoogleAdsError | TikTokError | XAdsError | LinkedInError | MicrosoftAdsError {
+  return error instanceof MetaError || error instanceof GoogleAdsError || error instanceof TikTokError || error instanceof XAdsError || error instanceof LinkedInError || error instanceof MicrosoftAdsError;
 }
 
 /** Everything the Ads screen needs about one platform, in one of a few plain states. */
@@ -49,6 +54,8 @@ export function platformReady(platform: LiveAdPlatform): boolean {
   if (platform === "meta") return metaApp() !== null;
   if (platform === "google") return googleApp() !== null;
   if (platform === "tiktok") return tiktokApp() !== null;
+  if (platform === "linkedin") return linkedinApp() !== null;
+  if (platform === "microsoft") return microsoftApp() !== null;
   return xApp() !== null;
 }
 
@@ -87,6 +94,16 @@ async function loadCampaigns(supabase: SupabaseClient, workspaceId: string, plat
     const stored = parseStored<{ access: string }>(token, platform);
     const [campaigns, daily] = await Promise.all([tiktokCampaignsWithStats(stored.access, accountId, days), optional(tiktokDailyStats(stored.access, accountId, days), "tiktok daily")]);
     return { campaigns, daily };
+  }
+  if (platform === "linkedin") {
+    const access = await freshAccess(supabase, workspaceId, "linkedin", { token, tokenExpiresAt: connection.tokenExpiresAt });
+    const [campaigns, daily] = await Promise.all([linkedinCampaignsWithStats(access, accountId, days), optional(linkedinDailyStats(access, accountId, days), "linkedin daily")]);
+    return { campaigns, daily };
+  }
+  if (platform === "microsoft") {
+    const access = await freshAccess(supabase, workspaceId, "microsoft", { token, tokenExpiresAt: connection.tokenExpiresAt });
+    // One Microsoft report gives both the campaigns' numbers and the days.
+    return microsoftCampaignsAndDaily(access, accountId, days);
   }
   if (platform === "x") {
     const stored = parseStored<{ token: string; secret: string }>(token, platform);

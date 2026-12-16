@@ -30,6 +30,8 @@ const SETUP_KEYS: Record<LiveAdPlatform, string> = {
   google: "GOOGLE_ADS_CLIENT_ID and GOOGLE_ADS_CLIENT_SECRET",
   tiktok: "TIKTOK_APP_ID and TIKTOK_APP_SECRET",
   x: "X_ADS_CONSUMER_KEY and X_ADS_CONSUMER_SECRET",
+  linkedin: "LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET",
+  microsoft: "MICROSOFT_ADS_CLIENT_ID, MICROSOFT_ADS_CLIENT_SECRET and MICROSOFT_ADS_DEVELOPER_TOKEN",
 };
 
 const RECONNECT_WHY: Record<LiveAdPlatform, string> = {
@@ -37,9 +39,11 @@ const RECONNECT_WHY: Record<LiveAdPlatform, string> = {
   google: "While Google's approval is pending this happens every 7 days.",
   tiktok: "This happens if access was removed in TikTok.",
   x: "This happens if access was removed in X, or after a password change.",
+  linkedin: "LinkedIn asks again every 60 days, or after access was removed.",
+  microsoft: "This happens if access was removed in Microsoft, or after a password change.",
 };
 
-const NO_DAILY_BUDGET: Record<LiveAdPlatform, string> = { meta: "Set per ad set", google: "Shared", tiktok: "Set per ad group", x: "Total only" };
+const NO_DAILY_BUDGET: Record<LiveAdPlatform, string> = { meta: "Set per ad set", google: "Shared", tiktok: "Set per ad group", x: "Total only", linkedin: "Total only", microsoft: "Shared or total" };
 
 type Params = Promise<Record<string, string | string[] | undefined>>;
 
@@ -117,7 +121,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
                   <input type="hidden" name="platform" value={platform} />
                   <input type="hidden" name="accountId" value={account.id} />
                   <button className="button" type="submit" disabled={!account.active}>
-                    {account.name} <span className="muted">· {platform === "google" ? `${dashed(account.id.split(":")[0])} · ` : platform === "meta" ? "" : `${account.id} · `}{account.currency}{account.active ? "" : " · not active"}</span>
+                    {account.name} <span className="muted">· {platform === "google" ? `${dashed(account.id.split(":")[0])} · ` : platform === "meta" ? "" : platform === "microsoft" ? `${account.id.split(":")[1] ?? account.id} · ` : `${account.id} · `}{account.currency}{account.active ? "" : " · not active"}</span>
                   </button>
                 </form>
               ))}
