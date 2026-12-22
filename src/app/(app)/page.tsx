@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { count, moneyFull, moneyShort } from "@/components/charts/format";
 import { Meter } from "@/components/charts/meter";
@@ -14,25 +16,30 @@ import { allDecisions, combine, resultWords, weekChange } from "@/lib/dashboard"
 import { getAgentState, waitingCount } from "@/lib/data/agent";
 import { getProgress } from "@/lib/data/progress";
 import { getViewer, type Workspace } from "@/lib/data/viewer";
+import { showExamples } from "@/lib/env";
 import { readiness } from "@/lib/growth/readiness";
 import { gatherGrowth, type GrowthData } from "@/lib/growth/gather";
 import { sampleGrowth } from "@/lib/growth/sample-growth";
-import { nextStep, STEPS, type Step, type StepState } from "@/lib/steps";
+import { laterList, SETUP_LATER_COOKIE, setupActive, startHref } from "@/lib/setup";
+import { nextStep, STEPS } from "@/lib/steps";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { ShowMore } from "@/components/show-more";
 
 export const metadata: Metadata = { title: "Home" };
 
-/** Where a step's button goes: step 1 starts on the website reader until a profile exists. */
-function startHref(step: Step, state: StepState): string {
-  return step.key === "business" && state === "todo" ? "/onboarding" : step.href;
-}
-
 export default async function HomePage() {
   const viewer = await getViewer();
-  const workspace = viewer.mode === "live" ? viewer.workspace : null;
+  const live = viewer.mode === "live";
+  const workspace = live ? viewer.workspace : null;
   const progress = await getProgress(workspace?.id ?? null);
   const next = nextStep(progress);
-  const example = viewer.mode !== "live" || !workspace || viewer.setupNeeded;
+  const databaseReady = !(live && viewer.setupNeeded);
+  // Setup comes first: until the steps are done or put off, Home is the next step.
+  const later = laterList((await cookies()).get(SETUP_LATER_COOKIE)?.value);
+  if (next && databaseReady && setupActive(progress, later, workspace?.id ?? null)) redirect(startHref(next, progress));
+  // No business (or no database) yet means no numbers of our own to show.
+  const noData = !live || !workspace || !databaseReady;
+  const examples = noData && showExamples(live);
 
   return (
     <div className="page home-page">
@@ -46,24 +53,28 @@ export default async function HomePage() {
             <h2>{next.key === "business" && progress.business === "started" ? "Check your business profile" : next.title}</h2>
             <p>{next.why}</p>
           </div>
-          <Link className="button button-inverse button-large" href={startHref(next, progress[next.key])}>
+          <Link className="button button-inverse button-large" href={startHref(next, progress)}>
             {next.key === "business" && progress.business === "started" ? "Review" : "Start"}
             <Icon name="arrowRight" size={16} />
           </Link>
         </section>
       ) : null}
 
-      {example ? (
+      {examples ? (
         <div className="inline-notice" role="status"><Icon name="layers" size={15} /><span><strong>Example numbers.</strong> Your own appear once you sign in and connect your ads.</span></div>
-      ) : workspace ? (
+      ) : workspace && !noData ? (
         <Suspense fallback={null}>
           <AgentStrip workspaceId={workspace.id} />
         </Suspense>
       ) : null}
 
-      <Suspense fallback={<DashboardWaiting />}>
-        <Dashboard workspace={example ? null : workspace} />
-      </Suspense>
+      {noData && !examples ? (
+        <p className="home-empty">Your numbers show here once your business is set up and your ads are connected.</p>
+      ) : (
+        <Suspense fallback={<DashboardWaiting />}>
+          <Dashboard workspace={noData ? null : workspace} />
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -158,6 +169,32 @@ async function Dashboard({ workspace }: { workspace: Workspace | null }) {
         </section>
       )}
 
+      {decisions.some((decision) => decision.verdict === "pause" || decision.verdict === "revise" || decision.verdict === "scale") ? (
+        <div className="dash-grid halves home-act">
+        {combined ? (
+          <section className="card chart-card">
+            <header><h2>What to do with your ads</h2><p>{decisions.length} campaigns checked</p></header>
+            <ul className="verdict-counts">
+              {(["pause", "revise", "scale", "keep"] as Verdict[]).map((verdict) => (
+                <li key={verdict} className={`verdict-${verdict}`}><strong>{verdicts[verdict]}</strong><span>{VERDICT_LABELS[verdict]}</span></li>
+              ))}
+            </ul>
+            <ul className="dash-decisions">
+              {decisions.filter((decision) => decision.verdict !== "keep" && decision.verdict !== "off" && decision.verdict !== "wait").slice(0, 3).map((decision) => (
+                <li key={`${decision.platform}:${decision.campaignId}`}>
+                  <span className={`verdict-tag verdict-${decision.verdict}`}>{VERDICT_LABELS[decision.verdict]}</span>
+                  <div><strong>{decision.campaignName}</strong><p>{decision.headline}</p></div>
+                </li>
+              ))}
+            </ul>
+            <Link className="text-link" href="/ads">See every decision<Icon name="arrowRight" size={14} /></Link>
+          </section>
+        ) : null}
+
+        </div>
+      ) : null}
+
+      <ShowMore className="home-more" hint={`${combined ? "Daily chart, biggest campaigns, " : ""}best-seller readiness, trends and why customers buy`}>
       {combined ? (
         <div className="dash-grid">
           <section className="card chart-card dash-wide">
@@ -179,26 +216,6 @@ async function Dashboard({ workspace }: { workspace: Workspace | null }) {
       ) : null}
 
       <div className="dash-grid halves">
-        {combined ? (
-          <section className="card chart-card">
-            <header><h2>What to do with your ads</h2><p>{decisions.length} campaigns checked</p></header>
-            <ul className="verdict-counts">
-              {(["pause", "revise", "scale", "keep"] as Verdict[]).map((verdict) => (
-                <li key={verdict} className={`verdict-${verdict}`}><strong>{verdicts[verdict]}</strong><span>{VERDICT_LABELS[verdict]}</span></li>
-              ))}
-            </ul>
-            <ul className="dash-decisions">
-              {decisions.filter((decision) => decision.verdict !== "keep" && decision.verdict !== "off" && decision.verdict !== "wait").slice(0, 3).map((decision) => (
-                <li key={`${decision.platform}:${decision.campaignId}`}>
-                  <span className={`verdict-tag verdict-${decision.verdict}`}>{VERDICT_LABELS[decision.verdict]}</span>
-                  <div><strong>{decision.campaignName}</strong><p>{decision.headline}</p></div>
-                </li>
-              ))}
-            </ul>
-            <Link className="text-link" href="/ads">See every decision<Icon name="arrowRight" size={14} /></Link>
-          </section>
-        ) : null}
-
         <section className="card chart-card">
           <header><h2>Best-seller readiness</h2><p>{done} of {ready.length} in place</p></header>
           <Meter value={done} max={ready.length} label="Best-seller readiness" />
@@ -245,6 +262,7 @@ async function Dashboard({ workspace }: { workspace: Workspace | null }) {
           <Link className="text-link" href="/customers">Open Customers<Icon name="arrowRight" size={14} /></Link>
         </section>
       </div>
+      </ShowMore>
     </>
   );
 }

@@ -8,8 +8,23 @@ import { signOut } from "@/app/actions/auth";
 import { BusinessSwitcher, type SwitcherBusiness } from "@/components/business-switcher";
 import { Icon, type IconName } from "@/components/icon";
 import { Logo } from "@/components/logo";
+import { SetupShell } from "@/components/setup-shell";
 import { initials } from "@/lib/business";
+import { setupStepFor } from "@/lib/setup";
 import { STEPS, type Progress } from "@/lib/steps";
+
+/** The rarer tools, folded under "More" so the menu stays short. */
+const MORE: { href: string; label: string; icon: IconName }[] = [
+  { href: "/pages", label: "Landing pages", icon: "layers" },
+  { href: "/content", label: "Content", icon: "pen" },
+  { href: "/brand", label: "Brand kit", icon: "type" },
+  { href: "/publicity", label: "Publicity", icon: "fileText" },
+  { href: "/best-seller", label: "Best-seller plan", icon: "trophy" },
+];
+
+const within = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+/** Everything "Your business" covers: the six steps, the profile and the business settings. */
+const BUSINESS_PATHS = ["/your-business", "/onboarding", "/business", ...STEPS.map((step) => step.href)];
 
 export type ShellAccount = { email: string; workspaceName: string | null; setupNeeded: boolean; businesses: SwitcherBusiness[]; currentId: string | null };
 
@@ -18,16 +33,24 @@ export function AppShell({
   account,
   aiReady,
   progress,
+  setup,
 }: {
   children: React.ReactNode;
   account: ShellAccount | null;
   aiReady: boolean;
   progress: Progress;
+  /** The business hasn't finished or put off the six steps: their pages show one at a time, with no menu. */
+  setup: boolean;
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const inMore = MORE.some((item) => within(pathname, item.href));
+  const [moreOpen, setMoreOpen] = useState(inMore);
   const reduceMotion = useReducedMotion();
   const close = () => setMobileOpen(false);
+
+  const setupStep = setup ? setupStepFor(pathname) : null;
+  if (setupStep) return <SetupShell step={setupStep} progress={progress}>{children}</SetupShell>;
 
   const workspaceName = account ? account.workspaceName ?? "Your workspace" : "Example workspace";
 
@@ -51,37 +74,23 @@ export function AppShell({
       )}
       <nav className="main-nav" aria-label="Main menu">
         <NavLink href="/" label="Home" icon="gauge" active={pathname === "/"} close={close} />
-        {STEPS.map((step) => {
-          const state = progress[step.key];
-          const active = pathname === step.href || (step.key === "business" && pathname === "/onboarding");
-          return (
-            <Link
-              key={step.key}
-              href={step.href}
-              className={`nav-item nav-step${active ? " active" : ""}${state === "done" ? " done" : ""}`}
-              onClick={close}
-              aria-current={active ? "page" : undefined}
-            >
-              <Icon name={step.icon} size={18} />
-              <span>{step.label}</span>
-              {state === "done" ? (
-                <span className="nav-done" title="Done">
-                  <Icon name="check" size={14} strokeWidth={2.4} />
-                  <span className="sr-only">(done)</span>
-                </span>
-              ) : null}
-            </Link>
-          );
-        })}
-        <span className="nav-divider" aria-hidden="true" />
-        <NavLink href="/agent" label="Agent" icon="bot" active={pathname === "/agent"} close={close} />
         <NavLink href="/ads" label="Ads" icon="megaphone" active={pathname === "/ads"} close={close} />
-        <NavLink href="/pages" label="Landing pages" icon="layers" active={pathname === "/pages" || pathname.startsWith("/pages/")} close={close} />
         <NavLink href="/outreach" label="Outreach" icon="send" active={pathname === "/outreach"} close={close} />
-        <NavLink href="/content" label="Content" icon="pen" active={pathname === "/content"} close={close} />
-        <NavLink href="/brand" label="Brand kit" icon="type" active={pathname === "/brand"} close={close} />
-        <NavLink href="/publicity" label="Publicity" icon="fileText" active={pathname === "/publicity" || pathname.startsWith("/publicity/")} close={close} />
-        <NavLink href="/best-seller" label="Best-seller plan" icon="trophy" active={pathname === "/best-seller"} close={close} />
+        <NavLink href="/agent" label="Agent" icon="bot" active={pathname === "/agent"} close={close} />
+        <NavLink href="/your-business" label="Your business" icon="book" active={BUSINESS_PATHS.includes(pathname)} close={close} />
+        <button type="button" className={`nav-item nav-more${inMore && !moreOpen ? " active" : ""}`} aria-expanded={moreOpen} aria-controls="nav-more-list" onClick={() => setMoreOpen((open) => !open)}>
+          <Icon name="grid" size={18} />
+          <span>More</span>
+          <span className="nav-more-chevron" aria-hidden="true"><Icon name={moreOpen ? "chevronDown" : "chevronRight"} size={15} /></span>
+        </button>
+        {moreOpen ? (
+          <div className="nav-more-list" id="nav-more-list">
+            {MORE.map((item) => (
+              <NavLink key={item.href} href={item.href} label={item.label} icon={item.icon} active={within(pathname, item.href)} close={close} />
+            ))}
+          </div>
+        ) : null}
+        <span className="nav-divider" aria-hidden="true" />
         <NavLink href="/guide" label="Help" icon="help" active={pathname === "/guide" || pathname === "/planner"} close={close} />
       </nav>
       <div className="sidebar-foot">

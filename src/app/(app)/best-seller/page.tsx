@@ -5,17 +5,19 @@ import { BestSellerTool } from "@/components/growth/best-seller-tool";
 import { Icon } from "@/components/icon";
 import { PageHeader } from "@/components/primitives";
 import { getViewer } from "@/lib/data/viewer";
-import { integrationStatus } from "@/lib/env";
+import { integrationStatus, showExamples } from "@/lib/env";
 import { readiness } from "@/lib/growth/readiness";
 import { gatherGrowth, type GrowthData } from "@/lib/growth/gather";
 import { sampleGrowth } from "@/lib/growth/sample-growth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { NeedsBusiness } from "@/components/needs-business";
 
 export const metadata: Metadata = { title: "Best-seller plan" };
 
 export default async function BestSellerPage() {
   const viewer = await getViewer();
   const workspace = viewer.mode === "live" && !viewer.setupNeeded ? viewer.workspace : null;
+  if (viewer.mode === "live" && !viewer.setupNeeded && !workspace && !showExamples(true)) return <NeedsBusiness title="Best-seller plan" description="How to make yours the product buyers pick, from everything Merismos knows." />;
   const supabase = workspace ? await createSupabaseServerClient() : null;
   const data: GrowthData = workspace && supabase ? await gatherGrowth(workspace, supabase) : sampleGrowth();
   const ready = readiness(data);

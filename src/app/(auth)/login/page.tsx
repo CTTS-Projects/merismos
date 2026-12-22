@@ -6,8 +6,8 @@ import { supabaseConfig } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
-  const { next, error } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; mode?: string }> }) {
+  const { next, error, mode } = await searchParams;
   const configured = supabaseConfig() !== null;
 
   return (
@@ -20,7 +20,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <h1>Sign in to your workspace</h1>
               <p>Your marketing, in one calm place: what you sell, what customers say, how your ads are doing, and what to do next. Nothing changes without your OK.</p>
             </div>
-            <LoginForm next={next ?? "/"} initialError={error} />
+            <LoginForm next={next ?? "/"} initialError={error} startMode={mode === "signup" || mode === "reset" ? mode : "signin"} />
           </>
         ) : (
           <div className="auth-copy">

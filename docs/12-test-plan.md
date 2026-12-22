@@ -1,4 +1,4 @@
-# Testing Merismos, one piece at a time (15 December 2026)
+# Testing Merismos, one piece at a time (19 December 2026)
 
 We test together: **you on merismos.io, me on a local copy**. We take one test at a time, in order. Later tests rely on earlier ones.
 
@@ -93,10 +93,10 @@ Mark each one as you go: **Result: ☐ Pass ☐ Fix needed**.
 
 ### 1. The deploy
 
-*Needs: you say "push", so merismos.io has the 14 December work.*
+*Needs: nothing. merismos.io already has everything up to the 16 December work (brand kit, publicity, make one like this).*
 
 **You**
-1. Watch the deploy in Vercel until it says Ready.
+1. In Vercel, open the latest production deploy and check it says Ready.
 2. Open merismos.io/agent.
 3. Open merismos.io/api/cron/daily in a private window.
 
@@ -107,7 +107,7 @@ Mark each one as you go: **Result: ☐ Pass ☐ Fix needed**.
 **Pass when**
 - The deploy is Ready. A failed database update would have stopped it.
 - The Agent page opens with no "the database needs an update" notice.
-- The cron address answers "Unauthorized". Only Vercel's scheduler can run it.
+- The cron address answers `{"error":"Not allowed."}`. Only Vercel's scheduler can run it.
 
 Result: ☐ Pass ☐ Fix needed
 
@@ -123,7 +123,8 @@ Result: ☐ Pass ☐ Fix needed
 - Check the request is saved and that no one signed out can read the list.
 
 **Pass when**
-- One screen, nothing cut off or scrolling sideways on the phone.
+- On a laptop: one screen, footer included, with no scrolling.
+- On a phone: the email box and **Get early access** show without scrolling, and nothing scrolls sideways. The picture, the data note and the footer are a short scroll below.
 - "Get early access" thanks you, and the notification reaches your contact address.
 - All three legal pages open and name your company.
 
@@ -133,22 +134,28 @@ Result: ☐ Pass ☐ Fix needed
 
 **You**
 1. In Vercel, add a second email of yours to `ALLOWED_EMAILS` and redeploy.
-2. Create an account with it in a private window.
-3. Try to create one with an email that isn't on the list.
-4. Sign out with the button at the bottom of the menu, and sign back in with your main account.
-5. Press your business name at the top of the menu → **Add a business**. Type a test name → **Add business**.
-6. Switch back and forth between the two from the same place, on Home, Ads and Outreach.
-7. In the test business: **Business settings and people** → rename it, then invite your second email as an Editor.
-8. Open the invite email with the second account, press **Join**. Then, as the owner, make them an Owner, then an Editor again, then **Remove** them.
-9. **Remove this business** on the test business: type its name, confirm.
+2. Create an account with it in a private window. Type a different password in **Confirm password** first, then the same one. Press the eye in each box to see what you typed.
+3. Open the email from Merismos, press **Confirm email**, then **Confirm email** on the page it opens.
+4. Try to create one with an email that isn't on the list.
+5. Sign out, then **Forgot your password?** with the second email. Open the email, choose a new password, and sign in with it.
+6. Sign out with the button at the bottom of the menu, and sign back in with your main account.
+7. Press your business name at the top of the menu → **Add a business**. Type a test name → **Add business**.
+8. Switch back and forth between the two from the same place, on Home, Ads and Outreach.
+9. In the test business: **Business settings and people** → rename it, then invite your second email as an Editor.
+10. Open the invite email with the second account, press **Join**. Then, as the owner, make them an Owner, then an Editor again, then **Remove** them.
+11. **Remove this business** on the test business: type its name, confirm.
 
 **Me**
+- The sign-in emails: Supabase's signature check, links that can only open merismos.io, and each kind of email (confirm, reset, email change, code), by automated tests. Both forms and the emails checked by eye at phone and laptop widths.
 - Invites: a link used by the wrong email, an expired link, a cancelled link, an editor trying owner actions, and the last owner trying to leave. Each must be refused.
 - Make two people locally, one with two businesses. Try, as each, to read and change the other's facts, campaigns, connections and agent tasks, both through the app and straight against the database.
 - Switch business while a platform sign-in is open in another tab, and check the connection lands where Connect was pressed.
 
 **Pass when**
-- The listed email gets in and lands on Home. The other is refused.
+- Different passwords are caught before anything is sent.
+- The confirm and reset emails come from your `EMAIL_FROM` address with the Merismos logo and red button, not from Supabase.
+- Confirming lands on step 1 for a new business. The other email is refused.
+- The new password works, and the old one doesn't.
 - The second account starts empty, with none of your first account's data.
 - **Add business** opens step 1 for the new business, and it starts empty.
 - Switching shows each business's own data, and nothing typed in one shows up in the other.
@@ -165,14 +172,16 @@ Result: ☐ Pass ☐ Fix needed
 ### 4. Your business
 
 **You**
-1. Step 1: type your website, press **Read my website**. It takes about a minute.
+1. Step 1: type your website, press **Read my website**. It takes about a minute. Setup shows one step at a time with no menu: the bar at the top says **Step 1 of 6**.
 2. Read the profile. If something's wrong, fix it and press **Looks right, save it**.
+3. Press **Next: Customers** at the bottom. On the next steps you can also press **Skip this step**, or **Finish later** at the top for the full menu.
 
 **Me**
 - Read two websites (one small, one large), plus one business with no website through **No website? Answer a few questions**.
 - Check every quote against the page it came from.
 
 **Pass when**
+- Until step 1 is saved there's no way on except **Finish later**; after it, **Next: Customers** appears.
 - The profile describes your business correctly: what it sells, who buys it and how it's sold.
 - Every fact shows the page and the exact quote it came from.
 - Locally: every quote is really on its page, and the no-website path works.
@@ -280,19 +289,27 @@ Result: ☐ Pass ☐ Fix needed
 
 Result: ☐ Pass ☐ Fix needed
 
-### 11. Home
+### 11. Home and the menu
+
+*Landing pages, Content, Brand kit, Publicity and Best-seller plan are under **More** in the menu.*
 
 **You**
-1. Open Home.
-2. Hover the daily chart, and press **Show the numbers**.
-3. Look at it on a phone.
+1. Open Home. The menu shows Home, Ads, Outreach, Agent, Your business, More and Help. Press **More**.
+2. Open **Your business**: the six steps, each with Done or Not yet.
+3. On Home, Agent, Ads and Outreach, press **Show more** at the bottom.
+4. Hover the daily chart (under **Show more** on Home), and press **Show the numbers**.
+5. Look at Home on a phone.
+6. Optional: in Vercel, set `SHOW_EXAMPLES=true`, redeploy, and open Agent with a new account that hasn't done step 1. Set it back to `false`.
 
 **Me**
 - Check Home with nothing done, with half the steps done and with everything done, at phone and laptop widths.
+- Check setup mode: no menu until **Finish later** or the last step, back and next skip a step that doesn't apply, and **Finish later** is remembered for each business.
 
 **Pass when**
-- The red banner shows the next unfinished step.
-- Before ads are connected, the numbers are clearly labelled as examples.
+- The red banner shows the next unfinished step, and on Your business only that step's button is red.
+- **More** opens Landing pages, Content, Brand kit, Publicity and Best-seller plan.
+- Each page shows one main thing first. Its label says what **Show more** opens.
+- With `SHOW_EXAMPLES` off, a new account sees no made-up numbers anywhere: Home says the numbers come once ads are connected, and tools say to set up the business first. With it on, they show, clearly marked as examples.
 - The chart, tiles and table agree with each other.
 
 Result: ☐ Pass ☐ Fix needed
@@ -940,7 +957,7 @@ Result: ☐ Pass ☐ Fix needed
 ### 46. Brand kit
 
 **You**
-1. Open **Brand kit** (in the menu). Press **Read from my website**. Check the colours, fonts and logo it found, change anything that's wrong, and press **Save brand kit**.
+1. Open **Brand kit** (menu → **More**). Press **Read from my website**. Check the colours, fonts and logo it found, change anything that's wrong, and press **Save brand kit**.
 2. Press **Write it for me** under Tone of voice, edit it, and save.
 3. Try a text logo: **Use this** on one, save, then **Download as PNG**.
 4. Open **Ads → Video ads**: the colours start as your brand's. Open one of your live landing pages: your logo is at the top and the button is in your main colour.

@@ -10,6 +10,7 @@ import { CampaignList } from "./campaigns";
 import { ToolCard } from "./connect";
 import { EmailsStep } from "./emails";
 import { PeopleStep } from "./people";
+import { ShowMore } from "@/components/show-more";
 
 /**
  * The Outreach screen: connect Instantly (and Apollo if wanted), pick who to
@@ -49,6 +50,10 @@ export function OutreachTool(props: OutreachToolProps) {
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const [audience, setAudience] = useState("");
+  // With campaigns already running, the builder waits behind one button; a half-written draft opens it.
+  // One builder step open at a time: the first one not done yet.
+  const [openStep, setOpenStep] = useState<1 | 2 | 3>(!props.draft?.people.length ? 1 : !props.draft?.emails.length ? 2 : 3);
+  const [building, setBuilding] = useState(props.campaigns.length === 0 || Boolean(props.draft?.people.length || props.draft?.emails.length));
 
   // Keep what's being prepared, so a reload doesn't lose people (Apollo emails cost credits).
   const first = useRef(true);
@@ -110,15 +115,20 @@ export function OutreachTool(props: OutreachToolProps) {
 
   return (
     <>
-      <div className="tool-grid">
-        <ToolCard tool="instantly" state={instantly.state} live={live} mailboxes={instantly.mailboxes} error={instantly.error} />
-        <ToolCard tool="apollo" state={apollo.state} live={live} />
-        <ToolCard tool="calcom" state={calcom.state} live={live} />
-      </div>
+      <ToolCard tool="instantly" state={instantly.state} live={live} mailboxes={instantly.mailboxes} error={instantly.error} />
 
       {props.statsError ? <div className="inline-notice strong" role="alert"><Icon name="alert" size={15} /><span><strong>Couldn&rsquo;t get the latest numbers.</strong> {props.statsError}</span></div> : null}
       {campaigns.length ? <CampaignList campaigns={campaigns} live={live} aiReady={aiReady} /> : null}
 
+      {!building ? (
+        <section className="card outreach-start">
+          <div>
+            <h2>New campaign</h2>
+            <p>Three steps: who to email, what to say, then check and start. Nothing is sent until you start it.</p>
+          </div>
+          <button type="button" className="button button-primary" onClick={() => setBuilding(true)}><Icon name="plus" size={15} />Start a campaign</button>
+        </section>
+      ) : (
       <section className="card outreach-builder">
         <div className="card-header">
           <div>
@@ -133,8 +143,14 @@ export function OutreachTool(props: OutreachToolProps) {
           ) : null}
         </div>
 
-        <div className="builder-step">
-          <h3><span className="step-number">1</span>Who to email</h3>
+        <div className={`builder-step${openStep === 1 ? " is-open" : ""}`}>
+          <h3>
+            <button type="button" className="builder-step-toggle" aria-expanded={openStep === 1} onClick={() => setOpenStep(1)}>
+              <span className="step-number">1</span>Who to email
+              {openStep === 1 ? null : <small>{draft.people.length ? `${draft.people.length} ${draft.people.length === 1 ? "person" : "people"}` : "Not done yet"}</small>}
+            </button>
+          </h3>
+          <div hidden={openStep !== 1}>
           <PeopleStep
             live={live}
             apollo={apollo.state === "connected"}
@@ -149,10 +165,18 @@ export function OutreachTool(props: OutreachToolProps) {
             onRemove={(email) => setDraft({ ...draft, people: draft.people.filter((person) => person.email !== email) })}
             onClear={() => setDraft({ ...draft, people: [] })}
           />
+          {draft.people.length ? <button type="button" className="button builder-next" onClick={() => setOpenStep(2)}>Next: what to say<Icon name="arrowRight" size={15} /></button> : null}
+          </div>
         </div>
 
-        <div className="builder-step">
-          <h3><span className="step-number">2</span>What to say</h3>
+        <div className={`builder-step${openStep === 2 ? " is-open" : ""}`}>
+          <h3>
+            <button type="button" className="builder-step-toggle" aria-expanded={openStep === 2} onClick={() => setOpenStep(2)}>
+              <span className="step-number">2</span>What to say
+              {openStep === 2 ? null : <small>{draft.emails.length ? `${draft.emails.length} email${draft.emails.length === 1 ? "" : "s"} written` : "Not done yet"}</small>}
+            </button>
+          </h3>
+          <div hidden={openStep !== 2}>
           <EmailsStep
             live={live}
             aiReady={aiReady}
@@ -163,10 +187,18 @@ export function OutreachTool(props: OutreachToolProps) {
             onChange={(emails) => setDraft({ ...draft, emails })}
             onWritten={(written) => setDraft({ ...draft, emails: written.emails, facts: written.facts })}
           />
+          {draft.emails.length ? <button type="button" className="button builder-next" onClick={() => setOpenStep(3)}>Next: check and start<Icon name="arrowRight" size={15} /></button> : null}
+          </div>
         </div>
 
-        <div className="builder-step">
-          <h3><span className="step-number">3</span>Check and start</h3>
+        <div className={`builder-step${openStep === 3 ? " is-open" : ""}`}>
+          <h3>
+            <button type="button" className="builder-step-toggle" aria-expanded={openStep === 3} onClick={() => setOpenStep(3)}>
+              <span className="step-number">3</span>Check and start
+              {openStep === 3 ? null : <small>{"Mailboxes, sending times and your OK"}</small>}
+            </button>
+          </h3>
+          <div hidden={openStep !== 3}>
           <div className="step-body">
             {instantly.mailboxes.length ? (
               <fieldset className="filter-group">
@@ -254,10 +286,18 @@ export function OutreachTool(props: OutreachToolProps) {
             )}
             {result ? <p className={result.ok ? "form-success" : "form-error"} role={result.ok ? "status" : "alert"}>{result.ok ? <Icon name="check" size={14} /> : null}{result.text}</p> : null}
           </div>
+          </div>
         </div>
       </section>
+      )}
 
-      <DoNotEmail live={live} entries={settings.doNotEmail} onSaved={(entries) => setSettings({ ...settings, doNotEmail: entries })} />
+      <ShowMore hint={`${apollo.state === "connected" ? "Apollo" : "Connect Apollo"} to find people, ${calcom.state === "connected" ? "Cal.com" : "connect Cal.com"} for bookings, and your do-not-email list`}>
+        <div className="tool-grid">
+          <ToolCard tool="apollo" state={apollo.state} live={live} />
+          <ToolCard tool="calcom" state={calcom.state} live={live} />
+        </div>
+        <DoNotEmail live={live} entries={settings.doNotEmail} onSaved={(entries) => setSettings({ ...settings, doNotEmail: entries })} />
+      </ShowMore>
     </>
   );
 }

@@ -22,6 +22,7 @@ import { DB_UPDATE_NEEDED } from "@/lib/db-update";
 import { integrationStatus } from "@/lib/env";
 import { hubspotState, type HubSpotState } from "@/lib/sales/hubspot-auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { ShowMore } from "@/components/show-more";
 
 export const metadata: Metadata = { title: "Ads" };
 
@@ -134,7 +135,10 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
         <div className="inline-notice strong" role="alert"><Icon name="alert" size={15} /><span><strong>Couldn&rsquo;t load your ads.</strong> {state.message}</span></div>
       ) : null}
 
-      {check ? <Dashboard check={check} live={live} /> : null}
+      {check ? <Dashboard check={check} live={live} part="top" /> : null}
+
+      <ShowMore hint={[check ? "Daily chart, every campaign" : null, "write new ads, video ads", state.state === "ok" || state.state === "choose-account" || state.state === "error" ? "your connection" : null, hubspot ? "HubSpot" : null].filter(Boolean).join(", ").replace(/^./, (first) => first.toUpperCase())}>
+      {check ? <Dashboard check={check} live={live} part="more" /> : null}
 
       <Link href="/ads/video" className="card follow-link">
         <span><strong>Video ads</strong><small>Short videos with words on screen, and a voiceover if you like, from facts you approved. Ready for Reels, Stories, TikTok and the feed.</small></span>
@@ -174,6 +178,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
       ) : null}
 
       {hubspot ? <HubSpotCard state={hubspot} /> : null}
+      </ShowMore>
 
     </div>
   );
@@ -285,7 +290,8 @@ function ConnectCard({ platform, title, body, button, disabled = false }: { plat
   );
 }
 
-function Dashboard({ check, live }: { check: AdsCheck; live: boolean }) {
+/** "top": the four numbers and a decision per campaign. "more": the daily chart and the full table. */
+function Dashboard({ check, live, part }: { check: AdsCheck; live: boolean; part: "top" | "more" }) {
   const money = moneyFormatter(check.currency);
   const { summary, sales } = check;
   const platform: LiveAdPlatform = LIVE_PLATFORMS.find((item) => item === check.platform) ?? "meta";
@@ -295,6 +301,30 @@ function Dashboard({ check, live }: { check: AdsCheck; live: boolean }) {
   const costPerCustomer = sales && sales.wonDeals > 0 ? summary.spend / sales.wonDeals : null;
   const words = { one: result.one, many: result.many.toLowerCase() };
   const decisions = decideCampaigns(check.campaigns, money, words);
+  if (part === "more") {
+    return (
+      <>
+      {check.daily?.length ? (
+        <section className="card chart-card">
+          <header><h2>Spend and {result.many.toLowerCase()} per day</h2><p>Last {check.days} days</p></header>
+          <TrendChart points={check.daily} currency={check.currency} resultWord={result.many} />
+        </section>
+      ) : null}
+
+      <section className="card">
+        <div className="card-header"><div><h2>Campaigns</h2><p>Biggest spend first.</p></div></div>
+        <div className="table-scroll">
+          <table className="data-table campaign-table">
+            <thead><tr><th>Campaign</th><th>Status</th><th>Daily budget</th><th>Spent</th><th>{result.many}</th><th>Per {result.one}</th><th><span className="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+              {check.campaigns.map((campaign) => <CampaignRow key={campaign.id} campaign={campaign} money={money} live={live} platform={platform} />)}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      </>
+    );
+  }
   return (
     <>
       <div className="big-numbers four">
@@ -308,13 +338,6 @@ function Dashboard({ check, live }: { check: AdsCheck; live: boolean }) {
         )}
       </div>
       {check.salesNote ? <p className="muted">HubSpot: {check.salesNote}</p> : null}
-
-      {check.daily?.length ? (
-        <section className="card chart-card">
-          <header><h2>Spend and {result.many.toLowerCase()} per day</h2><p>Last {check.days} days</p></header>
-          <TrendChart points={check.daily} currency={check.currency} resultWord={result.many} />
-        </section>
-      ) : null}
 
       <section className="card">
         <div className="card-header">
@@ -332,17 +355,6 @@ function Dashboard({ check, live }: { check: AdsCheck; live: boolean }) {
         )}
       </section>
 
-      <section className="card">
-        <div className="card-header"><div><h2>Campaigns</h2><p>Biggest spend first.</p></div></div>
-        <div className="table-scroll">
-          <table className="data-table campaign-table">
-            <thead><tr><th>Campaign</th><th>Status</th><th>Daily budget</th><th>Spent</th><th>{result.many}</th><th>Per {result.one}</th><th><span className="sr-only">Actions</span></th></tr></thead>
-            <tbody>
-              {check.campaigns.map((campaign) => <CampaignRow key={campaign.id} campaign={campaign} money={money} live={live} platform={platform} />)}
-            </tbody>
-          </table>
-        </div>
-      </section>
     </>
   );
 }
