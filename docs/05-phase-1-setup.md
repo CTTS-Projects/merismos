@@ -52,7 +52,9 @@ Nobody needs to paste SQL into Supabase. To add a change, put a new numbered fil
 In **Authentication**:
 
 - **URL Configuration** → set *Site URL* to your Vercel address. Add `http://127.0.0.1:3000/**` and `https://<your-vercel-domain>/**` to *Redirect URLs*.
-- **Sign In / Providers → Email**: for a single-owner pilot you can switch **Confirm email** off. Otherwise Supabase's built-in mailer sends the confirmation link. It's heavily rate-limited until you add your own SMTP.
+- **Sign In / Providers → Email**: keep **Confirm email** on. Merismos sends the confirmation email itself (next point).
+- **Hooks → Add hook → Send Email hook**: type HTTPS, URL `https://www.merismos.io/api/auth/email-hook`, then **Generate secret** and put it in Vercel as `SEND_EMAIL_HOOK_SECRET`. From then on every sign-in email (confirm your email, reset your password) is a Merismos email sent through Resend from `EMAIL_FROM`, and Supabase's own mailer isn't used. The link opens `/auth/confirm`, which asks for one click, so email scanners that open links can't use it up.
+- **Rate Limits**: check *Rate limit for sending emails* is at least 30 an hour.
 - After creating your own account, switch **Allow new users to sign up** off, or keep `ALLOWED_EMAILS` set.
 
 ## How the analysis works

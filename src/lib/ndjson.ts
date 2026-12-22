@@ -59,7 +59,11 @@ export async function* postForEvents<T>(url: string, payload: unknown): AsyncGen
 export async function runStream<T>(url: string, payload: unknown, onProgress: (message: string) => void): Promise<T> {
   for await (const event of postForEvents<T>(url, payload)) {
     if (event.type === "progress") onProgress(event.message);
-    else if (event.type === "result") return event.result;
+    else if (event.type === "result") {
+      // Lets the page around it (the setup steps) catch up: a finished run can tick a step off.
+      if (typeof window !== "undefined") window.dispatchEvent(new Event("merismos:run-complete"));
+      return event.result;
+    }
     else throw new Error(event.message);
   }
   throw new Error("The run stopped before it finished. Try again.");

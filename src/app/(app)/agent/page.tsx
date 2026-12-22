@@ -11,6 +11,8 @@ import { connectionSummaries } from "@/lib/data/connections";
 import { getViewer } from "@/lib/data/viewer";
 import { DB_UPDATE_NEEDED } from "@/lib/db-update";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { NeedsBusiness } from "@/components/needs-business";
+import { showExamples } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Agent" };
 
@@ -19,6 +21,7 @@ const AD_PLATFORMS = ["meta", "google", "tiktok", "x", "linkedin", "microsoft"] 
 export default async function AgentPage() {
   const viewer = await getViewer();
   const workspace = viewer.mode === "live" ? viewer.workspace : null;
+  if (viewer.mode === "live" && !workspace && !showExamples(true)) return <NeedsBusiness title="Agent" description="It reads your replies and watches your ads every morning and afternoon, and asks you before anything it isn't allowed to do on its own." />;
   const supabase = workspace ? await createSupabaseServerClient() : null;
   let props: AgentPanelProps;
   let setupNeeded = false;

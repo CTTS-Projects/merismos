@@ -19,7 +19,7 @@ Approvals take days to weeks and need no code, so start them now. Facts were che
 | **Privacy policy and terms pages** | Google brand verification and Meta's app settings refuse to proceed without them. | Built: `/privacy`, `/terms` and `/data-deletion`. Set `COMPANY_LEGAL_NAME` and `CONTACT_EMAIL` so they show your details. |
 | **Your domain verified with Google** | Google brand verification only accepts domains you've proven you own. | [search.google.com/search-console](https://search.google.com/search-console) → Add property → follow the DNS steps. |
 | **`CONNECTOR_ENCRYPTION_KEY`** | Login tokens from ad platforms are encrypted before they're stored. | Already in your `.env.local`. Copy the same value into Vercel; a different value means everyone reconnects. |
-| **Supabase sign-in addresses** | Sign-up confirmation emails must link to the live address, not localhost. | Supabase → Authentication → URL Configuration: **Site URL** = your live address; **Redirect URLs** → add `https://merismos.io/auth/callback`. |
+| **Supabase sign-in addresses** | Sign-up confirmation emails must link to the live address, not localhost. | Supabase → Authentication → URL Configuration: **Site URL** = your live address; **Redirect URLs** → add `https://merismos.io/**` and `https://www.merismos.io/**`. Then Authentication → Hooks → **Send Email hook** to `https://www.merismos.io/api/auth/email-hook`, with its secret in `SEND_EMAIL_HOOK_SECRET`. |
 
 **Redirect URLs**: register these exactly wherever a platform asks for them. Replace `<platform>` with `google`, `meta`, `linkedin`, `tiktok`, `x`, `microsoft` or `hubspot`.
 

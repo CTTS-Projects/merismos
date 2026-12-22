@@ -7,7 +7,7 @@ import { getKnowledge } from "@/lib/data/knowledge";
 import { getSettings, loadOutreach } from "@/lib/data/outreach";
 import { getViewer } from "@/lib/data/viewer";
 import { DB_UPDATE_NEEDED } from "@/lib/db-update";
-import { integrationStatus } from "@/lib/env";
+import { integrationStatus, showExamples } from "@/lib/env";
 import { refreshRepliesIfStale } from "@/lib/agent/run";
 import { outreachConnections, recentStats } from "@/lib/outreach/connection";
 import { hasVersionB } from "@/lib/outreach/checks";
@@ -16,6 +16,7 @@ import { hubspotState } from "@/lib/sales/hubspot-auth";
 import { SAMPLE_MAILBOXES, SAMPLE_SETTINGS, sampleCampaigns, sampleDraft } from "@/lib/outreach/samples";
 import type { CampaignStatus } from "@/lib/outreach/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { NeedsBusiness } from "@/components/needs-business";
 
 export const metadata: Metadata = { title: "Outreach" };
 
@@ -25,6 +26,7 @@ const FROM_INSTANTLY: Record<number, CampaignStatus> = { 1: "sending", 2: "pause
 export default async function OutreachPage() {
   const viewer = await getViewer();
   const workspace = viewer.mode === "live" ? viewer.workspace : null;
+  if (viewer.mode === "live" && !workspace && !showExamples(true)) return <NeedsBusiness title="Outreach" description="Email the people most likely to buy, from your own mailboxes. Nothing is sent until you say yes." />;
   const aiReady = integrationStatus().ai;
   let props: OutreachToolProps;
   let setupNeeded = false;

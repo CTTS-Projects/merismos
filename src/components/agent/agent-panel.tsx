@@ -7,6 +7,7 @@ import { approveTask, dismissTask, setAgentOn, setAgentRule } from "@/app/action
 import { Icon } from "@/components/icon";
 import { CAPS, modeLabel, RULE_IDS, RULES, type AdChange, type Mode, type RuleGroup, type RuleId, type Rules, type RunSummary } from "@/lib/agent/rules";
 import type { AgentTask } from "@/lib/data/agent";
+import { ShowMore } from "@/components/show-more";
 
 /**
  * The Agent page: whether it's on, what's waiting for a yes, what it will do
@@ -91,7 +92,7 @@ export function AgentPanel(props: AgentPanelProps) {
             <strong>{enabled ? (lastRun ? `Last ran ${ago(lastRun.at)}` : "Hasn't run yet") : "The agent is stopped"}</strong>
             <p className="muted" suppressHydrationWarning>
               {enabled
-                ? `${lastRun ? `${lastRun.done.length} done on its own, ${lastRun.waiting} waiting for you. ` : ""}Runs at about 08:00 and 15:00 UTC. Replies are also read when you open this page or Outreach.`
+                ? `${lastRun ? `${lastRun.done.length} done on its own, ${lastRun.waiting} waiting for you. ` : ""}It runs every morning and afternoon.`
                 : "It won't read replies, send anything or change your ads until you turn it on. Campaigns keep sending in Instantly; pause them on Outreach if you want everything to stop."}
             </p>
             {lastRun?.problems.length ? <p className="form-error agent-problems">{lastRun.problems.slice(0, 3).join(" · ")}</p> : null}
@@ -129,6 +130,7 @@ export function AgentPanel(props: AgentPanelProps) {
         )}
       </section>
 
+      <ShowMore hint={`${props.upcoming.length ? "Coming up, w" : "W"}hat it may do on its own, and what it did lately`}>
       {props.upcoming.length ? (
         <section className="card">
           <div className="card-header">
@@ -169,6 +171,7 @@ export function AgentPanel(props: AgentPanelProps) {
           <p className="muted">Nothing yet.</p>
         )}
       </section>
+      </ShowMore>
     </>
   );
 }

@@ -96,3 +96,13 @@ export function isEmailAllowed(email: string): boolean {
   const list = allowedEmails();
   return list === null || list.includes(email.trim().toLowerCase());
 }
+
+/**
+ * Made-up example numbers where a signed-in account has nothing of its own
+ * yet: on with SHOW_EXAMPLES=true, off otherwise. The example app with no
+ * database always shows them, since it has nothing else to show.
+ */
+export function showExamples(live: boolean): boolean {
+  if (!live) return true;
+  return /^(1|true|yes|on)$/i.test(value("SHOW_EXAMPLES") ?? "");
+}

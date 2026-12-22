@@ -5,8 +5,9 @@ import { PageHeader } from "@/components/primitives";
 import { PALETTES, emptyKit, type BrandKit } from "@/lib/brand/rules";
 import { brandKitOrEmpty } from "@/lib/brand/store";
 import { getViewer } from "@/lib/data/viewer";
-import { integrationStatus } from "@/lib/env";
+import { integrationStatus, showExamples } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { NeedsBusiness } from "@/components/needs-business";
 
 export const metadata: Metadata = { title: "Brand kit" };
 
@@ -22,6 +23,7 @@ function exampleKit(): BrandKit {
 export default async function BrandPage() {
   const viewer = await getViewer();
   const workspace = viewer.mode === "live" ? viewer.workspace : null;
+  if (viewer.mode === "live" && !workspace && !showExamples(true)) return <NeedsBusiness title="Brand kit" description="Your colours, fonts, logo and tone of voice, in one place." />;
   const supabase = workspace ? await createSupabaseServerClient() : null;
   const kit = workspace && supabase ? await brandKitOrEmpty(supabase, workspace.id) : exampleKit();
   return (

@@ -5,17 +5,19 @@ import { VisibilityTool } from "@/components/research/visibility-tool";
 import { getKnowledge } from "@/lib/data/knowledge";
 import { getInputs, latestRun } from "@/lib/data/research-store";
 import { getViewer } from "@/lib/data/viewer";
-import { integrationStatus } from "@/lib/env";
+import { integrationStatus, showExamples } from "@/lib/env";
 import type { AiFixesResult } from "@/lib/research/ai-fixes-rules";
 import { buildLlmsTxt } from "@/lib/research/llms-txt";
 import { SAMPLE_QUESTIONS } from "@/lib/research/samples";
 import type { CompetitorResearch, VisibilityResult } from "@/lib/research/types";
+import { NeedsBusiness } from "@/components/needs-business";
 
 export const metadata: Metadata = { title: "AI search" };
 
 export default async function VisibilityPage() {
   const viewer = await getViewer();
   const workspace = viewer.mode === "live" ? viewer.workspace : null;
+  if (viewer.mode === "live" && !workspace && !showExamples(true)) return <NeedsBusiness title="AI search" description="Ask AI assistants the questions your buyers ask, and see whether they mention you." />;
   const integrations = integrationStatus();
 
   const [run, questions, knowledge, competitors, fixes] = workspace

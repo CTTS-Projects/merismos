@@ -5,17 +5,19 @@ import { PublicityTool, type MediaKitState } from "@/components/publicity/public
 import { getBrandKit } from "@/lib/brand/store";
 import { latestRun } from "@/lib/data/research-store";
 import { getViewer } from "@/lib/data/viewer";
-import { integrationStatus } from "@/lib/env";
+import { integrationStatus, showExamples } from "@/lib/env";
 import { EMPTY_MEDIA_KIT, type MediaKitContent, type MediaListResult, type PressReleaseResult } from "@/lib/publicity/rules";
 import { sampleMediaList, samplePressRelease } from "@/lib/publicity/samples";
 import { twinContext } from "@/lib/research/route-context";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { NeedsBusiness } from "@/components/needs-business";
 
 export const metadata: Metadata = { title: "Publicity" };
 
 export default async function PublicityPage() {
   const viewer = await getViewer();
   const workspace = viewer.mode === "live" ? viewer.workspace : null;
+  if (viewer.mode === "live" && !workspace && !showExamples(true)) return <NeedsBusiness title="Publicity" description="A press release from your news, journalists who cover your market, and a media kit page." />;
   const aiReady = integrationStatus().ai;
 
   if (!workspace) {

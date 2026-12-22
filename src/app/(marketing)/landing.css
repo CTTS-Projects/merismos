@@ -21,13 +21,14 @@
 
 /* Hero --------------------------------------------------------------------- */
 
-.lp-main { align-items: center; display: flex; flex: 1; padding: 24px 0 48px; }
+/* Short laptop screens: the headline and spacing shrink with the screen height so it stays one screen. */
+.lp-main { align-items: center; display: flex; flex: 1; padding: clamp(8px, 3svh, 24px) 0 clamp(16px, 5svh, 48px); }
 .lp-hero { align-items: center; display: grid; gap: 72px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
 
-.lp-hero h1 { font-size: clamp(46px, 6.2vw, 92px); font-weight: var(--display-weight); letter-spacing: -0.05em; line-height: 0.96; margin: 0; text-wrap: balance; }
+.lp-hero h1 { font-size: clamp(46px, min(6.2vw, 10svh), 92px); font-weight: var(--display-weight); letter-spacing: -0.05em; line-height: 0.96; margin: 0; text-wrap: balance; }
 .lp-hero h1 em { color: var(--accent); display: block; font-style: normal; white-space: nowrap; }
-.lp-lead { color: var(--ink-2); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; margin: 28px 0 0; max-width: 540px; }
-.lp-cta { margin-top: 36px; max-width: 520px; }
+.lp-lead { color: var(--ink-2); font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; margin: clamp(18px, 3.5svh, 28px) 0 0; max-width: 540px; }
+.lp-cta { margin-top: clamp(24px, 4.5svh, 36px); max-width: 520px; }
 
 .lp-button {
   align-items: center;
@@ -74,7 +75,8 @@
 
 /* The mark, drawn from squares --------------------------------------------- */
 
-.lp-mark-stage { aspect-ratio: 1; justify-self: center; max-width: 500px; position: relative; width: 100%; }
+/* On short laptop screens the mark shrinks so the page still fits one screen. */
+.lp-mark-stage { aspect-ratio: 1; justify-self: center; max-width: clamp(260px, calc(100svh - 300px), 500px); position: relative; width: 100%; }
 .lp-mark-svg { display: block; height: 100%; overflow: visible; width: 100%; }
 .lp-cells rect { animation: lp-cell-in 0.55s var(--ease) both; transform-box: fill-box; transform-origin: center; }
 .lp-cells-body rect { fill: var(--ink); }
@@ -120,8 +122,10 @@
   .lp-wrap { padding: 0 16px; }
   .lp-nav { height: 64px; }
   .lp-main { padding: 8px 0 32px; }
+  .lp-hero { gap: 32px; }
   .lp-hero h1 { font-size: clamp(40px, 12vw, 54px); }
-  .lp-mark-stage { max-width: 250px; }
+  /* On a phone the way in comes first, so the email box and button show without scrolling. */
+  .lp-mark-stage { grid-row: 2; max-width: 240px; }
   .lp-hero h1 em { white-space: normal; }
   .lp-form-row { flex-direction: column; gap: 8px; }
   .lp-form-row input { border-radius: var(--radius); border-right: 1px solid var(--line-strong); flex: none; }
