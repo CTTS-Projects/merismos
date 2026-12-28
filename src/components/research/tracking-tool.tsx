@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { EmptyState, StatusPill } from "@/components/primitives";
@@ -40,7 +41,7 @@ export function TrackingTool({ initial, defaultUrl }: { initial: TrackingResult 
           </div>
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <div className="tool-actions">
-            <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Checking…" : "Check my website"}{busy ? null : <Icon name="arrowRight" size={16} />}</button>
+            <ActionButton className="button button-primary" type="submit" busy={busy} busyLabel="Checking…">Check my website <Icon name="arrowRight" size={16} /></ActionButton>
             <span className="muted">Takes about 30 seconds.</span>
           </div>
           {busy ? <Progress message="Looking at your pages" /> : null}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { saveMediaKit, setMediaKitPublished } from "@/app/actions/publicity";
@@ -106,10 +107,9 @@ export function PublicityTool({ initialRelease, initialList, kit, defaults, appr
           </div>
           {releaseError ? <p className="form-error" role="alert">{releaseError}</p> : null}
           <div className="tool-actions">
-            <button className="button button-primary" type="button" onClick={() => void writeRelease()} disabled={writing}>
-              {writing ? "Writing…" : release?.mode === "live" ? "Write it again" : "Write the press release"}
-              {writing ? null : <Icon name="arrowRight" size={16} />}
-            </button>
+            <ActionButton className="button button-primary" onClick={() => void writeRelease()} busy={writing} busyLabel="Writing press release…">
+              {release?.mode === "live" ? "Write it again" : "Write the press release"} <Icon name="arrowRight" size={16} />
+            </ActionButton>
             <span className="muted">{live && aiReady ? "About 20 seconds, 1–3 cents." : "You'll see an example until you sign in and add your AI key."}</span>
           </div>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import { useActionState, useState } from "react";
 import { requestPasswordReset, resendConfirmation, signIn, signUp, type AuthState } from "@/app/actions/auth";
 import { Icon } from "@/components/icon";
@@ -115,16 +116,15 @@ export function LoginForm({ next, initialError, invite, defaultEmail, startMode 
       {canResend && resendNote?.error ? <p className="form-error" role="alert">{resendNote.error}</p> : null}
 
       {canResend ? (
-        <button className="button auth-submit" type="submit" formAction={resendAction} formNoValidate data-resend="" disabled={pending}>
-          {resending ? "Sending…" : "Send the link again"}
-        </button>
+        <ActionButton className="button auth-submit" type="submit" formAction={resendAction} formNoValidate data-resend="" disabled={pending} busy={resending} busyLabel="Sending…">
+          Send the link again
+        </ActionButton>
       ) : null}
 
       {sentTo ? null : (
-        <button className="button button-primary auth-submit" type="submit" disabled={pending}>
-          {pending && !resending ? "Working…" : submitLabel}
-          {pending ? null : <Icon name="arrowRight" size={16} />}
-        </button>
+        <ActionButton className="button button-primary auth-submit" type="submit" disabled={pending} busy={pending && !resending} busyLabel={mode === "reset" ? "Sending reset link…" : signingUp ? "Creating account…" : "Signing in…"}>
+          {submitLabel}<Icon name="arrowRight" size={16} />
+        </ActionButton>
       )}
 
       {mode === "reset" ? (

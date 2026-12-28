@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -101,13 +102,13 @@ export function AgentPanel(props: AgentPanelProps) {
         <div className="agent-status-actions">
           {enabled ? (
             <>
-              <button type="button" className="button button-primary" onClick={() => void runNow()} disabled={running || pending}>
-                <Icon name="refresh" size={15} />{running ? "Running… (up to a minute)" : "Run now"}
-              </button>
-              <button type="button" className="button" onClick={() => turn(false)} disabled={running || pending}><Icon name="pause" size={15} />Stop the agent</button>
+              <ActionButton className="button button-primary" onClick={() => void runNow()} busy={running} busyLabel="Running… (up to a minute)" disabled={pending}>
+                <Icon name="refresh" size={15} />Run now
+              </ActionButton>
+              <ActionButton className="button" onClick={() => turn(false)} busy={pending} busyLabel="Stopping…" disabled={running}><Icon name="pause" size={15} />Stop the agent</ActionButton>
             </>
           ) : (
-            <button type="button" className="button button-primary" onClick={() => turn(true)} disabled={pending}><Icon name="play" size={15} />Turn it on</button>
+            <ActionButton className="button button-primary" onClick={() => turn(true)} busy={pending} busyLabel="Turning on…"><Icon name="play" size={15} />Turn it on</ActionButton>
           )}
         </div>
         {notice ? <p className={notice.ok ? "form-success" : "form-error"} role={notice.ok ? "status" : "alert"}>{notice.text}</p> : null}

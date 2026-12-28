@@ -25,7 +25,7 @@ export function Landing({ signupOpen, company, contactEmail }: Props) {
         {/* Google's app review checks that the home page says why Merismos asks for ad account access. */}
         <div className="lp-data lp-wrap">
           <p>
-            When you connect Google Ads, Meta, TikTok or X, Merismos reads your campaign results to show what’s working and suggest changes. It only changes a campaign after you press Yes. <Link href="/privacy">How we use your data</Link>
+            When you connect Google Ads, Meta, TikTok, X, LinkedIn or Microsoft Ads, Merismos reads your campaign results to show what’s working and suggest changes. It only changes a campaign after you press Yes. <Link href="/privacy">How we use your data</Link>
           </p>
         </div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { EmptyState, StatusPill } from "@/components/primitives";
@@ -42,10 +43,10 @@ export function ReportsTool({ initial, destinations }: { initial: WeeklyReport |
         <div className="tool-body">
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <div className="tool-actions">
-            <button className="button button-primary" type="button" onClick={() => void build(false)} disabled={busy !== null}>{busy === "build" ? "Writing…" : "Write this week’s summary"}</button>
-            <button className="button" type="button" onClick={() => void build(true)} disabled={busy !== null || destinations === 0} title={destinations ? undefined : "Choose where to send it below first"}>
-              <Icon name="send" size={15} />{busy === "send" ? "Sending…" : destinations <= 1 ? "Write it and send it" : `Write it and send to all ${destinations} places`}
-            </button>
+            <ActionButton className="button button-primary" onClick={() => void build(false)} busy={busy === "build"} busyLabel="Writing…" disabled={busy === "send"}>Write this week’s summary</ActionButton>
+            <ActionButton className="button" onClick={() => void build(true)} busy={busy === "send"} busyLabel="Writing and sending…" disabled={busy === "build" || destinations === 0} title={destinations ? undefined : "Choose where to send it below first"}>
+              <Icon name="send" size={15} />{destinations <= 1 ? "Write it and send it" : `Write it and send to all ${destinations} places`}
+            </ActionButton>
             {destinations === 0 ? <span className="muted">Choose where to send it below: email, Slack, Teams or Google Chat.</span> : null}
           </div>
         </div>

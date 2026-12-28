@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import { useRef, useState } from "react";
 import { Icon } from "@/components/icon";
 import { EmptyState } from "@/components/primitives";
@@ -92,10 +93,9 @@ export function CustomerResearchTool({ initial, live }: { initial: CustomerResea
           </label>
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <div className="tool-actions">
-            <button className="button button-primary" type="button" onClick={() => void run()} disabled={progress !== null}>
-              {progress ? "Working…" : "Find what customers say"}
-              {progress ? null : <Icon name="arrowRight" size={16} />}
-            </button>
+            <ActionButton className="button button-primary" onClick={() => void run()} busy={progress !== null} busyLabel="Reading customer feedback…">
+              Find what customers say <Icon name="arrowRight" size={16} />
+            </ActionButton>
             <span className="muted">{live ? "Takes 1–3 minutes. Costs about $0.05–0.50." : "You'll see an example until your AI key is added."}</span>
           </div>
           {progress ? <Progress message={progress} /> : null}

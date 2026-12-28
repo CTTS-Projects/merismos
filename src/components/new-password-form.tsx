@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import { useActionState, useState } from "react";
 import { updatePassword, type AuthState } from "@/app/actions/auth";
 import { Icon } from "@/components/icon";
@@ -26,10 +27,9 @@ export function NewPasswordForm() {
       <PasswordField label="Confirm password" name="confirm" autoComplete="new-password" placeholder="Type it again" value={confirm} onChange={(value) => { setConfirm(value); if (value === password) setMismatch(false); }} invalid={mismatch} describedBy={mismatch ? "new-password-mismatch" : undefined} />
       {mismatch ? <p className="form-error" id="new-password-mismatch" role="alert">The two passwords don&rsquo;t match.</p> : null}
       {state.error && !mismatch ? <p className="form-error" role="alert">{state.error}</p> : null}
-      <button className="button button-primary auth-submit" type="submit" disabled={pending}>
-        {pending ? "Saving…" : "Save new password"}
-        {pending ? null : <Icon name="arrowRight" size={16} />}
-      </button>
+      <ActionButton className="button button-primary auth-submit" type="submit" busy={pending} busyLabel="Saving…">
+        Save new password <Icon name="arrowRight" size={16} />
+      </ActionButton>
     </form>
   );
 }

@@ -1,13 +1,14 @@
-# Testing Merismos, one piece at a time (19 December 2026)
+# Testing Merismos for launch
 
-We test together: **you on merismos.io, me on a local copy**. We take one test at a time, in order. Later tests rely on earlier ones.
+Run the remaining checks in batches. Use the numbered cases below when something fails or when a provider needs a more detailed check.
 
-## How each test works
+## Remaining live checks
 
-1. I say which test we're on.
-2. You do the **You** steps on merismos.io. At the same time I do the **Me** steps locally.
-3. You tell me what you saw: "pass", or what went wrong. A screenshot helps. I tell you what I saw.
-4. If either of us finds a problem, I fix it and we run that test again before moving on. Fixes only reach merismos.io when you say "push".
+1. **Core workspace.** Finish fact approval and reload, then run Customers, Competitors, AI search and Website check in one session (5–9). Confirm an email report arrives, check Home on phone and laptop, and try Search for “business facts” (10–11).
+2. **Live accounts and controls.** For each ads provider included in the launch, connect a test account, confirm its numbers, and test one reversible change with approval (12–20, 44). For Outreach, use an inbox and recipients you control. Check draft, send, reply, unsubscribe and the Agent stop control (21–33). Confirm scheduled jobs from their normal runs or deployment logs.
+3. **Other launch features.** Check the tools included in the release together (34–47). For publishing and automation, use a test landing page and an address you control. Record unavailable integrations as pending or outside the release scope.
+
+Before releasing, check that the build and automated suite pass, then confirm the live account flows included in the release. A signed-out endpoint check verifies access control, while real delivery, account data and scheduled runs need their own checks. Fixes go live after deployment approval.
 
 Mark each one as you go: **Result: ☐ Pass ☐ Fix needed**.
 
@@ -133,15 +134,15 @@ Result: ☐ Pass ☐ Fix needed
 ### 3. Accounts and businesses
 
 **You**
-1. In Vercel, add a second email of yours to `ALLOWED_EMAILS` and redeploy.
+1. In Vercel, add a second email of yours to `ALLOWED_EMAILS` and redeploy (Deployments → newest → ⋯ → **Redeploy**).
 2. Create an account with it in a private window. Type a different password in **Confirm password** first, then the same one. Press the eye in each box to see what you typed.
 3. Open the email from Merismos, press **Confirm email**, then **Confirm email** on the page it opens.
 4. Try to create one with an email that isn't on the list.
-5. Sign out, then **Forgot your password?** with the second email. Open the email, choose a new password, and sign in with it.
-6. Sign out with the button at the bottom of the menu, and sign back in with your main account.
+5. Press **Finish later**, then **Sign out** at the bottom of the menu. Press **Forgot your password?** with the second email. Open the email, choose a new password, and sign in with it. Sign out and try the old password.
+6. Sign back in with your main account.
 7. Press your business name at the top of the menu → **Add a business**. Type a test name → **Add business**.
-8. Switch back and forth between the two from the same place, on Home, Ads and Outreach.
-9. In the test business: **Business settings and people** → rename it, then invite your second email as an Editor.
+8. Press **Finish later**, then switch back and forth between the two from your business name at the top of the menu, on Home, Ads and Outreach.
+9. In the test business: menu → **Your business** → **Business settings and people** → rename it, then invite your second email as an Editor.
 10. Open the invite email with the second account, press **Join**. Then, as the owner, make them an Owner, then an Editor again, then **Remove** them.
 11. **Remove this business** on the test business: type its name, confirm.
 
@@ -154,7 +155,7 @@ Result: ☐ Pass ☐ Fix needed
 **Pass when**
 - Different passwords are caught before anything is sent.
 - The confirm and reset emails come from your `EMAIL_FROM` address with the Merismos logo and red button, not from Supabase.
-- Confirming lands on step 1 for a new business. The other email is refused.
+- Confirming opens **Step 1 of 6 · Business profile**, with no menu. The other email is refused.
 - The new password works, and the old one doesn't.
 - The second account starts empty, with none of your first account's data.
 - **Add business** opens step 1 for the new business, and it starts empty.
@@ -163,7 +164,7 @@ Result: ☐ Pass ☐ Fix needed
 - Removing the test business takes you back to your main business, and it's gone from the list.
 - Locally, every attempt to see or change someone else's business is refused.
 
-Result: ☐ Pass ☐ Fix needed
+Live result: Pass, confirmed 27 December 2026.
 
 ---
 
@@ -173,7 +174,7 @@ Result: ☐ Pass ☐ Fix needed
 
 **You**
 1. Step 1: type your website, press **Read my website**. It takes about a minute. Setup shows one step at a time with no menu: the bar at the top says **Step 1 of 6**.
-2. Read the profile. If something's wrong, fix it and press **Looks right, save it**.
+2. Read the profile. Open **More detail** and follow a source link to check a fact. If the profile is right, press **Looks right, save it**. If it needs another pass, press **Start again** and try a page that better describes the offer, or use **Answer a few questions**.
 3. Press **Next: Customers** at the bottom. On the next steps you can also press **Skip this step**, or **Finish later** at the top for the full menu.
 
 **Me**
@@ -186,15 +187,16 @@ Result: ☐ Pass ☐ Fix needed
 - Every fact shows the page and the exact quote it came from.
 - Locally: every quote is really on its page, and the no-website path works.
 
-Result: ☐ Pass ☐ Fix needed
+Live result: Pass, confirmed by the tester. Local live-AI verification was blocked by the configured xAI key.
 
 ### 5. Approving facts
 
 *Needs: 4.*
 
 **You**
-1. **Your business**: approve 5 to 10 facts that are true. Mark one as **Not true**.
-2. Reload the page.
+1. In **Your business → Business profile**, find **Facts we can use in your marketing**. Press **True** beside any correct facts still marked **Needs your OK**. Facts verified against your site may already be marked **Approved**.
+2. If a fact is inaccurate, press **Not true**. If all the facts are correct, try this in a test business or use **Undo** after the check and press **True** to restore it.
+3. Reload the page and check that your approval and rejection stayed in place.
 
 **Me**
 - Write an email, an ad and a plan with one fact left unapproved. Check that fact is never stated, or is flagged.
@@ -203,7 +205,7 @@ Result: ☐ Pass ☐ Fix needed
 - Approved facts stay approved after the reload. "Not true" is gone from what can be used.
 - Locally, nothing unapproved is stated without a flag.
 
-Result: ☐ Pass ☐ Fix needed
+Local result: With a simulated AI response, the email and ad flagged a planted unapproved claim and the Best-seller plan dropped its unsupported proof item. Live approval and reload check pending.
 
 ### 6. Customers
 

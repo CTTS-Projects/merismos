@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { hasVersionB, MAX_EMAILS, unknownPlaceholders } from "@/lib/outreach/checks";
@@ -63,9 +64,9 @@ export function EmailsStep({ live, aiReady, emails, facts, signOff, audience, on
           <span>Anything to focus on <em>(optional)</em></span>
           <input value={focus} maxLength={200} placeholder="e.g. our free 14-day trial" onChange={(event) => setFocus(event.target.value)} />
         </label>
-        <button type="button" className="button" onClick={() => void write()} disabled={working}>
-          <Icon name="pen" size={15} />{working ? "Writing…" : emails.length ? "Write them again" : "Write my emails"}
-        </button>
+        <ActionButton className="button" onClick={() => void write()} busy={working} busyLabel="Writing emails…" disabled={writingB}>
+          <Icon name="pen" size={15} />{emails.length ? "Write them again" : "Write my emails"}
+        </ActionButton>
       </div>
       <p className="muted">{!live ? "Example emails. Sign in to have yours written from your approved facts." : aiReady ? "Takes about 20 seconds and costs about 1 cent. Uses only your approved facts and your customers' own words." : "You'll see example emails until your AI key is added."}</p>
       {error ? <p className="form-error" role="alert">{error}</p> : null}

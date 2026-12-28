@@ -1,4 +1,5 @@
 import * as z from "zod/v4";
+import { unapprovedClaims } from "@/lib/ads/draft-check";
 import { generate, type Usage } from "@/lib/ai";
 import { evidence, type PlanInputs } from "./readiness.ts";
 import type { BestSellerPlan } from "./types";
@@ -16,7 +17,7 @@ const PlanSchema = z.object({
   promise: z.object({ line: z.string().describe("One sentence a buyer would repeat, under 15 words"), why: z.string() }),
   bestCustomers: z.object({ who: z.string(), why: z.string().describe("Cite the evidence") }),
   offer: z.array(z.object({ idea: z.string(), why: z.string() })).describe("Three ideas to test that make the offer easier to say yes to"),
-  proof: z.array(z.object({ what: z.string(), source: z.string().describe("Which approved fact or customer quote it comes from") })).describe("Three to five pieces of proof to show, only from approved facts or customer words"),
+  proof: z.array(z.object({ what: z.string(), source: z.string().describe("The exact text of an approved fact or customer quote, copied from the evidence") })).describe("Up to five pieces of proof to show. Return an empty list if none are supported."),
   objections: z.array(z.object({ objection: z.string(), answer: z.string() })).describe("Three to five, from customer complaints where possible"),
   channels: z.array(z.object({ channel: z.string(), why: z.string().describe("Cite ad results, AI search or trends"), nextStep: z.string() })).describe("Three channels, best first"),
   pricing: z.array(z.object({ idea: z.string(), why: z.string() })).describe("Two or three pricing or packaging ideas to test"),
@@ -28,13 +29,15 @@ const SYSTEM = `You are a plain-spoken commercial adviser to a small business ow
 export async function writePlan(inputs: PlanInputs): Promise<{ plan: Omit<BestSellerPlan, "mode" | "createdAt" | "saved">; usage: Usage }> {
   const { text, basedOn } = evidence(inputs);
   const { data, usage } = await generate({ schema: PlanSchema, name: "best_seller_plan", system: SYSTEM, prompt: `${text}\n\nWrite the plan.`, effort: "medium", maxTokens: 6000 });
+  const proofSources = [...inputs.approvedClaims, ...(inputs.customers?.hooks.slice(0, 8).map((hook) => hook.text) ?? [])];
+  const proof = data.proof.filter(({ source }) => source.trim() && unapprovedClaims([source], proofSources).length === 0).slice(0, 5);
   return {
     plan: {
       company: inputs.company,
       promise: data.promise,
       bestCustomers: data.bestCustomers,
       offer: data.offer.slice(0, 4),
-      proof: data.proof.slice(0, 5),
+      proof,
       objections: data.objections.slice(0, 5),
       channels: data.channels.slice(0, 3),
       pricing: data.pricing.slice(0, 3),

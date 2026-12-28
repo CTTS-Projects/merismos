@@ -37,11 +37,11 @@ const claimUpdate = z.object({
 });
 
 /** Approve, dispute or reopen a single claim. Recorded in the audit log. */
-export async function setClaimStatus(formData: FormData): Promise<void> {
+export async function setClaimStatus(_previous: ActionResult | null, formData: FormData): Promise<ActionResult> {
   const parsed = claimUpdate.safeParse({ claimId: formData.get("claimId"), status: formData.get("status") });
-  if (!parsed.success) return;
+  if (!parsed.success) return { ok: false, error: "That fact could not be selected. Reload the profile and try again." };
   const context = await liveContext();
-  if (!context) return;
+  if (!context) return { ok: false, error: "Sign in to review this fact." };
 
   const { data: claims } = await context.supabase.auth.getClaims();
   const { data, error } = await context.supabase
@@ -51,7 +51,7 @@ export async function setClaimStatus(formData: FormData): Promise<void> {
     .eq("workspace_id", context.workspaceId)
     .select("id")
     .maybeSingle();
-  if (error || !data) return;
+  if (error || !data) return { ok: false, error: "Couldn't save this change. Check your business access and try again." };
 
   await context.supabase.from("audit_events").insert({
     workspace_id: context.workspaceId,
@@ -60,4 +60,5 @@ export async function setClaimStatus(formData: FormData): Promise<void> {
     subject_id: parsed.data.claimId,
   });
   revalidatePath("/knowledge");
+  return { ok: true };
 }

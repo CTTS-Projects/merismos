@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { saveBrandKit } from "@/app/actions/brand";
 import { Icon } from "@/components/icon";
@@ -157,10 +158,9 @@ export function BrandKitEditor({ initial, live, aiReady, domain, company }: { in
         </div>
         <div className="tool-body">
           <div className="tool-actions">
-            <button className="button button-primary" type="button" onClick={() => void readWebsite()} disabled={!live || !domain || reading}>
-              {reading ? "Reading…" : "Read from my website"}
-              {reading ? null : <Icon name="arrowRight" size={16} />}
-            </button>
+            <ActionButton className="button button-primary" onClick={() => void readWebsite()} busy={reading} busyLabel="Reading website…" disabled={!live || !domain}>
+              Read from my website <Icon name="arrowRight" size={16} />
+            </ActionButton>
             <span className="muted">{!live ? "Sign in to read your own website." : !domain ? "Add your website on step 1 to use this." : "Takes about 10 seconds. Free."}</span>
           </div>
           {found ? (
@@ -261,9 +261,9 @@ export function BrandKitEditor({ initial, live, aiReady, domain, company }: { in
         </div>
         <div className="tool-body">
           <div className="tool-actions">
-            <button className="button" type="button" onClick={() => void writeVoice()} disabled={!live || !aiReady || writingVoice}>
-              {writingVoice ? "Writing…" : "Write it for me"}
-            </button>
+            <ActionButton className="button" onClick={() => void writeVoice()} busy={writingVoice} busyLabel="Writing tone of voice…" disabled={!live || !aiReady}>
+              Write it for me
+            </ActionButton>
             <span className="muted">{!live ? "Sign in to write your own." : !aiReady ? "Needs your AI key." : "From your website and your customers' words. About 15 seconds, under 1 cent."}</span>
           </div>
           <label className="field"><span>In one sentence</span><input value={summary} maxLength={300} placeholder="e.g. Plain and warm, like a helpful expert talking to a busy owner." onChange={(event) => { setSummary(event.target.value); touch(); }} disabled={!live} /></label>
@@ -277,7 +277,7 @@ export function BrandKitEditor({ initial, live, aiReady, domain, company }: { in
       </section>
 
       <div className="brand-save card">
-        <button className="button button-primary" type="button" onClick={save} disabled={!live || saving || !dirty}>{saving ? "Saving…" : "Save brand kit"}</button>
+        <ActionButton className="button button-primary" onClick={save} busy={saving} busyLabel="Saving…" disabled={!live || !dirty}>Save brand kit</ActionButton>
         <span className="muted" role="status">{!live ? "This is an example. Sign in to set up your own." : dirty ? "Unsaved changes." : savedAt ? "Saved." : "Nothing saved yet."}</span>
         {error ? <p className="form-error" role="alert">{error}</p> : null}
       </div>

@@ -8,6 +8,7 @@ import { FixButton } from "@/components/ads/fix-button";
 import { ReviseDrafts } from "@/components/ads/revise-drafts";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { Icon } from "@/components/icon";
+import { PendingButton } from "@/components/pending-button";
 import { PageHeader } from "@/components/primitives";
 import { adsState, LIVE_PLATFORMS, moneyFormatter, PLATFORM_NAMES, platformReady, type AdsState, type LiveAdPlatform } from "@/lib/ads/check";
 import { decideCampaigns, VERDICT_LABELS, type Decision } from "@/lib/ads/decisions";
@@ -121,9 +122,9 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
                 <form key={account.id} action={chooseAdAccount}>
                   <input type="hidden" name="platform" value={platform} />
                   <input type="hidden" name="accountId" value={account.id} />
-                  <button className="button" type="submit" disabled={!account.active}>
+                  <PendingButton className="button" pendingLabel="Opening account…" disabled={!account.active}>
                     {account.name} <span className="muted">· {platform === "google" ? `${dashed(account.id.split(":")[0])} · ` : platform === "meta" ? "" : platform === "microsoft" ? `${account.id.split(":")[1] ?? account.id} · ` : `${account.id} · `}{account.currency}{account.active ? "" : " · not active"}</span>
-                  </button>
+                  </PendingButton>
                 </form>
               ))}
             </div>
@@ -166,13 +167,13 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
                     <form key={account.id} action={chooseAdAccount}>
                       <input type="hidden" name="platform" value={platform} />
                       <input type="hidden" name="accountId" value={account.id} />
-                      <button className="button button-small" type="submit" disabled={!account.active}>{account.name}</button>
+                      <PendingButton className="button button-small" pendingLabel="Switching account…" disabled={!account.active}>{account.name}</PendingButton>
                     </form>
                   ))}
                 </div>
               </details>
             ) : null}
-            <form action={disconnectAds}><input type="hidden" name="platform" value={platform} /><button className="button button-small" type="submit">Disconnect</button></form>
+            <form action={disconnectAds}><input type="hidden" name="platform" value={platform} /><PendingButton className="button button-small" pendingLabel="Disconnecting…">Disconnect</PendingButton></form>
           </div>
         </section>
       ) : null}
@@ -267,7 +268,7 @@ function HubSpotCard({ state }: { state: HubSpotState }) {
       <div className="connection-actions">
         {state.state === "not-connected" ? connect("Connect HubSpot") : null}
         {state.state === "expired" ? connect("Reconnect HubSpot") : null}
-        {state.state === "connected" || state.state === "expired" ? <form action={disconnectHubspot}><button className="button button-small" type="submit">Disconnect</button></form> : null}
+        {state.state === "connected" || state.state === "expired" ? <form action={disconnectHubspot}><PendingButton className="button button-small" pendingLabel="Disconnecting…">Disconnect</PendingButton></form> : null}
       </div>
     </section>
   );

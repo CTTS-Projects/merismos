@@ -1,15 +1,17 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
-import { Icon } from "@/components/icon";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { ActionButton } from "@/components/action-button";
 
-/** A form's main button that says it's working while the form is sending. */
-export function PendingButton({ label, pendingLabel = "Working…" }: { label: string; pendingLabel?: string }) {
-  const { pending } = useFormStatus();
+type PendingButtonProps = Omit<ComponentPropsWithoutRef<"button">, "type"> & { pendingLabel: ReactNode };
+
+export function PendingButton({ children, pendingLabel, disabled, name, value, ...props }: PendingButtonProps) {
+  const { pending, data } = useFormStatus();
+  const busy = pending && (!name || data?.get(name) === value);
   return (
-    <button className="button button-primary auth-submit" type="submit" disabled={pending}>
-      {pending ? pendingLabel : label}
-      {pending ? null : <Icon name="arrowRight" size={16} />}
-    </button>
+    <ActionButton {...props} type="submit" busy={busy} busyLabel={pendingLabel} disabled={pending || disabled} name={name} value={value}>
+      {children}
+    </ActionButton>
   );
 }

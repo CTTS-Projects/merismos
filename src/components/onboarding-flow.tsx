@@ -313,6 +313,7 @@ export function OnboardingFlow({
                               ? <>From <a className="source-link" href={claim.sourceUrl} target="_blank" rel="noreferrer">{pathOf(claim.sourceUrl)}<Icon name="external" size={11} /></a></>
                               : "No page given"}
                         </small>
+                        {claim.verified && claim.quote ? <blockquote className="fact-quote">{claim.quote}</blockquote> : null}
                       </div>
                       {claim.verified
                         ? <StatusPill label={fromAnswers ? "In your answers" : "Found on your site"} tone="accent" />
