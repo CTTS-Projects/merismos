@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { CopyButton, Progress, RunMetaLine } from "@/components/research/shared";
@@ -119,10 +120,9 @@ export function ContentTool({ initial, live, known, made: initialMade = {} }: { 
           </div>
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <div className="tool-actions">
-            <button className="button button-primary" type="button" onClick={() => void run()} disabled={progress !== null}>
-              {progress ? "Working…" : result?.mode === "live" ? "Check again and make new content" : "Find what's working and make my content"}
-              {progress ? null : <Icon name="arrowRight" size={16} />}
-            </button>
+            <ActionButton className="button button-primary" onClick={() => void run()} busy={progress !== null} busyLabel="Researching and writing…">
+              {result?.mode === "live" ? "Check again and make new content" : "Find what's working and make my content"} <Icon name="arrowRight" size={16} />
+            </ActionButton>
             <span className="muted">{live ? "Takes about 2 minutes. Costs about 20–40 cents." : "You'll see an example until your AI key is added."}</span>
           </div>
           {progress ? <Progress message={progress} /> : null}

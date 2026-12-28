@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { signOut } from "@/app/actions/auth";
 import { BusinessSwitcher, type SwitcherBusiness } from "@/components/business-switcher";
 import { Icon, type IconName } from "@/components/icon";
 import { Logo } from "@/components/logo";
+import { PendingButton } from "@/components/pending-button";
 import { SetupShell } from "@/components/setup-shell";
+import { WorkspaceSearch } from "@/components/workspace-search";
 import { initials } from "@/lib/business";
 import { setupStepFor } from "@/lib/setup";
 import { STEPS, type Progress } from "@/lib/steps";
@@ -25,6 +27,12 @@ const MORE: { href: string; label: string; icon: IconName }[] = [
 const within = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 /** Everything "Your business" covers: the six steps, the profile and the business settings. */
 const BUSINESS_PATHS = ["/your-business", "/onboarding", "/business", ...STEPS.map((step) => step.href)];
+
+function openSearch(dialog: HTMLDialogElement | null) {
+  if (!dialog) return;
+  if (!dialog.open) dialog.showModal();
+  dialog.querySelector("input")?.focus();
+}
 
 export type ShellAccount = { email: string; workspaceName: string | null; setupNeeded: boolean; businesses: SwitcherBusiness[]; currentId: string | null };
 
@@ -46,11 +54,30 @@ export function AppShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const inMore = MORE.some((item) => within(pathname, item.href));
   const [moreOpen, setMoreOpen] = useState(inMore);
+  const searchRef = useRef<HTMLDialogElement>(null);
   const reduceMotion = useReducedMotion();
   const close = () => setMobileOpen(false);
 
+  useEffect(() => {
+    function shortcut(event: globalThis.KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.isComposing && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        openSearch(searchRef.current);
+      }
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
+
+  const searchButton = (compact: boolean) => (
+    <button type="button" className={compact ? "icon-button" : "workspace-search-trigger"} aria-label="Search Merismos" aria-haspopup="dialog" aria-controls="workspace-search" aria-keyshortcuts="Control+K Meta+K" onClick={() => openSearch(searchRef.current)}>
+      <Icon name="search" size={17} />
+      {compact ? null : <span>Search</span>}
+    </button>
+  );
+  const search = <WorkspaceSearch key={account?.currentId ?? "no-business"} dialogRef={searchRef} canSearchFacts={Boolean(account?.currentId) && !account?.setupNeeded} />;
   const setupStep = setup ? setupStepFor(pathname) : null;
-  if (setupStep) return <SetupShell step={setupStep} progress={progress}>{children}</SetupShell>;
+  if (setupStep) return <><SetupShell step={setupStep} progress={progress} searchButton={searchButton(true)}>{children}</SetupShell>{search}</>;
 
   const workspaceName = account ? account.workspaceName ?? "Your workspace" : "Example workspace";
 
@@ -72,6 +99,7 @@ export function AppShell({
           </span>
         </div>
       )}
+      {searchButton(false)}
       <nav className="main-nav" aria-label="Main menu">
         <NavLink href="/" label="Home" icon="gauge" active={pathname === "/"} close={close} />
         <NavLink href="/ads" label="Ads" icon="megaphone" active={pathname === "/ads"} close={close} />
@@ -106,7 +134,7 @@ export function AppShell({
               <span><strong title={account.email}>{account.email}</strong><small>Signed in</small></span>
             </div>
             <form action={signOut}>
-              <button className="sidebar-signout" type="submit"><Icon name="logOut" size={16} />Sign out</button>
+              <PendingButton className="sidebar-signout" pendingLabel="Signing out…"><Icon name="logOut" size={16} />Sign out</PendingButton>
             </form>
           </>
         ) : (
@@ -149,7 +177,7 @@ export function AppShell({
         <div className="mobile-topbar">
           <button className="icon-button" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Icon name="menu" /></button>
           <Logo />
-          <span className="mobile-topbar-spacer" aria-hidden="true" />
+          {searchButton(true)}
         </div>
         {account?.setupNeeded ? (
           <div className="shell-notice strong" role="status">
@@ -159,6 +187,7 @@ export function AppShell({
         ) : null}
         {children}
       </main>
+      {search}
     </div>
   );
 }

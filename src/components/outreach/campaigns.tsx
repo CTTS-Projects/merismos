@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import { useState, useTransition } from "react";
 import { answerReply, setCampaignSending, stopAllOutreach } from "@/app/actions/outreach";
 import { Icon } from "@/components/icon";
@@ -174,9 +175,9 @@ function CampaignRow({ campaign, live, aiReady }: { campaign: OutreachCampaign; 
           }} />
         ) : null}
         {campaign.status !== "failed" ? (
-          <button type="button" className="button button-small" onClick={() => void checkReplies()} disabled={loading}>
-            <Icon name="inbox" size={14} />{loading ? "Reading replies…" : open ? "Check for new replies" : `Replies${replies.length ? ` (${replies.length})` : ""}`}
-          </button>
+          <ActionButton className="button button-small" onClick={() => void checkReplies()} busy={loading} busyLabel="Reading replies…">
+            <Icon name="inbox" size={14} />{open ? "Check for new replies" : `Replies${replies.length ? ` (${replies.length})` : ""}`}
+          </ActionButton>
         ) : null}
         {waiting ? <span className="reply-waiting">{waiting} waiting for an answer</span> : null}
       </div>

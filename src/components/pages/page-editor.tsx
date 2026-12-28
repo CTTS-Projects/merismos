@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import { useState, useTransition } from "react";
 import { markCustomer, stopLeadEmails } from "@/app/actions/follow-ups";
 import { deleteLead, deletePage, pickWinner, savePage, setPageStatus, type PageActionResult } from "@/app/actions/pages";
@@ -29,13 +30,19 @@ export function PageEditor({ page, url, verdict, leads, leadCount }: { page: Pag
   const [dirty, setDirty] = useState(false);
   const [result, setResult] = useState<PageActionResult | null>(null);
   const [pending, start] = useTransition();
+  const [pendingAction, setPendingAction] = useState<"save" | "publish" | "pause" | "winner" | "restart">("save");
 
-  function run(action: () => Promise<PageActionResult>) {
+  function run(kind: typeof pendingAction, action: () => Promise<PageActionResult>) {
+    setPendingAction(kind);
     setResult(null);
     start(async () => {
-      const outcome = await action();
-      setResult(outcome);
-      if (outcome.ok) setDirty(false);
+      try {
+        const outcome = await action();
+        setResult(outcome);
+        if (outcome.ok && kind === "save") setDirty(false);
+      } catch {
+        setResult({ ok: false, error: "Couldn't update the page. Try again." });
+      }
     });
   }
 
@@ -45,7 +52,7 @@ export function PageEditor({ page, url, verdict, leads, leadCount }: { page: Pag
   }
 
   function save() {
-    run(() =>
+    run("save", () =>
       savePage(page.id, {
         name,
         versions: versions.map((version) => ({ ...version, points: version.points.split("\n").map((line) => line.trim()).filter(Boolean) })),
@@ -81,9 +88,9 @@ export function PageEditor({ page, url, verdict, leads, leadCount }: { page: Pag
         </div>
         <div className="pages-head-actions">
           {live ? (
-            <button className="button" type="button" disabled={pending} onClick={() => run(() => setPageStatus(page.id, "paused"))}><Icon name="pause" size={16} />Turn off</button>
+            <ActionButton className="button" busy={pending && pendingAction === "pause"} busyLabel="Turning off…" disabled={pending} onClick={() => run("pause", () => setPageStatus(page.id, "paused"))}><Icon name="pause" size={16} />Turn off</ActionButton>
           ) : (
-            <button className="button button-primary" type="button" disabled={pending || dirty} title={dirty ? "Save your changes first" : undefined} onClick={() => run(() => setPageStatus(page.id, "live"))}><Icon name="play" size={16} />Put it live</button>
+            <ActionButton className="button button-primary" busy={pending && pendingAction === "publish"} busyLabel="Publishing…" disabled={pending || dirty} title={dirty ? "Save your changes first" : undefined} onClick={() => run("publish", () => setPageStatus(page.id, "live"))}><Icon name="play" size={16} />Put it live</ActionButton>
           )}
         </div>
       </header>
@@ -104,7 +111,7 @@ export function PageEditor({ page, url, verdict, leads, leadCount }: { page: Pag
                   <td>{rate(page.stats[version.key].views, page.stats[version.key].leads)}</td>
                   <td className="table-actions">
                     {page.versions.length === 2 && page.winner !== version.key ? (
-                      <button className={`button button-small${verdict.state === "winner" && verdict.leader === version.key ? " button-primary" : ""}`} type="button" disabled={pending} onClick={() => run(() => pickWinner(page.id, version.key))}>Show {version.key.toUpperCase()} to everyone</button>
+                      <ActionButton className={`button button-small${verdict.state === "winner" && verdict.leader === version.key ? " button-primary" : ""}`} busy={pending && pendingAction === "winner"} busyLabel="Updating versions…" disabled={pending} onClick={() => run("winner", () => pickWinner(page.id, version.key))}>Show {version.key.toUpperCase()} to everyone</ActionButton>
                     ) : null}
                   </td>
                 </tr>
@@ -113,7 +120,7 @@ export function PageEditor({ page, url, verdict, leads, leadCount }: { page: Pag
           </table>
         </div>
         {page.winner && page.versions.length === 2 ? (
-          <div className="tool-body"><button className="button button-small" type="button" disabled={pending} onClick={() => run(() => pickWinner(page.id, null))}>Test both versions again</button></div>
+          <div className="tool-body"><ActionButton className="button button-small" busy={pending && pendingAction === "restart"} busyLabel="Restarting test…" disabled={pending} onClick={() => run("restart", () => pickWinner(page.id, null))}>Test both versions again</ActionButton></div>
         ) : null}
         {totalViews === 0 ? <p className="muted pages-note">Visitors are counted once each. Previews aren&rsquo;t counted.</p> : null}
       </section>
@@ -164,7 +171,7 @@ export function PageEditor({ page, url, verdict, leads, leadCount }: { page: Pag
 
       <div className={`save-bar${dirty ? " dirty" : ""}`}>
         <span>{dirty ? "You have changes that aren't saved." : "All changes saved."}</span>
-        <button className="button button-primary" type="button" disabled={pending || !dirty} onClick={save}>{pending ? "Saving…" : "Save changes"}</button>
+        <ActionButton className="button button-primary" busy={pending && pendingAction === "save"} busyLabel="Saving…" disabled={pending || !dirty} onClick={save}>Save changes</ActionButton>
       </div>
 
       <LeadsCard pageId={page.id} leads={leads} leadCount={leadCount} twoVersions={page.versions.length === 2} />

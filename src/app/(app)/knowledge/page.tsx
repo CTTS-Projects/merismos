@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { setClaimStatus } from "@/app/actions/knowledge";
 import { ApproveTwinButton } from "@/components/approve-twin-button";
+import { ClaimReview } from "@/components/claim-review";
 import { Icon } from "@/components/icon";
 import { EmptyState, PageHeader, StatusPill } from "@/components/primitives";
 import { isAnswersSource } from "@/lib/analysis/answers";
@@ -19,7 +19,7 @@ export default async function BusinessPage() {
     return (
       <div className="page research-page">
         <PageHeader title="Your business" description="Start with your website, or answer a few questions if you don’t have one. We write a short profile for you to check." />
-        <section className="card">
+        <section className="card" id="facts">
           <EmptyState
             icon="globe"
             title="No profile yet"
@@ -108,7 +108,7 @@ function BusinessView({ data, example = false }: { data: KnowledgeData; example?
         </div>
       </section>
 
-      <section className="card">
+      <section className="card" id="facts">
         <div className="card-header">
           <div><h2>Facts we can use in your marketing</h2><p>{approved} approved{waiting ? `, ${waiting} waiting for you` : ""}. Only approved facts are ever used.</p></div>
         </div>
@@ -117,7 +117,7 @@ function BusinessView({ data, example = false }: { data: KnowledgeData; example?
         ) : (
           <ul className="fact-rows">
             {claims.map((claim) => (
-              <li key={claim.id} className={`fact-row ${claim.status}`}>
+              <li id={`fact-${claim.id}`} key={claim.id} className={`fact-row ${claim.status}`}>
                 <div>
                   <strong>{claim.statement}</strong>
                   <small>
@@ -128,6 +128,7 @@ function BusinessView({ data, example = false }: { data: KnowledgeData; example?
                         : `Our guess, not ${where}`}
                     {claim.quote && !claim.quoteVerified ? ` · we couldn’t find these exact words ${where}` : ""}
                   </small>
+                  {claim.quoteVerified && claim.quote ? <blockquote className="fact-quote">{claim.quote}</blockquote> : null}
                 </div>
                 <FactState claim={claim} example={example} />
               </li>
@@ -167,20 +168,7 @@ function FactState({ claim, example }: { claim: ClaimRecord; example: boolean })
   return (
     <div className="fact-state">
       <span className="fact-label">{label}</span>
-      {example ? null : (
-        <div className="claim-actions">
-          {actions.map((action) => (
-            <form action={setClaimStatus} key={action.status}>
-              <input type="hidden" name="claimId" value={claim.id} />
-              <input type="hidden" name="status" value={action.status} />
-              <button className={action.status === "approved" ? "button button-small button-primary" : "button button-small"} type="submit">
-                {action.status === "approved" ? <Icon name="check" size={13} /> : null}
-                {action.label}
-              </button>
-            </form>
-          ))}
-        </div>
-      )}
+      {example ? null : <ClaimReview claimId={claim.id} actions={actions} />}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { EmptyState } from "@/components/primitives";
@@ -101,9 +102,9 @@ export function CompetitorTool({ initial, saved, live }: { initial: CompetitorRe
                 <option value="indirect">Other ways to solve the same problem</option>
               </select>
             </label>
-            <button type="button" className="button" onClick={() => void suggest()} disabled={suggesting || progress !== null}>
-              <Icon name="search" size={15} />{suggesting ? "Searching…" : "Find competitors"}
-            </button>
+            <ActionButton className="button" onClick={() => void suggest()} busy={suggesting} busyLabel="Searching…" disabled={progress !== null}>
+              <Icon name="search" size={15} />Find competitors
+            </ActionButton>
           </div>
           {suggestions.length ? (
             <ul className="suggestion-list" aria-label="Suggested competitors">
@@ -139,10 +140,9 @@ export function CompetitorTool({ initial, saved, live }: { initial: CompetitorRe
           ) : null}
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <div className="tool-actions">
-            <button className="button button-primary" type="button" onClick={() => void run()} disabled={progress !== null}>
-              {progress ? "Working…" : "Compare with my business"}
-              {progress ? null : <Icon name="arrowRight" size={16} />}
-            </button>
+            <ActionButton className="button button-primary" onClick={() => void run()} busy={progress !== null} busyLabel="Comparing…" disabled={suggesting}>
+              Compare with my business <Icon name="arrowRight" size={16} />
+            </ActionButton>
             <span className="muted">{live ? "Takes about 2 minutes. Costs about $0.05–0.40." : "You'll see an example until your AI key is added."}</span>
           </div>
           {progress ? <Progress message={progress} /> : null}

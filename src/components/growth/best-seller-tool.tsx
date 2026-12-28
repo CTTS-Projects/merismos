@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/icon";
@@ -39,10 +40,9 @@ export function BestSellerTool({ initial, live }: { initial: BestSellerPlan | nu
   return (
     <>
       <div className="tool-actions">
-        <button className="button button-primary" type="button" onClick={() => void run()} disabled={progress !== null}>
-          {progress ? "Writing…" : plan?.mode === "live" ? "Write it again with the latest results" : "Write my plan"}
-          {progress ? null : <Icon name="arrowRight" size={16} />}
-        </button>
+        <ActionButton className="button button-primary" onClick={() => void run()} busy={progress !== null} busyLabel="Writing the plan…">
+          {plan?.mode === "live" ? "Write it again with the latest results" : "Write my plan"} <Icon name="arrowRight" size={16} />
+        </ActionButton>
         <span className="muted">{live ? "About a minute. Costs about 3–5 cents." : "You'll see an example until your AI key is added."}</span>
       </div>
       {progress ? <Progress message={progress} /> : null}

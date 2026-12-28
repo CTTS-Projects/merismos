@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icon";
 import { RunMetaLine } from "@/components/research/shared";
@@ -214,10 +215,9 @@ export function VideoMaker({ initial, live, voice, brandLook }: { initial: Video
           </label>
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <div className="tool-actions">
-            <button className={`button${result?.mode === "live" ? "" : " button-primary"}`} type="button" onClick={() => void write()} disabled={writing || busy}>
-              {writing ? "Writing…" : result?.mode === "live" ? "Write new scripts" : "Write 3 scripts"}
-              {writing ? null : <Icon name="arrowRight" size={16} />}
-            </button>
+            <ActionButton className={`button${result?.mode === "live" ? "" : " button-primary"}`} onClick={() => void write()} busy={writing} busyLabel="Writing scripts…" disabled={busy}>
+              {result?.mode === "live" ? "Write new scripts" : "Write 3 scripts"} <Icon name="arrowRight" size={16} />
+            </ActionButton>
             <span className="muted">{live ? "About 30 seconds. Costs 1–3 cents." : "You'll see examples until your AI key is added."}</span>
           </div>
           {result ? <RunMetaLine meta={result} extra={`${result.scripts.length} scripts`} /> : null}

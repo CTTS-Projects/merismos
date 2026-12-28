@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { CopyButton, Progress } from "@/components/research/shared";
@@ -38,10 +39,9 @@ export function AdDraftsTool({ initial, live, platform = "meta" }: { initial: Ad
       </div>
       <div className="tool-body">
         <div className="tool-actions">
-          <button className="button button-primary" type="button" onClick={() => void write()} disabled={working}>
-            {working ? "Writing…" : result ? "Write 6 more" : "Write 6 new ads"}
-            {working ? null : <Icon name="arrowRight" size={16} />}
-          </button>
+          <ActionButton className="button button-primary" onClick={() => void write()} busy={working} busyLabel="Writing ads…">
+            {result ? "Write 6 more" : "Write 6 new ads"} <Icon name="arrowRight" size={16} />
+          </ActionButton>
           <span className="muted">{live ? "Takes about a minute. Costs about 2–5 cents." : "You'll see examples until your AI key is added."}</span>
         </div>
         {working ? <Progress message="Writing ads from your approved facts" /> : null}

@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { finishSetupLater } from "@/app/actions/setup";
 import { Icon } from "@/components/icon";
 import { Logo } from "@/components/logo";
+import { PendingButton } from "@/components/pending-button";
 import { startHref, stepAfter, stepBefore } from "@/lib/setup";
 import { STEPS, type Progress, type Step } from "@/lib/steps";
 
@@ -13,7 +14,7 @@ import { STEPS, type Progress, type Step } from "@/lib/steps";
  * Setup, one step at a time: no menu, just where you are, a way back, a way
  * on, and "Finish later" for the full app.
  */
-export function SetupShell({ step, progress, children }: { step: Step; progress: Progress; children: React.ReactNode }) {
+export function SetupShell({ step, progress, searchButton, children }: { step: Step; progress: Progress; searchButton: React.ReactNode; children: React.ReactNode }) {
   const router = useRouter();
   // A finished check or analysis can tick this step off: fetch the new progress.
   useEffect(() => {
@@ -44,9 +45,12 @@ export function SetupShell({ step, progress, children }: { step: Step; progress:
             })}
           </ol>
         </div>
-        <form action={finishSetupLater}>
-          <button type="submit" className="setup-later">Finish later</button>
-        </form>
+        <div className="setup-bar-actions">
+          {searchButton}
+          <form action={finishSetupLater}>
+            <PendingButton className="setup-later" pendingLabel="Opening workspace…">Finish later</PendingButton>
+          </form>
+        </div>
       </header>
 
       <main className="setup-main">{children}</main>
@@ -66,7 +70,7 @@ export function SetupShell({ step, progress, children }: { step: Step; progress:
             )
           ) : (
             <form action={finishSetupLater}>
-              <button type="submit" className={done ? "button button-primary" : "button"}>{done ? "Finish setup" : "Skip and finish"}<Icon name="arrowRight" size={16} /></button>
+              <PendingButton className={done ? "button button-primary" : "button"} pendingLabel="Finishing…">{done ? "Finish setup" : "Skip and finish"}<Icon name="arrowRight" size={16} /></PendingButton>
             </form>
           )}
         </div>

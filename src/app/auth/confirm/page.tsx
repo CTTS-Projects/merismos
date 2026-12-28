@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { confirmEmailLink } from "@/app/actions/auth";
 import { BrandMark, Logo } from "@/components/logo";
+import { Icon } from "@/components/icon";
 import { PendingButton } from "@/components/pending-button";
 import { isLinkType, type LinkType } from "@/lib/auth-email/content";
 
@@ -39,7 +40,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
             <input type="hidden" name="token_hash" value={tokenHash} />
             <input type="hidden" name="type" value={type} />
             <input type="hidden" name="next" value={next ?? "/"} />
-            <PendingButton label={copy.button} pendingLabel="Confirming…" />
+            <PendingButton className="button button-primary auth-submit" pendingLabel="Confirming…">{copy.button}<Icon name="arrowRight" size={16} /></PendingButton>
           </form>
         ) : (
           <div className="auth-copy">

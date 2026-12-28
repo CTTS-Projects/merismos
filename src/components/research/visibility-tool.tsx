@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import { useState, type ReactNode } from "react";
 import { Icon } from "@/components/icon";
 import { EmptyState, StatusPill } from "@/components/primitives";
@@ -84,9 +85,9 @@ export function VisibilityTool({
           <div className="question-box">
             <div className="question-head">
               <strong>Questions to ask ({questionList.length})</strong>
-              <button type="button" className="button button-small" onClick={() => void draft()} disabled={drafting || progress !== null}>
-                <Icon name="filePlus" size={14} />{drafting ? "Writing…" : questionList.length ? "Write new questions for me" : "Write questions for me"}
-              </button>
+              <ActionButton className="button button-small" onClick={() => void draft()} busy={drafting} busyLabel="Writing questions…" disabled={progress !== null}>
+                <Icon name="filePlus" size={14} />{questionList.length ? "Write new questions for me" : "Write questions for me"}
+              </ActionButton>
             </div>
             <details open={questionList.length === 0}>
               <summary>See or edit the questions</summary>
@@ -103,10 +104,9 @@ export function VisibilityTool({
           </p>
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           <div className="tool-actions">
-            <button className="button button-primary" type="button" onClick={() => void run()} disabled={progress !== null}>
-              {progress ? "Working…" : "Run the check"}
-              {progress ? null : <Icon name="arrowRight" size={16} />}
-            </button>
+            <ActionButton className="button button-primary" onClick={() => void run()} busy={progress !== null} busyLabel="Checking AI answers…" disabled={drafting}>
+              Run the check <Icon name="arrowRight" size={16} />
+            </ActionButton>
             <span className="muted">{live ? `Takes a few minutes. Costs about $${Math.max(0.05, questionList.length * costPerQuestion).toFixed(2)}.` : "You'll see an example until your AI key is added."}</span>
           </div>
           {progress ? <Progress message={progress} /> : null}

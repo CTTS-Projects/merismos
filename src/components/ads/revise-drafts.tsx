@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
 import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { CopyButton, Progress } from "@/components/research/shared";
@@ -35,9 +36,9 @@ export function ReviseDrafts({ platform, campaignId, campaignName, problem, live
   return (
     <div className="revise">
       <div className="revise-start">
-        <button type="button" className="button button-small" onClick={() => void write()} disabled={working}>
-          {working ? "Writing…" : result ? "Write 6 more" : "Write new versions"}
-        </button>
+        <ActionButton className="button button-small" onClick={() => void write()} busy={working} busyLabel="Writing new versions…">
+          {result ? "Write 6 more" : "Write new versions"}
+        </ActionButton>
         {!result && !working ? <span className="muted">{live ? "About a minute, 2–5 cents." : "Example only."}</span> : null}
       </div>
       {working ? <Progress message={`Writing new versions for “${campaignName}”`} /> : null}

@@ -1,5 +1,7 @@
 "use client";
 
+import { ActionButton } from "@/components/action-button";
+import { PendingButton } from "@/components/pending-button";
 import { useActionState, useState, useTransition } from "react";
 import { addReportChannel, removeReportChannel, sendTestMessage, type ChannelFormState } from "@/app/actions/report-channels";
 import { Icon, type IconName } from "@/components/icon";
@@ -112,12 +114,19 @@ function ChannelRow({ channel, emailReady }: { channel: ReportChannel; emailRead
         {result ? <small className={result.ok ? "channel-ok" : "channel-error"} role="status">{result.message}</small> : null}
       </div>
       <div className="channel-actions">
-        <button type="button" className="button" disabled={testing || waiting} onClick={() => startTest(async () => setResult(await sendTestMessage(channel.id)))}>
-          <Icon name="send" size={14} />{testing ? "Sending…" : "Send a test"}
-        </button>
+        <ActionButton className="button" busy={testing} busyLabel="Sending…" disabled={waiting} onClick={() => startTest(async () => {
+          setResult(null);
+          try {
+            setResult(await sendTestMessage(channel.id));
+          } catch {
+            setResult({ ok: false, message: "Couldn't send the test. Try again." });
+          }
+        })}>
+          <Icon name="send" size={14} />Send a test
+        </ActionButton>
         <form action={removeReportChannel}>
           <input type="hidden" name="id" value={channel.id} />
-          <button type="submit" className="button" aria-label={`Remove ${NAME[channel.kind]}`}><Icon name="trash" size={14} />Remove</button>
+          <PendingButton className="button" aria-label={`Remove ${NAME[channel.kind]}`} pendingLabel="Removing…" disabled={testing}><Icon name="trash" size={14} />Remove</PendingButton>
         </form>
       </div>
     </li>
