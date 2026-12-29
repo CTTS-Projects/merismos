@@ -4617,6 +4617,23 @@ code {
 .card-note { color: var(--ink-3); font-size: 14px; line-height: 1.5; margin: 0; padding: 14px 20px 18px; }
 .research-page > .page-header { margin-bottom: 4px; }
 
+.guide-facts {
+  align-items: center;
+  display: grid;
+  gap: clamp(16px, 3vw, 32px);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  padding: clamp(16px, 2.5vw, 28px);
+}
+.guide-facts-copy h2 { font-size: clamp(20px, 2.4vw, 25px); line-height: 1.2; margin: 0 0 12px; }
+.guide-facts-copy p { color: var(--ink-2); margin: 0 0 10px; }
+.guide-facts-copy .button { margin-top: 6px; }
+.guide-facts figure { margin: 0; min-width: 0; }
+.guide-facts img { border: 1px solid var(--line); display: block; height: auto; width: 100%; }
+.guide-facts figcaption { color: var(--ink-3); font-size: 13px; margin-top: 6px; }
+@media (max-width: 760px) {
+  .guide-facts { grid-template-columns: minmax(0, 1fr); }
+}
+
 .tool-body { display: grid; gap: 16px; padding: 20px; }
 .tool-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 12px; }
 .tool-actions .muted { font-size: 14px; }
@@ -4682,6 +4699,8 @@ code {
 .theme-top { align-items: baseline; display: flex; gap: 12px; justify-content: space-between; }
 .theme-top strong { font-size: 16px; font-weight: 600; }
 .theme-top .muted { font-size: 13px; }
+.theme-meter .meter, .theme-meter .meter > span { border-radius: 0; height: 4px; }
+.theme-meter .meter { background: var(--track); }
 .theme p { color: var(--ink-2); font-size: 15px; line-height: 1.5; margin: 0; }
 
 .meter { background: var(--track); display: block; height: 4px; overflow: hidden; width: 100%; }

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { ResearchKind, Usage } from "@/lib/research/types";
+import type { CustomerResearch, ResearchKind, Usage } from "@/lib/research/types";
+import { filterSavedCustomerEvidence } from "@/lib/research/customer-evidence";
 import { createSupabaseServerClient, type SupabaseServerClient } from "@/lib/supabase/server";
 import { isMissingSchema } from "@/lib/data/viewer";
 import { StoreError } from "@/lib/data/analysis-store";
@@ -77,7 +78,11 @@ export async function recentRuns<T>(workspaceId: string, kind: ResearchKind, lim
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) return null;
-  return (data ?? []).map((row) => ({ id: row.id as string, createdAt: row.created_at as string, result: row.result as T }));
+  return (data ?? []).map((row) => ({
+    id: row.id as string,
+    createdAt: row.created_at as string,
+    result: (kind === "customers" && row.result ? filterSavedCustomerEvidence(row.result as CustomerResearch) : row.result) as T,
+  }));
 }
 
 export async function latestRun<T>(workspaceId: string, kind: ResearchKind, client?: SupabaseClient): Promise<StoredRun<T> | null> {

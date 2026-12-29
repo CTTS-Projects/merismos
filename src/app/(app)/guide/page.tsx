@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/icon";
 import { PageHeader } from "@/components/primitives";
 import { STEPS } from "@/lib/steps";
+import businessFactsImage from "./business-facts.webp";
 
 export const metadata: Metadata = { title: "Help" };
 
-const QUESTIONS: { id?: string; q: string; a: string; link?: { href: string; label: string } }[] = [
-  { id: "find-business-facts", q: "Where do I find and approve business facts?", a: "Open Your business, choose Business profile, then scroll to Facts we can use in your marketing. Press True to approve a correct fact or Not true to reject an inaccurate one. You can also open Search and type business facts.", link: { href: "/knowledge#facts", label: "Open business facts" } },
+const QUESTIONS: { q: string; a: string; link?: { href: string; label: string } }[] = [
   { q: "I don't have a website. Can I still use Merismos?", a: "Yes. On step 1, press “Answer a few questions”. You say what you sell, who buys it and why, in four short steps, and Merismos writes your profile from your answers. Every fact it uses is checked against what you typed. The website check is skipped until you have a site.", link: { href: "/onboarding?start=questions", label: "Answer the questions" } },
   { q: "Will Merismos send anything or spend money without asking me?", a: "No. It reads and suggests. On the Ads screen, a change such as pausing a campaign only happens after you press “Yes, do it”. Outreach only sends after you press “Yes, start sending”. Every change is recorded." },
   { q: "How do I connect my Facebook and Instagram ads?", a: "Open Ads and press Connect Facebook. Sign in with the Facebook account that runs your ads and tick your ad account. Instagram ads run from the same ad account, so they're included, and the Ads screen shows how much went to each. Facebook asks you to reconnect every couple of months; Merismos tells you when." },
@@ -32,6 +33,23 @@ export default function HelpPage() {
     <div className="page research-page">
       <PageHeader title="Help" description="How Merismos works, and what to do if something looks wrong." />
 
+      <section className="card guide-facts" id="find-business-facts" aria-labelledby="guide-facts-heading">
+        <div className="guide-facts-copy">
+          <h2 id="guide-facts-heading">Find and review business facts</h2>
+          <p><strong>Your business → Business profile</strong></p>
+          <p>Use <strong>True</strong> to approve a fact, or <strong>Not true</strong> to reject it.</p>
+          <Link className="button" href="/knowledge#facts">Open business facts <Icon name="arrowRight" size={16} /></Link>
+        </div>
+        <figure>
+          <Image
+            src={businessFactsImage}
+            alt="The Business Profile facts panel lists each claim, its source, and whether it is approved or needs review."
+            sizes="(max-width: 760px) calc(100vw - 64px), (max-width: 1100px) 48vw, 620px"
+          />
+          <figcaption>Business profile with example data</figcaption>
+        </figure>
+      </section>
+
       <section className="card">
         <div className="card-header"><div><h2>The six steps</h2><p>Do them once. After that, the weekly summary keeps you up to date.</p></div></div>
         <ol className="step-list simple">
@@ -49,7 +67,7 @@ export default function HelpPage() {
         <div className="card-header"><div><h2>Common questions</h2></div></div>
         <div className="faq">
           {QUESTIONS.map((item) => (
-            <details key={item.q} id={item.id}>
+            <details key={item.q}>
               <summary>{item.q}<Icon name="chevronDown" size={16} /></summary>
               <p>{item.a}{item.link ? <> <Link href={item.link.href}>{item.link.label}</Link></> : null}</p>
             </details>

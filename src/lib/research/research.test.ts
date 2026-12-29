@@ -1,9 +1,41 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { filterSavedCustomerEvidence, finalizeCustomers } from "./customer-evidence.ts";
 import { buildEvidence, csvToItems, parseCsv, textToItems } from "./evidence.ts";
 import { minimumDetectableLift, normalQuantile, planAbTest, planGeoHoldout, sampleSizePerVariant } from "./planner.ts";
 import { assessTracking, detectTags } from "./tracking-detect.ts";
 import { citesDomain, mentionedBrands, scoreAnswer, summarise } from "./visibility-score.ts";
+
+test("customer research drops made-up quotes, phrases and the hooks they support", () => {
+  const exact = "Setup took ten minutes and the instructions were clear.";
+  const invented = "Merismos doubled all our sales in a day.";
+  const { items, total, sources } = buildEvidence([{ name: "reviews.csv", text: `Review\n"${exact}"\n"The report arrived twice and was hard to read."` }]);
+  assert.equal(items.length, 2);
+  const [first, second] = items;
+  const quote = { itemId: first.id, quote: exact };
+  const fabricated = { itemId: first.id, quote: invented };
+  const result = finalizeCustomers({
+    complaints: [{ title: "Invented theme", summary: "Nothing to cite", itemIds: ["missing"], quotes: [fabricated] }],
+    reasonsToBuy: [{ title: "Fast setup", summary: "Clear instructions", itemIds: [first.id, first.id, "missing"], quotes: [fabricated, { itemId: second.id, quote: exact }, { ...quote, quote: exact.toLowerCase() }, quote] }],
+    phrases: ["instructions were clear", "doubled all our sales", "struction", ""],
+    hooks: [{ ...fabricated, text: "Double your sales", theme: "Invented" }, { ...quote, text: "Get started with clear instructions", theme: "Fast setup" }],
+  }, items, total, sources);
+  assert.deepEqual(result.complaints, []);
+  assert.equal(result.reasonsToBuy[0].mentions, 1);
+  assert.deepEqual(result.reasonsToBuy[0].quotes.map((item) => item.quote), [exact]);
+  assert.deepEqual(result.phrases, ["instructions were clear"]);
+  assert.deepEqual(result.hooks.map((hook) => hook.text), ["Get started with clear instructions"]);
+
+  const goodQuote = result.reasonsToBuy[0].quotes[0];
+  const badQuote = { ...goodQuote, quote: invented, verified: false };
+  const older = filterSavedCustomerEvidence({
+    ...result, mode: "live", saved: null, createdAt: "2026-12-28T00:00:00Z",
+    reasonsToBuy: [{ ...result.reasonsToBuy[0], quotes: [badQuote, goodQuote] }],
+    hooks: [...result.hooks, { text: "Double your sales", theme: "Invented", quote: badQuote }],
+  });
+  assert.deepEqual(older.reasonsToBuy[0].quotes, [goodQuote]);
+  assert.deepEqual(older.hooks, result.hooks);
+});
 
 test("planner: normal quantile and two-proportion sample size match standard tables", () => {
   assert.ok(Math.abs(normalQuantile(0.975) - 1.959964) < 1e-5);

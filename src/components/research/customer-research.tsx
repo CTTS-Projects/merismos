@@ -2,8 +2,8 @@
 
 import { ActionButton } from "@/components/action-button";
 import { useRef, useState } from "react";
+import { Meter } from "@/components/charts/meter";
 import { Icon } from "@/components/icon";
-import { EmptyState } from "@/components/primitives";
 import { runStream } from "@/lib/ndjson";
 import type { CustomerResearch, CustomerTheme } from "@/lib/research/types";
 import { CopyButton, Progress, QuoteMark, RunMetaLine, ShowAllButton, pct } from "./shared";
@@ -63,7 +63,7 @@ export function CustomerResearchTool({ initial, live }: { initial: CustomerResea
         <div className="card-header">
           <div>
             <h2>Add what customers have said</h2>
-            <p>Reviews, emails, call notes or support messages. The more, the better: 50 or more works well.</p>
+            <p>Add at least five reviews, emails, call notes or support messages.</p>
           </div>
         </div>
         <div className="tool-body">
@@ -102,11 +102,7 @@ export function CustomerResearchTool({ initial, live }: { initial: CustomerResea
         </div>
       </section>
 
-      {result ? <CustomerResults result={result} /> : (
-        <section className="card">
-          <EmptyState icon="quote" title="Nothing here yet" body="Add what customers have said above. You'll see what they complain about, why they buy, and ready-made lines for your ads." />
-        </section>
-      )}
+      {result ? <CustomerResults result={result} /> : null}
     </>
   );
 }
@@ -159,6 +155,7 @@ function ThemeList({ title, themes, total }: { title: string; themes: CustomerTh
               <strong>{index + 1}. {theme.title}</strong>
               <span className="muted nowrap">{theme.mentions} of {total} ({pct(theme.share)})</span>
             </div>
+            {total > 0 ? <div className="theme-meter" aria-hidden="true"><Meter value={theme.mentions} max={total} label={theme.title} /></div> : null}
             <p>{theme.summary}</p>
             {theme.quotes[0] ? (
               <blockquote className="quote-line">

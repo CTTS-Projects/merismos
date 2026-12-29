@@ -1,8 +1,7 @@
 import * as z from "zod/v4";
 import { generate } from "@/lib/ai";
-import { findQuote } from "@/lib/analysis/text";
 import { escapeAttr } from "./common.ts";
-import type { CustomerHook, CustomerResearch, CustomerTheme, EvidenceItem, EvidenceQuote } from "./types.ts";
+import type { EvidenceItem } from "./types.ts";
 
 /**
  * Customer research: groups reviews, transcripts and tickets into the most
@@ -63,44 +62,4 @@ export async function researchCustomers(items: EvidenceItem[], context: { compan
   return { draft: data, usage };
 }
 
-type Draft = Awaited<ReturnType<typeof researchCustomers>>["draft"];
-
-/** Verifies quotes, counts mentions from real item IDs and trims everything to size. */
-export function finalizeCustomers(draft: Draft, items: EvidenceItem[], total: number, sources: { name: string; items: number }[]): Omit<CustomerResearch, "mode" | "createdAt" | "saved"> {
-  const byId = new Map(items.map((item) => [item.id, item]));
-  const pages = items.map((item) => ({ url: item.id, text: item.text }));
-
-  const quoteOf = (itemId: string, quote: string): EvidenceQuote => {
-    const item = byId.get(itemId);
-    const match = findQuote(quote, pages, itemId);
-    const matchedItem = match.url ? byId.get(match.url) : item;
-    return { itemId: matchedItem?.id ?? itemId, source: matchedItem?.source ?? "Unknown", quote: quote.trim(), verified: match.verified };
-  };
-
-  const theme = (raw: Draft["complaints"][number]): CustomerTheme => {
-    const ids = new Set(raw.itemIds.filter((id) => byId.has(id)));
-    return {
-      title: raw.title.trim(),
-      summary: raw.summary.trim(),
-      mentions: ids.size,
-      share: items.length ? ids.size / items.length : 0,
-      quotes: raw.quotes.slice(0, 3).map((quote) => quoteOf(quote.itemId, quote.quote)),
-    };
-  };
-
-  const hooks: CustomerHook[] = draft.hooks.slice(0, 50).map((hook) => ({
-    text: hook.text.trim(),
-    theme: hook.theme.trim(),
-    quote: hook.quote ? quoteOf(hook.itemId, hook.quote) : null,
-  }));
-
-  return {
-    itemsRead: items.length,
-    itemsTotal: total,
-    sources,
-    complaints: draft.complaints.slice(0, 10).map(theme).sort((a, b) => b.mentions - a.mentions),
-    reasonsToBuy: draft.reasonsToBuy.slice(0, 10).map(theme).sort((a, b) => b.mentions - a.mentions),
-    phrases: [...new Set(draft.phrases.map((phrase) => phrase.trim()).filter(Boolean))].slice(0, 20),
-    hooks,
-  };
-}
+export type CustomerDraft = z.infer<typeof ResearchSchema>;
