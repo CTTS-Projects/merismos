@@ -9,7 +9,8 @@ export default function PlannerPage() {
     <div className="page research-page">
       <PageHeader
         title="Test calculator"
-        description="Before you test two versions of something, check you'll have enough visitors to get a real answer."
+        icon="calculator"
+        description="Estimate how many visitors your A/B test needs."
       />
       <PlannerTool />
     </div>

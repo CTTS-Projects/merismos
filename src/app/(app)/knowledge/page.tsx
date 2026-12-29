@@ -3,7 +3,8 @@ import Link from "next/link";
 import { ApproveTwinButton } from "@/components/approve-twin-button";
 import { ClaimReview } from "@/components/claim-review";
 import { Icon } from "@/components/icon";
-import { EmptyState, PageHeader, StatusPill } from "@/components/primitives";
+import { EmptyState, PageHeader, SectionTitle, StatusPill } from "@/components/primitives";
+import { WebsiteAvatar } from "@/components/website-avatar";
 import { isAnswersSource } from "@/lib/analysis/answers";
 import { getKnowledge, type ClaimRecord, type KnowledgeData } from "@/lib/data/knowledge";
 import { getViewer } from "@/lib/data/viewer";
@@ -18,12 +19,12 @@ export default async function BusinessPage() {
   if (!data) {
     return (
       <div className="page research-page">
-        <PageHeader title="Your business" description="Start with your website, or answer a few questions if you don’t have one. We write a short profile for you to check." />
+        <PageHeader title="Business profile" icon="book" />
         <section className="card" id="facts">
           <EmptyState
             icon="globe"
             title="No profile yet"
-            body="Type your website address, or answer a few short questions if you don’t have a website yet. It takes about a minute, and nothing is sent to anyone."
+            body="Read your website or answer a few questions to build your profile."
             action={
               <div className="empty-actions">
                 <Link className="button button-primary" href="/onboarding?start=website">Read my website <Icon name="arrowRight" size={15} /></Link>
@@ -35,7 +36,7 @@ export default async function BusinessPage() {
       </div>
     );
   }
-  return <BusinessView data={data} />;
+  return <BusinessView data={data} domain={viewer.workspace?.domain} />;
 }
 
 function fitWords(fit: number): string {
@@ -53,7 +54,7 @@ function pageName(url: string): string {
   }
 }
 
-function BusinessView({ data, example = false }: { data: KnowledgeData; example?: boolean }) {
+function BusinessView({ data, domain, example = false }: { data: KnowledgeData; domain?: string | null; example?: boolean }) {
   const { twin, claims, segments } = data;
   const isDraft = twin.status === "draft";
   const approved = claims.filter((claim) => claim.status === "approved").length;
@@ -65,7 +66,7 @@ function BusinessView({ data, example = false }: { data: KnowledgeData; example?
     <div className="page research-page business-page">
       <PageHeader
         title={twin.companyName}
-        description={fromAnswers ? "What we took from your answers. Check it’s right." : "What we learned from your website. Check it’s right."}
+        avatar={<WebsiteAvatar name={twin.companyName} domain={domain} className="page-title-icon" />}
         actions={
           example ? null : (
             <>
@@ -90,7 +91,7 @@ function BusinessView({ data, example = false }: { data: KnowledgeData; example?
       )}
 
       <section className="card profile-card">
-        <div className="card-header"><div><h2>Your business in short</h2></div>{isDraft ? <StatusPill label="Needs your OK" tone="strong" /> : <StatusPill label="Approved" tone="accent" />}</div>
+        <div className="card-header"><SectionTitle icon="building">Your business in short</SectionTitle>{isDraft ? <StatusPill label="Needs your OK" tone="strong" /> : <StatusPill label="Approved" tone="accent" />}</div>
         <div className="tool-body">
           <p className="profile-summary">{twin.summary || twin.positioning}</p>
           <dl className="profile-facts">
@@ -110,7 +111,7 @@ function BusinessView({ data, example = false }: { data: KnowledgeData; example?
 
       <section className="card" id="facts">
         <div className="card-header">
-          <div><h2>Facts we can use in your marketing</h2><p>{approved} approved{waiting ? `, ${waiting} waiting for you` : ""}. Only approved facts are ever used.</p></div>
+          <div><SectionTitle icon="shield">Facts we can use in your marketing</SectionTitle><p>{approved} approved{waiting ? `, ${waiting} need review` : ""}</p></div>
         </div>
         {claims.length === 0 ? (
           <EmptyState icon="book" title="No facts found yet" body={fromAnswers ? "Your answers didn’t include much we could quote. Add things like how long you’ve been running, how many customers you have or your reviews, then try again." : "Your website didn't state much we could quote. Add customer results or clear product details to your site, then read it again."} />

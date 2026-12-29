@@ -3,16 +3,29 @@ import { Icon } from "@/components/icon";
 import type { Tone } from "@/lib/types";
 
 /** A page's title and one plain sentence under it. */
-export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
+export function PageHeader({ title, description, actions, icon, avatar }: {
+  title: string;
+  description?: string;
+  actions?: React.ReactNode;
+  icon?: IconName;
+  avatar?: React.ReactNode;
+}) {
   return (
     <header className="page-header">
       <div>
-        <h1>{title}</h1>
+        <h1 className={icon || avatar ? "page-title-with-icon" : undefined}>
+          {avatar ?? (icon ? <span className="page-title-icon"><Icon name={icon} size={21} /></span> : null)}
+          {title}
+        </h1>
         {description ? <p className="page-description">{description}</p> : null}
       </div>
       {actions ? <div className="page-actions">{actions}</div> : null}
     </header>
   );
+}
+
+export function SectionTitle({ icon, children }: { icon: IconName; children: React.ReactNode }) {
+  return <h2 className="section-title-with-icon"><Icon name={icon} size={17} />{children}</h2>;
 }
 
 export function StatusPill({ label, tone = "neutral", pulse = false }: { label: string; tone?: Tone; pulse?: boolean }) {

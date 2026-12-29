@@ -25,7 +25,7 @@ export default async function VideoAdsPage() {
   return (
     <div className="page research-page video-page">
       <Link href="/ads" className="back-link"><Icon name="arrowLeft" size={15} />Ads</Link>
-      <PageHeader title="Video ads" description="Short videos with words on screen, from facts you approved. Made in your browser, ready to upload." />
+      <PageHeader title="Video ads" icon="play" description="Make short videos from approved business facts." />
       <VideoMaker initial={run?.result ?? null} live={status.ai && Boolean(workspace)} voice={status.voice} brandLook={brandLook} />
     </div>
   );

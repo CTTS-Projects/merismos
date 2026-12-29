@@ -15,7 +15,7 @@ export default async function CustomersPage() {
     <div className="page research-page">
       <PageHeader
         title="Customers"
-        description="Add reviews or notes. See what people love and what annoys them."
+        icon="quote"
       />
       <CustomerResearchTool initial={run?.result ?? null} live={integrationStatus().ai} />
     </div>

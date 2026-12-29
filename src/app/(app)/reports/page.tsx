@@ -23,7 +23,7 @@ export default async function ReportsPage() {
     <div className="page research-page">
       <PageHeader
         title="Weekly summary"
-        description="What changed, and one thing to try next."
+        icon="fileText"
       />
       <ReportsTool initial={run?.result ?? null} destinations={channels.length} />
       <ReportChannels channels={channels} setupNeeded={setupNeeded} live={Boolean(workspace)} emailReady={emailReady()} />

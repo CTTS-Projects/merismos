@@ -3,7 +3,7 @@
 import { ActionButton } from "@/components/action-button";
 import { useState, type ReactNode } from "react";
 import { Icon } from "@/components/icon";
-import { EmptyState, StatusPill } from "@/components/primitives";
+import { SectionTitle, StatusPill } from "@/components/primitives";
 import { runStream } from "@/lib/ndjson";
 import type { Engine, VisibilityResult } from "@/lib/research/types";
 import { Bar, CopyButton, Progress, RunMetaLine, ShowAllButton, pct } from "./shared";
@@ -74,7 +74,7 @@ export function VisibilityTool({
   return (
     <>
       <section className="card tool-input">
-        <div className="card-header"><div><h2>Set up the check</h2><p>We ask AI assistants the questions your buyers ask, then count how often you come up.</p></div></div>
+        <div className="card-header"><SectionTitle icon="search">Set up the check</SectionTitle></div>
         <div className="tool-body">
           <div className="field-row">
             <label className="field"><span>Your business name</span><input value={brand} onChange={(event) => setBrand(event.target.value)} placeholder="Acme" /></label>
@@ -113,11 +113,7 @@ export function VisibilityTool({
         </div>
       </section>
 
-      {result ? <VisibilityResults result={result} /> : (
-        <section className="card">
-          <EmptyState icon="eye" title="No check yet" body="Press “Write questions for me”, then “Run the check”. Run it again each week with the same questions to see if you're improving." />
-        </section>
-      )}
+      {result ? <VisibilityResults result={result} /> : null}
 
       {fixes}
 
@@ -159,7 +155,7 @@ function VisibilityResults({ result }: { result: VisibilityResult }) {
 
       {summary.gaps.length ? (
         <section className="card">
-          <div className="card-header"><div><h2>Where competitors came up instead of you</h2><p>These are the questions to work on first. A clear page on your website answering each one helps.</p></div></div>
+        <div className="card-header"><SectionTitle icon="target">Where competitors came up instead</SectionTitle></div>
           <ul className="fact-rows">
             {gaps.map((gap, index) => (
               <li key={index} className="fact-row">

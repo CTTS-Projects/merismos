@@ -20,7 +20,7 @@ export default async function YourBusinessPage() {
 
   return (
     <div className="page your-business-page">
-      <PageHeader title="Your business" description="What Merismos knows about your business. Open any part to check it or run it again." />
+      <PageHeader title="Your business" icon="building" description="Review or rerun any setup step." />
       <ol className="business-steps">
         {STEPS.map((step) => {
           const state = progress[step.key];

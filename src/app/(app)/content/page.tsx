@@ -31,7 +31,7 @@ export default async function ContentPage() {
 
   return (
     <div className="page research-page">
-      <PageHeader title="Content" description="What's working in your market right now, and content made for you from it." />
+      <PageHeader title="Content" icon="pen" description="Find what’s working and draft your own posts." />
       {viewer.mode !== "live" ? (
         <div className="inline-notice" role="status"><Icon name="layers" size={15} /><span><strong>This is an example.</strong> Sign in to find what&rsquo;s trending for your own business.</span></div>
       ) : null}

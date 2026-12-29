@@ -25,7 +25,7 @@ export default async function BestSellerPage() {
 
   return (
     <div className="page research-page">
-      <PageHeader title="Best-seller plan" description="How to make yours the product buyers pick, from everything Merismos knows." />
+      <PageHeader title="Best-seller plan" icon="trophy" description="Choose who to sell to and what to try next." />
       {!workspace ? (
         <div className="inline-notice" role="status"><Icon name="layers" size={15} /><span><strong>This is an example.</strong> Sign in to get a plan for your own business.</span></div>
       ) : null}

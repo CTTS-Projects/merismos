@@ -23,7 +23,8 @@ export default async function TrackingPage() {
     <div className="page research-page">
       <PageHeader
         title="Website check"
-        description="Make sure your website counts visits and sign-ups correctly."
+        icon="activity"
+        description="Check how your site tracks visits and sign-ups."
       />
       {workspace && !workspace.domain && !run ? (
         <div className="inline-notice" role="status">

@@ -342,6 +342,9 @@ export function OnboardingFlow({
               <button className="button button-primary" onClick={approve} disabled={approval !== "idle"}>
                 {approval === "done" ? <><Icon name="check" size={16} />Saved</> : approval === "saving" ? "Saving…" : <>Looks right, save it <Icon name="arrowRight" size={16} /></>}
               </button>
+              {approval === "done" && analysis.saved ? (
+                <span className="profile-save-confetti" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
+              ) : null}
             </div>
           </motion.section>
         ) : null}

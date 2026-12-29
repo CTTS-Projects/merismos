@@ -4,6 +4,7 @@ import { ActionButton } from "@/components/action-button";
 import { useRef, useState } from "react";
 import { Meter } from "@/components/charts/meter";
 import { Icon } from "@/components/icon";
+import { SectionTitle } from "@/components/primitives";
 import { runStream } from "@/lib/ndjson";
 import type { CustomerResearch, CustomerTheme } from "@/lib/research/types";
 import { CopyButton, Progress, QuoteMark, RunMetaLine, ShowAllButton, pct } from "./shared";
@@ -62,7 +63,7 @@ export function CustomerResearchTool({ initial, live }: { initial: CustomerResea
       <section className="card tool-input">
         <div className="card-header">
           <div>
-            <h2>Add what customers have said</h2>
+            <SectionTitle icon="inbox">Add customer feedback</SectionTitle>
             <p>Add at least five reviews, emails, call notes or support messages.</p>
           </div>
         </div>
@@ -114,12 +115,12 @@ function CustomerResults({ result }: { result: CustomerResearch }) {
     <>
       <div className="result-head"><RunMetaLine meta={result} extra={`${result.itemsRead} comments read`} /></div>
       <div className="theme-columns">
-        <ThemeList title="What customers complain about" themes={result.complaints} total={result.itemsRead} />
-        <ThemeList title="Why customers buy" themes={result.reasonsToBuy} total={result.itemsRead} />
+        <ThemeList icon="message" title="Common complaints" themes={result.complaints} total={result.itemsRead} />
+        <ThemeList icon="target" title="Why customers buy" themes={result.reasonsToBuy} total={result.itemsRead} />
       </div>
       <section className="card">
         <div className="card-header">
-          <div><h2>Lines you can use in ads and emails</h2><p>Written in your customers&rsquo; own words.</p></div>
+          <SectionTitle icon="pen">Ideas for ads and emails</SectionTitle>
           <CopyButton text={result.hooks.map((hook) => hook.text).join("\n")} label="Copy all" />
         </div>
         <ul className="hook-list">
@@ -142,12 +143,12 @@ function CustomerResults({ result }: { result: CustomerResearch }) {
   );
 }
 
-function ThemeList({ title, themes, total }: { title: string; themes: CustomerTheme[]; total: number }) {
+function ThemeList({ icon, title, themes, total }: { icon: "message" | "target"; title: string; themes: CustomerTheme[]; total: number }) {
   const [open, setOpen] = useState(false);
   const shown = open ? themes : themes.slice(0, SHOWN);
   return (
     <section className="card">
-      <div className="card-header"><div><h2>{title}</h2></div></div>
+      <div className="card-header"><SectionTitle icon={icon}>{title}</SectionTitle></div>
       <ol className="theme-list">
         {shown.map((theme, index) => (
           <li key={theme.title} className="theme">

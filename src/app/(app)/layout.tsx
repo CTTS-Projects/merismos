@@ -25,7 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               email: viewer.user.email,
               workspaceName: viewer.workspace?.name ?? null,
               setupNeeded: viewer.setupNeeded,
-              businesses: viewer.businesses.map((business) => ({ id: business.id, name: business.name })),
+              businesses: viewer.businesses.map(({ id, name, domain }) => ({ id, name, domain })),
               currentId: workspaceId,
             }
           : null
