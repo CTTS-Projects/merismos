@@ -43,7 +43,7 @@ export default async function HomePage() {
 
   return (
     <div className="page home-page">
-      <PageHeader title="Home" description="Your last 30 days, and what to do next." />
+      <PageHeader title="Home" icon="gauge" description="Your next step and recent results." />
 
       {next ? (
         <section className="next-step brand-banner">

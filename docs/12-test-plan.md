@@ -238,17 +238,18 @@ Live result: Pass, confirmed by the tester. A local CSV fixture with a simulated
 - For each: how they describe themselves, pricing, strengths and what they don't say.
 - **How you can stand out** gives angles you could really use.
 
-Result: ☐ Pass ☐ Fix needed
+Live result: Pass, confirmed by the tester. Local checks also verified filter handling and flagged a quote attributed to the wrong competitor.
 
 ### 8. AI search
 
 **You**
-1. Step 4: press **Write questions for me**, edit one, then run the check. The cost shows before you start.
+1. In the menu, open **Your business → AI search → Start** (or **Open** if you’ve run it before). You can also open [AI search](https://www.merismos.io/visibility) directly.
+2. Under **Set up the check**, click **Write questions for me**. Open **See or edit the questions**, change one question, review the cost beside the button, and click **Run the check**.
+3. Open **See every answer and the websites AI used**. Check the mentions, competing brands and sources.
+4. Scroll to **Page fixes for AI search** and click **Write page fixes**. Under **Schema markup**, click **Copy** and paste the result into the [Schema Markup Validator](https://validator.schema.org/). Reload Merismos to confirm the fixes stayed saved.
 
 **Me**
 - Run it for a business that AI knows well and one it doesn't. Check the two results differ the way they should.
-
-2. Under the results, press **Write page fixes**.
 
 **Pass when**
 - How often you were named, who was named instead, and the websites the answers relied on.
@@ -263,7 +264,8 @@ Result: ☐ Pass ☐ Fix needed
 ### 9. Website check
 
 **You**
-1. Step 5: **Check my website**.
+1. Open **Your business → Website check → Start**, or go directly to [Website check](https://www.merismos.io/tracking).
+2. Check the address in **Your website**, then click **Check my website**. If you don’t have a website, use **Skip this step** in setup.
 
 **Me**
 - Check a site with Google tag and Meta pixel, one with a pixel added twice, and one with none.
@@ -277,9 +279,10 @@ Result: ☐ Pass ☐ Fix needed
 ### 10. Weekly summary
 
 **You**
-1. Step 6: add your email as a destination. Add Slack, Teams or Google Chat too if you use one.
-2. **Send a test**.
-3. **Write it and send it**.
+1. Open **Your business → Weekly summary → Start**, or go directly to [Weekly summary](https://www.merismos.io/reports).
+2. Scroll to **Where it’s sent**. Select **Email**, enter an address you control, and click **Add Email**. If your address is already listed, use that row.
+3. Click **Send a test** beside the address and check your inbox.
+4. Return to **This week’s summary** at the top and click **Write it and send it**. If multiple destinations are configured, the button says **Write it and send to all … places** and sends to every listed destination.
 
 **Me**
 - Write a summary with every source filled in, and with nothing connected. Check neither breaks.
@@ -296,12 +299,10 @@ Result: ☐ Pass ☐ Fix needed
 *Landing pages, Content, Brand kit, Publicity and Best-seller plan are under **More** in the menu.*
 
 **You**
-1. Open Home. The menu shows Home, Ads, Outreach, Agent, Your business, More and Help. Press **More**.
-2. Open **Your business**: the six steps, each with Done or Not yet.
-3. On Home, Agent, Ads and Outreach, press **Show more** at the bottom.
-4. Hover the daily chart (under **Show more** on Home), and press **Show the numbers**.
-5. Look at Home on a phone.
-6. Optional: in Vercel, set `SHOW_EXAMPLES=true`, redeploy, and open Agent with a new account that hasn't done step 1. Set it back to `false`.
+1. Click **Home** in the sidebar, or open [Home](https://www.merismos.io/). If setup opens, click **Finish later** in the top-right corner. On a phone, tap the menu icon in the top-left corner to open the sidebar.
+2. Expand **More** in the sidebar. Check that Landing pages, Content, Brand kit, Publicity and Best-seller plan appear. Open [Your business](https://www.merismos.io/your-business) from the sidebar and check the six step statuses.
+3. Return to **Home** and expand **Show more** below the main results. With ads connected, hover or tap a point on the daily chart, then click **Show the numbers** below it. Check that the numbers agree. Check the same layout on your phone.
+4. Open **Ads → Show more** to check that the secondary tools are easy to find. Open **Outreach** and **Agent** from the sidebar and check their main actions are easy to spot.
 
 **Me**
 - Check Home with nothing done, with half the steps done and with everything done, at phone and laptop widths.

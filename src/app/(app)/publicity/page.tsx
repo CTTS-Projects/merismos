@@ -23,7 +23,7 @@ export default async function PublicityPage() {
   if (!workspace) {
     return (
       <div className="page research-page">
-        <PageHeader title="Publicity" description="A press release from your news, journalists who cover your market with a pitch for each, and a media kit page to send them to." />
+        <PageHeader title="Publicity" icon="fileText" description="Draft a press release, find journalists, or publish a media kit." />
         <div className="inline-notice" role="status"><Icon name="layers" size={15} /><span><strong>This is an example.</strong> Sign in to write your own.</span></div>
         <PublicityTool initialRelease={samplePressRelease()} initialList={sampleMediaList()} kit={null} defaults={{ ...EMPTY_MEDIA_KIT, oneLiner: "Brand design for small businesses, from logo to launch." }} approvedClaims={[]} live={false} aiReady={aiReady} hasLogo={false} contactEmail="" />
       </div>
@@ -44,7 +44,7 @@ export default async function PublicityPage() {
 
   return (
     <div className="page research-page">
-      <PageHeader title="Publicity" description="A press release from your news, journalists who cover your market with a pitch for each, and a media kit page to send them to." />
+      <PageHeader title="Publicity" icon="fileText" description="Draft a press release, find journalists, or publish a media kit." />
       <PublicityTool initialRelease={release?.result ?? null} initialList={list?.result ?? null} kit={kit} defaults={defaults} approvedClaims={twin.approvedClaims} live aiReady={aiReady} hasLogo={Boolean(brand?.logo)} contactEmail={email} />
     </div>
   );

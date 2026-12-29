@@ -31,7 +31,7 @@ const QUESTIONS: { q: string; a: string; link?: { href: string; label: string } 
 export default function HelpPage() {
   return (
     <div className="page research-page">
-      <PageHeader title="Help" description="How Merismos works, and what to do if something looks wrong." />
+      <PageHeader title="Help" icon="help" />
 
       <section className="card guide-facts" id="find-business-facts" aria-labelledby="guide-facts-heading">
         <div className="guide-facts-copy">

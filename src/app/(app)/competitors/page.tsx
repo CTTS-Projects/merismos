@@ -29,7 +29,7 @@ export default async function CompetitorsPage() {
     <div className="page research-page">
       <PageHeader
         title="Competitors"
-        description="How your competitors sell, and where you can stand out."
+        icon="crosshair"
       />
       <CompetitorTool initial={run?.result ?? null} saved={saved} live={integrationStatus().ai} />
       <CompetitorAdsTool

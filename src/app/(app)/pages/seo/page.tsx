@@ -21,7 +21,7 @@ export default async function SeoPagesPage({ searchParams }: { searchParams: Par
   return (
     <div className="page pages-page">
       <Link href="/pages" className="back-link"><Icon name="arrowLeft" size={15} />Landing pages</Link>
-      <PageHeader title="SEO pages" description="One useful page for each row of your own data, checked so none is a copy, then watched in Google for 60 days." />
+      <PageHeader title="SEO pages" icon="search" description="Turn your data into pages and track them in Google." />
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       {params.sc === "connected" ? <p className="form-success" role="status">Search Console is connected.</p> : null}
       {sets && sets.length ? (

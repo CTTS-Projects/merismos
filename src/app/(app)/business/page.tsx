@@ -19,7 +19,7 @@ export default async function BusinessPage() {
   if (viewer.mode !== "live" || !workspace || !supabase) {
     return (
       <div className="page business-page">
-        <PageHeader title="Business settings" description="The business's name, who can open it, and removing it." />
+        <PageHeader title="Business settings" icon="settings" description="Manage business details and access." />
         <div className="inline-notice" role="status">
           <Icon name="layers" size={15} />
           <span>{viewer.mode === "live" ? <>Finish <Link href="/onboarding">step 1</Link> first: it creates your business.</> : "Sign in to manage your business and invite people."}</span>
@@ -38,7 +38,7 @@ export default async function BusinessPage() {
 
   return (
     <div className="page business-page">
-      <PageHeader title="Business settings" description={`${workspace.name}: its name, who can open it, and removing it. Each business in your account has its own.`} />
+      <PageHeader title="Business settings" icon="settings" description={workspace.name} />
       {setupNeeded ? <div className="inline-notice strong" role="alert"><Icon name="alert" size={15} /><span>{DB_UPDATE_NEEDED}</span></div> : null}
       <Link href="/brand" className="card follow-link">
         <span><strong>Brand kit</strong><small>Your colours, fonts, logo and tone of voice. Read them from your website, or set them up here if you don&rsquo;t have one.</small></span>

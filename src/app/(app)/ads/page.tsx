@@ -80,7 +80,8 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
       <ConnectReturn />
       <PageHeader
         title="Ads"
-        description="What each campaign costs and brings in. Nothing changes until you say yes."
+        icon="megaphone"
+        description="Review campaign costs, results, and suggested changes."
       />
 
       {state.state !== "no-workspace" ? <PlatformStrip items={strip} current={platform} live={viewer.mode === "live"} /> : null}

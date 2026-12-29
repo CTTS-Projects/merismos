@@ -32,7 +32,7 @@ export default async function SeoSetPage({ params, searchParams }: { params: Par
   return (
     <div className="page pages-page seo-set-page">
       <Link href="/pages/seo" className="back-link"><Icon name="arrowLeft" size={15} />SEO pages</Link>
-      <PageHeader title={set.name} description="Check the rows, write and approve the pages, put them on your website, then watch them in Google." />
+      <PageHeader title={set.name} icon="search" description="Review, publish, and track your SEO pages." />
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       {query.sc === "connected" ? <p className="form-success" role="status">Search Console is connected.</p> : null}
       <SeoSetView set={set} pages={found.pages} verdicts={gateRows(rows, set.pattern)} live={integrationStatus().ai} searchConsole={searchConsole} googleReady={Boolean(googleApp())} now={new Date().toISOString()} />

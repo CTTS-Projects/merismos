@@ -53,7 +53,7 @@ export default async function AgentPage() {
 
   return (
     <div className="page research-page agent-page">
-      <PageHeader title="Agent" description="It reads your replies and watches your ads every morning and afternoon, does the routine work, and asks you about the rest. You decide what it may do on its own." />
+      <PageHeader title="Agent" icon="bot" description="Review tasks and choose what the agent can do." />
       {!props.live ? (
         <div className="inline-notice" role="status"><Icon name="layers" size={15} /><span><strong>This is an example.</strong> Sign in, then connect your ads or Instantly, and the agent starts on its next run.</span></div>
       ) : null}

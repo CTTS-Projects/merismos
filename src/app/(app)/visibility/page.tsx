@@ -42,7 +42,8 @@ export default async function VisibilityPage() {
     <div className="page research-page">
       <PageHeader
         title="AI search"
-        description="When buyers ask AI assistants what to buy, do they mention you?"
+        icon="eye"
+        description="See when AI assistants mention your business."
       />
       <VisibilityTool
         initial={run?.result ?? null}

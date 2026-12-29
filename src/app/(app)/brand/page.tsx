@@ -28,7 +28,7 @@ export default async function BrandPage() {
   const kit = workspace && supabase ? await brandKitOrEmpty(supabase, workspace.id) : exampleKit();
   return (
     <div className="page research-page">
-      <PageHeader title="Brand kit" description="Your colours, fonts, logo and tone of voice, in one place. Merismos uses them everywhere it makes something for you." />
+      <PageHeader title="Brand kit" icon="type" description="Set the look and voice Merismos uses for your business." />
       {!workspace ? (
         <div className="inline-notice" role="status"><Icon name="layers" size={15} /><span><strong>This is an example.</strong> Sign in to set up your own brand.</span></div>
       ) : null}

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/icon";
-import { StatusPill } from "@/components/primitives";
+import { SectionTitle, StatusPill } from "@/components/primitives";
 import { runStream } from "@/lib/ndjson";
 import type { AiFixesResult } from "@/lib/research/ai-fixes-rules";
 import { CopyButton, Progress, RunMetaLine, ShowAllButton } from "./shared";
@@ -31,8 +31,8 @@ export function AiFixesTool({ initial, live }: { initial: AiFixesResult | null; 
     <section className="card ai-fixes">
       <div className="card-header">
         <div>
-          <h2>Make your pages easy for AI to quote</h2>
-          <p>AI assistants quote pages that answer the buyer&rsquo;s question in the first lines, show real numbers and say who wrote them. This writes those changes for your main pages, using only facts you approved.</p>
+          <SectionTitle icon="fileText">Page fixes for AI search</SectionTitle>
+          <p>Draft clearer openings using approved business facts.</p>
         </div>
       </div>
       <div className="tool-body">

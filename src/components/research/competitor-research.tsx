@@ -3,7 +3,8 @@
 import { ActionButton } from "@/components/action-button";
 import { useState } from "react";
 import { Icon } from "@/components/icon";
-import { EmptyState } from "@/components/primitives";
+import { SectionTitle } from "@/components/primitives";
+import { WebsiteAvatar } from "@/components/website-avatar";
 import { runStream } from "@/lib/ndjson";
 import type { CompetitorResearch } from "@/lib/research/types";
 import { Progress, QuoteMark, RunMetaLine } from "./shared";
@@ -78,7 +79,7 @@ export function CompetitorTool({ initial, saved, live }: { initial: CompetitorRe
     <>
       <section className="card tool-input">
         <div className="card-header">
-          <div><h2>Your competitors&rsquo; websites</h2><p>Add up to {MAX}, or let Merismos find them for you.</p></div>
+          <div><SectionTitle icon="globe">Competitor websites</SectionTitle><p>Find suggestions or add up to {MAX} websites.</p></div>
         </div>
         <div className="tool-body">
           <div className="filter-row" role="group" aria-label="Find competitors">
@@ -112,10 +113,13 @@ export function CompetitorTool({ initial, saved, live }: { initial: CompetitorRe
                 <li key={item.domain}>
                   <label className={chosen.has(item.domain) ? "is-on" : ""}>
                     <input type="checkbox" checked={chosen.has(item.domain)} onChange={() => toggle(item.domain)} />
-                    <span>
-                      <strong>{item.name || item.domain}</strong>
-                      <small>{item.domain}{item.kind ? ` · ${item.kind === "direct" ? "same kind of product" : "other way to solve it"}` : ""}</small>
-                      {item.why ? <em>{item.why}</em> : null}
+                    <span className="suggestion-profile">
+                      <WebsiteAvatar name={item.name || item.domain} domain={item.domain} />
+                      <span>
+                        <strong>{item.name || item.domain}</strong>
+                        <small>{item.domain}{item.kind ? ` · ${item.kind === "direct" ? "same kind of product" : "other way to solve it"}` : ""}</small>
+                        {item.why ? <em>{item.why}</em> : null}
+                      </span>
                     </span>
                   </label>
                 </li>
@@ -149,11 +153,7 @@ export function CompetitorTool({ initial, saved, live }: { initial: CompetitorRe
         </div>
       </section>
 
-      {result ? <CompetitorResults result={result} /> : (
-        <section className="card">
-          <EmptyState icon="crosshair" title="Nothing here yet" body="Add the competitors your buyers also look at. You'll see how each one sells itself, and where you can stand out." />
-        </section>
-      )}
+      {result ? <CompetitorResults result={result} /> : null}
     </>
   );
 }
@@ -163,7 +163,7 @@ function CompetitorResults({ result }: { result: CompetitorResearch }) {
     <>
       <div className="result-head"><RunMetaLine meta={result} extra={`${result.competitors.length} competitor${result.competitors.length === 1 ? "" : "s"} compared`} /></div>
       <section className="card highlight-card">
-        <div className="card-header"><div><h2>How you can stand out</h2><p>Based on what your competitors don&rsquo;t say, and what you can prove.</p></div></div>
+        <div className="card-header"><SectionTitle icon="target">How you can stand out</SectionTitle></div>
         <ol className="theme-list">
           {result.anglesToOwn.map((angle, index) => (
             <li key={angle.angle} className="theme"><strong>{index + 1}. {angle.angle}</strong><p>{angle.why}</p></li>
@@ -173,7 +173,7 @@ function CompetitorResults({ result }: { result: CompetitorResearch }) {
       <div className="competitor-grid">
         {result.competitors.map((competitor) => (
           <article key={competitor.domain} className="card competitor-card">
-            <div className="card-header"><div><h3>{competitor.name}</h3><p>{competitor.domain}</p></div></div>
+            <div className="card-header"><div className="competitor-identity"><WebsiteAvatar name={competitor.name} domain={result.mode === "live" ? competitor.domain : null} /><div><h3>{competitor.name}</h3><p>{competitor.domain}</p></div></div></div>
             {competitor.error && !competitor.positioning ? (
               <p className="card-note">{competitor.error}</p>
             ) : (
@@ -201,7 +201,7 @@ function CompetitorResults({ result }: { result: CompetitorResearch }) {
         ))}
       </div>
       <details className="card more-detail">
-        <summary><span>Other differences, and what not to copy</span><Icon name="chevronDown" size={16} /></summary>
+        <summary><span>Differences and cautions</span><Icon name="chevronDown" size={16} /></summary>
         <div className="tool-body">
           <ul className="plain-list">{result.differences.map((item) => <li key={item}>{item}</li>)}</ul>
           <p className="eyebrow">Don&rsquo;t copy</p>

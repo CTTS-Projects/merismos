@@ -21,7 +21,7 @@ export default async function PagesPage() {
 
   return (
     <div className="page pages-page">
-      <PageHeader title="Landing pages" description="A page for your ads with a form for leads. Test two versions to see which brings more." />
+      <PageHeader title="Landing pages" icon="layers" description="Build lead forms and test two versions." />
       <NewPage live={integrationStatus().ai} signedIn={Boolean(workspace)} ready={pages !== null} />
       {workspace ? (
         <Link href="/pages/follow-up" className="card follow-link">

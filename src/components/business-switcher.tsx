@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
 import { addBusiness, switchBusiness, type AddBusinessState } from "@/app/actions/business";
 import { Icon } from "@/components/icon";
-import { initials, MAX_BUSINESSES } from "@/lib/business";
+import { WebsiteAvatar } from "@/components/website-avatar";
+import { MAX_BUSINESSES } from "@/lib/business";
 
-export type SwitcherBusiness = { id: string; name: string };
+export type SwitcherBusiness = { id: string; name: string; domain: string | null };
 
 /**
  * The business name at the top of the menu. Pressing it lists every business
@@ -69,7 +70,7 @@ export function BusinessSwitcher({ businesses, currentId, onDone }: { businesses
         aria-controls={listId}
         onClick={() => (open ? close() : setOpen(true))}
       >
-        <span className="workspace-monogram">{initials(name)}</span>
+        <WebsiteAvatar name={name} domain={current?.domain} className="workspace-monogram" />
         <span className="workspace-copy">
           <strong>{name}</strong>
           <small>{businesses.length > 1 ? `Switch business · ${businesses.length}` : "Switch or add a business"}</small>
@@ -91,6 +92,7 @@ export function BusinessSwitcher({ businesses, currentId, onDone }: { businesses
                     disabled={switching}
                     onClick={() => pick(business.id)}
                   >
+                    <WebsiteAvatar name={business.name} domain={business.domain} className="business-option-avatar" />
                     <span>{business.name}</span>
                     {isCurrent ? <Icon name="check" size={15} strokeWidth={2.4} /> : pendingId === business.id ? <small>Opening…</small> : null}
                   </button>
