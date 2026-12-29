@@ -210,7 +210,7 @@ Local result: With a simulated AI response, the email and ad flagged a planted u
 ### 6. Customers
 
 **You**
-1. Step 2: upload a review export (CSV or text), or paste a few customer notes.
+1. Step 2: upload a review export (CSV or text), or paste at least five customer notes, one per paragraph.
 2. Press **Find what customers say**.
 
 **Me**
@@ -221,13 +221,13 @@ Local result: With a simulated AI response, the email and ad flagged a planted u
 - Quotes are word for word from what you gave.
 - Lines for ads use the customers' own words.
 
-Result: ☐ Pass ☐ Fix needed
+Live result: Pass, confirmed by the tester. A local CSV fixture with a simulated AI response also confirmed that invented quotes, phrases and hooks were excluded.
 
 ### 7. Competitors
 
 **You**
 1. Step 3: **Find competitors**. Set where they sell to your country and the size to about your size.
-2. Tick two, add one by name, press **Compare with my business**.
+2. Tick two, add one by website address, then press **Compare with my business**.
 
 **Me**
 - The same for a test business, with each filter changed in turn.
