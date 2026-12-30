@@ -15,9 +15,9 @@ export function BrandMark({ className = "brand-mark" }: { className?: string }) 
   );
 }
 
-export function Logo({ compact = false }: { compact?: boolean }) {
+export function Logo({ compact = false, onNavigate }: { compact?: boolean; onNavigate?: () => void }) {
   return (
-    <Link href="/" className="brand" aria-label="Merismos home">
+    <Link href="/" className="brand" aria-label="Merismos home" onNavigate={onNavigate}>
       <BrandMark />
       {compact ? null : <span className="brand-word">merismos</span>}
     </Link>

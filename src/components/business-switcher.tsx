@@ -26,6 +26,7 @@ export function BusinessSwitcher({ businesses, currentId, pendingId, onPick, onD
   const [error, setError] = useState<string | null>(null);
   const [added, add, addPending] = useActionState<AddBusinessState, FormData>(addBusiness, {});
   const listId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const current = businesses.find((business) => business.id === currentId) ?? businesses[0] ?? null;
   const name = current?.name ?? "Your business";
@@ -40,21 +41,12 @@ export function BusinessSwitcher({ businesses, currentId, pendingId, onPick, onD
     setError(null);
   }
 
-  // Escape closes the list wherever focus is.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      setAdding(false);
-      setError(null);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
-
   function pick(business: SwitcherBusiness) {
-    if (business.id === current?.id) return close();
+    if (business.id === current?.id) {
+      close();
+      triggerRef.current?.focus();
+      return;
+    }
     setError(null);
     onPick(business, (failure) => {
       if (failure) return setError(failure);
@@ -63,8 +55,15 @@ export function BusinessSwitcher({ businesses, currentId, pendingId, onPick, onD
   }
 
   return (
-    <div className="business-switch">
+    <div className="business-switch" onKeyDown={(event) => {
+      if (event.key !== "Escape" || !open || pendingId || addPending) return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      triggerRef.current?.focus();
+    }}>
       <button
+        ref={triggerRef}
         type="button"
         className="business-current"
         aria-expanded={open}
@@ -75,7 +74,7 @@ export function BusinessSwitcher({ businesses, currentId, pendingId, onPick, onD
         <WebsiteAvatar name={name} domain={current?.domain} className="workspace-monogram" />
         <span className="workspace-copy">
           <strong>{name}</strong>
-          <small>{businesses.length > 1 ? `Switch business · ${businesses.length}` : "Switch or add a business"}</small>
+          <small>{businesses.length > 1 ? "Switch business" : "Manage business"}</small>
         </span>
         <Icon name="chevronDown" size={16} />
       </button>
