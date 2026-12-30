@@ -12,6 +12,7 @@ export type ShownPage = {
   askCompany: boolean;
   askMessage: boolean;
   privacyUrl: string | null;
+  followUps?: boolean;
   live: boolean;
 };
 
@@ -49,6 +50,7 @@ export function LandingView({ page, version, preview, source, brand = null }: { 
             askMessage={page.askMessage}
             source={source}
             preview={preview}
+            followUps={page.followUps ?? false}
           />
         </div>
       </section>

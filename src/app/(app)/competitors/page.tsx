@@ -30,7 +30,6 @@ export default async function CompetitorsPage() {
       <PageHeader
         title="Competitors"
         icon="crosshair"
-        artwork={{ src: "/workspace/comparison-sheets.webp", width: 500, height: 294 }}
       />
       <CompetitorTool initial={run?.result ?? null} saved={saved} live={integrationStatus().ai} />
       <CompetitorAdsTool

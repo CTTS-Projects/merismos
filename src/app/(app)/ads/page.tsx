@@ -82,7 +82,6 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
         title="Ads"
         icon="megaphone"
         description="Review campaign costs, results, and suggested changes."
-        artwork={{ src: "/workspace/ad-proofs.webp", width: 500, height: 337 }}
       />
 
       {state.state !== "no-workspace" ? <PlatformStrip items={strip} current={platform} live={viewer.mode === "live"} /> : null}

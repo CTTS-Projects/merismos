@@ -38,15 +38,13 @@ export function firstName(name: string | null | undefined): string {
 
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** One email for one lead: {name} filled in, and a footer saying why they got it and how to stop. */
-export function renderEmail(step: FlowStep, lead: { name: string | null }, business: string, unsubscribeUrl: string): { subject: string; text: string; html: string } {
+/** The follow-up copy. The delivery layer adds sender details and the opt-out. */
+export function renderEmail(step: FlowStep, lead: { name: string | null }): { subject: string; text: string; html: string } {
   const fill = (text: string) => text.replace(/\{name\}/gi, firstName(lead.name));
   const subject = fill(step.subject).replace(/[\r\n]+/g, " ");
   const body = fill(step.body);
-  const footer = `You're getting this because you left your details with ${business}. Don't want these emails? Unsubscribe: ${unsubscribeUrl}`;
   const paragraphs = body.split(/\n\n+/).map((part) => `<p style="margin:0 0 14px">${escapeHtml(part).replace(/\n/g, "<br>")}</p>`).join("");
-  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:560px">${paragraphs}<p style="margin:28px 0 0;font-size:12px;color:#777">You&rsquo;re getting this because you left your details with ${escapeHtml(business)}. <a href="${escapeHtml(unsubscribeUrl)}" style="color:#777">Unsubscribe</a></p></div>`;
-  return { subject, text: `${body}\n\n--\n${footer}`, html };
+  return { subject, text: body, html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#1a1a1a;max-width:560px">${paragraphs}</div>` };
 }
 
 /** When the next email is due: counted from when the lead arrived. Null when the sequence is finished. */

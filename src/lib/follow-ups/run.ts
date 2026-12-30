@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { audit } from "@/lib/data/connections";
 import { emailReady, sendEmail } from "@/lib/delivery/email";
+import type { EmailFooter } from "@/lib/delivery/footer";
 import { siteUrl } from "@/lib/site";
 import { nextSendAt, renderEmail, type FlowStep } from "./rules.ts";
 
@@ -21,21 +22,35 @@ export function unsubscribeUrl(token: string): string {
   return `${siteUrl()}/u/${token}`;
 }
 
+export function followUpFooter(business: string, postalAddress: string, replyTo: string, token?: string): EmailFooter {
+  return {
+    company: business,
+    postalAddress,
+    contactEmail: replyTo,
+    note: token ? `You’re receiving this because you agreed to receive follow-up emails from ${business}.` : "This is a test. Live emails have an unsubscribe link here.",
+    preference: token ? { label: "Unsubscribe", url: unsubscribeUrl(token) } : undefined,
+  };
+}
+
 export async function runFollowUps(admin: SupabaseClient, deadline: number): Promise<FollowUpRun> {
   const outcome: FollowUpRun = { sent: 0, failed: 0, finished: 0 };
   if (!emailReady()) return { ...outcome, note: "Email isn't set up (RESEND_API_KEY and EMAIL_FROM)." };
-  const { data: flows, error } = await admin.from("follow_up_flows").select("workspace_id, steps, from_name, reply_to, workspaces(name)").eq("status", "on");
+  const { data: flows, error } = await admin.from("follow_up_flows").select("workspace_id, steps, from_name, reply_to, postal_address, workspaces(name)").eq("status", "on");
   if (error) return { ...outcome, note: "Follow-ups aren't set up in the database yet." };
 
   for (const flow of flows ?? []) {
     if (outcome.sent + outcome.failed >= PER_RUN || Date.now() > deadline) break;
     const steps = (flow.steps ?? []) as FlowStep[];
-    const business = (flow.workspaces as unknown as { name: string } | null)?.name ?? "us";
+    const business = (flow.workspaces as unknown as { name: string } | null)?.name;
+    const postalAddress = (flow.postal_address as string | null)?.trim();
+    const replyTo = (flow.reply_to as string | null)?.trim();
+    if (!business || !postalAddress || !replyTo) continue;
     const { data: due } = await admin
       .from("leads")
       .select("id, email, name, created_at, flow_step, unsub_token")
       .eq("workspace_id", flow.workspace_id)
       .eq("flow_group", "emails")
+      .not("follow_up_consent_at", "is", null)
       .is("flow_stopped", null)
       .is("unsubscribed_at", null)
       .is("customer_at", null)
@@ -52,15 +67,14 @@ export async function runFollowUps(admin: SupabaseClient, deadline: number): Pro
         outcome.finished += 1;
         continue;
       }
-      const link = unsubscribeUrl(lead.unsub_token);
-      const email = renderEmail(step, lead, business, link);
+      const email = renderEmail(step, lead);
       const result = await sendEmail({
         to: [lead.email],
-        subject: email.subject,
-        html: email.html,
-        text: email.text,
+        ...email,
         fromName: (flow.from_name as string | null) ?? business,
-        replyTo: (flow.reply_to as string | null) ?? undefined,
+        replyTo,
+        footer: followUpFooter(business, postalAddress, replyTo, lead.unsub_token),
+        idempotencyKey: `follow-up-${lead.id}-${lead.flow_step}`,
         headers: { "List-Unsubscribe": `<${siteUrl()}/api/u/${lead.unsub_token}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
       });
       if (result.sent) {
@@ -68,7 +82,11 @@ export async function runFollowUps(admin: SupabaseClient, deadline: number): Pro
         await admin
           .from("leads")
           .update({ flow_step: lead.flow_step + 1, flow_next_at: next?.toISOString() ?? null, flow_stopped: next ? null : "done" })
-          .eq("id", lead.id);
+          .eq("id", lead.id)
+          .eq("flow_step", lead.flow_step)
+          .is("unsubscribed_at", null)
+          .is("customer_at", null)
+          .is("flow_stopped", null);
         outcome.sent += 1;
         sentHere += 1;
         if (!next) outcome.finished += 1;

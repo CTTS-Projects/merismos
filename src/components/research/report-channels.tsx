@@ -53,7 +53,7 @@ export function ReportChannels({ channels, setupNeeded, live, emailReady }: { ch
   const disabled = !live || setupNeeded;
 
   return (
-    <section className="card channels-card">
+    <section className="card channels-card" id="report-channels">
       <div className="card-header">
         <div>
           <h2>Where it&rsquo;s sent</h2>

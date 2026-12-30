@@ -28,6 +28,7 @@ export function LeadForm({
   askMessage,
   source,
   preview,
+  followUps,
 }: {
   slug: string;
   version: string;
@@ -37,6 +38,7 @@ export function LeadForm({
   askMessage: boolean;
   source: string;
   preview: boolean;
+  followUps: boolean;
 }) {
   const [state, action, pending] = useActionState<LeadState, FormData>(submitLead, {});
   const [started, setStarted] = useState("");
@@ -78,6 +80,12 @@ export function LeadForm({
         <label className="lp-field">
           <span>Anything we should know? (optional)</span>
           <textarea name="message" rows={3} maxLength={2000} defaultValue={state.fields?.message} />
+        </label>
+      ) : null}
+      {followUps ? (
+        <label className="lp-follow-up-consent">
+          <input type="checkbox" name="followUpConsent" value="yes" />
+          <span>I’d like to receive follow-up emails from {business}. I can unsubscribe at any time.</span>
         </label>
       ) : null}
       {state.error ? <p className="lp-error" role="alert">{state.error}</p> : null}

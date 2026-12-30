@@ -193,7 +193,7 @@ export function PeopleStep({ live, apollo, buyer, people, onAdd, onRemove, onCle
           </label>
           <div className="tool-actions">
             <button type="button" className="button" onClick={addPasted} disabled={!pasted.trim()}><Icon name="plus" size={15} />Add to the list</button>
-            <span className="muted">Only add people you&rsquo;re allowed to email: business contacts, or people who agreed to hear from you.</span>
+            <span className="muted">Only add contacts you have permission to email. Obtain consent where it&rsquo;s required.</span>
           </div>
         </>
       )}

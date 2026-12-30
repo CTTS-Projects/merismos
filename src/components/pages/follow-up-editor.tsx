@@ -17,6 +17,7 @@ export function FollowUpEditor({
   steps: initialSteps,
   fromName: initialFrom,
   replyTo: initialReply,
+  postalAddress: initialAddress,
   stats,
   waiting,
   verdict,
@@ -29,6 +30,7 @@ export function FollowUpEditor({
   steps: FlowStep[];
   fromName: string;
   replyTo: string;
+  postalAddress: string;
   stats: { emails: GroupStats; holdout: GroupStats };
   waiting: number;
   verdict: FlowVerdict;
@@ -39,6 +41,7 @@ export function FollowUpEditor({
   const [steps, setSteps] = useState<Draft[]>(initialSteps.map((step) => ({ day: String(step.day), subject: step.subject, body: step.body })));
   const [fromName, setFromName] = useState(initialFrom);
   const [replyTo, setReplyTo] = useState(initialReply);
+  const [postalAddress, setPostalAddress] = useState(initialAddress);
   const [dirty, setDirty] = useState(!saved);
   const [result, setResult] = useState<FollowUpResult | null>(null);
   const [writing, setWriting] = useState(false);
@@ -82,7 +85,7 @@ export function FollowUpEditor({
       <header className="page-header pages-head">
         <div>
           <h1>Follow-up emails</h1>
-          <p className="page-description">Short emails to people who leave their details on your landing pages, until they become a customer, reply or unsubscribe. 1 in 10 new leads get none, so you can see what the emails add.</p>
+          <p className="page-description">Send follow-ups to people who opt in on your landing pages. One in ten who opt in gets no emails so you can compare results.</p>
         </div>
         <div className="pages-head-actions">
           <StatusPill label={pill.label} tone={pill.tone} />
@@ -94,7 +97,7 @@ export function FollowUpEditor({
         </div>
       </header>
       {result ? <p className={result.ok ? "form-success" : "form-error"} role={result.ok ? "status" : "alert"}>{result.ok ? result.message : result.error}</p> : null}
-      {!ready ? <p className="form-error" role="alert">The database needs updating first: migration 0013 runs on the next deploy.</p> : null}
+      {!ready ? <p className="form-error" role="alert">The database needs updating first. Migrations run on the next production deploy.</p> : null}
       {!emailReady ? <p className="muted pages-hint">Email isn&rsquo;t set up on the server yet (RESEND_API_KEY and EMAIL_FROM), so these can&rsquo;t be turned on.</p> : null}
 
       <section className="card">
@@ -113,7 +116,7 @@ export function FollowUpEditor({
 
       <section className="card">
         <div className="card-header">
-          <div><h2>The emails</h2><p>Write <code>{"{name}"}</code> for the person&rsquo;s first name. A line saying why they got it, with an unsubscribe link, is added to each one.</p></div>
+          <div><h2>The emails</h2><p>Use <code>{"{name}"}</code> for the person&rsquo;s first name. Every live email includes your business details and an unsubscribe link.</p></div>
           <div className="version-actions">
             <button className="button button-small" type="button" disabled={writing || pending || !ai} title={ai ? undefined : "Add your AI key first"} onClick={() => void write()}>{writing ? "Writing…" : "Write them for me"}</button>
           </div>
@@ -123,6 +126,7 @@ export function FollowUpEditor({
             <label className="field"><span>From name</span><input value={fromName} maxLength={80} onChange={(event) => { setFromName(event.target.value); setDirty(true); }} /></label>
             <label className="field"><span>Replies go to</span><input type="email" value={replyTo} maxLength={254} onChange={(event) => { setReplyTo(event.target.value); setDirty(true); }} /></label>
           </div>
+          <label className="field"><span>Business mailing address</span><textarea rows={2} value={postalAddress} maxLength={500} onChange={(event) => { setPostalAddress(event.target.value); setDirty(true); }} /></label>
         </div>
         {steps.map((step, index) => (
           <div key={index} className="follow-step">
@@ -147,7 +151,7 @@ export function FollowUpEditor({
 
       <div className={`save-bar${dirty ? " dirty" : ""}`}>
         <span>{dirty ? "You have changes that aren't saved." : "All changes saved."}</span>
-        <button className="button button-primary" type="button" disabled={pending || !dirty || !ready} onClick={() => run(() => saveFlow({ steps, fromName, replyTo }), true)}>{pending ? "Saving…" : "Save emails"}</button>
+        <button className="button button-primary" type="button" disabled={pending || !dirty || !ready} onClick={() => run(() => saveFlow({ steps, fromName, replyTo, postalAddress }), true)}>{pending ? "Saving…" : "Save emails"}</button>
       </div>
     </>
   );

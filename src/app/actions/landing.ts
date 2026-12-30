@@ -73,6 +73,7 @@ export async function submitLead(_previous: LeadState, formData: FormData): Prom
     p_message: input.message ?? null,
     p_source: source,
     p_ip_hash: ipHash,
+    p_follow_up_consent: raw.followUpConsent === "yes",
   });
   if (error) {
     console.error("[landing] submit", error.code);

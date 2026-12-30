@@ -297,7 +297,7 @@ export function startChecks(input: StartInput): CheckItem[] {
       label: "Your name and postal address are on every email",
       ok: Boolean(input.settings.senderName.trim() && input.settings.postalAddress.trim()),
       blocking: true,
-      detail: input.settings.senderName.trim() && input.settings.postalAddress.trim() ? undefined : "The law in the US, UK and EU asks for who's sending and where you are. Add both below.",
+      detail: input.settings.senderName.trim() && input.settings.postalAddress.trim() ? undefined : "Add your sender name and a valid business mailing address below.",
     },
     {
       key: "facts",

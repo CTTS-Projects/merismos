@@ -11,6 +11,7 @@ import { Logo } from "@/components/logo";
 import { PendingButton } from "@/components/pending-button";
 import { SetupShell } from "@/components/setup-shell";
 import { WorkspaceLink } from "@/components/workspace-link";
+import { WorkspaceArtwork } from "@/components/workspace-artwork";
 import { WorkspaceLoader } from "@/components/workspace-loader";
 import { WorkspaceSearch } from "@/components/workspace-search";
 import { initials } from "@/lib/business";
@@ -104,7 +105,7 @@ export function AppShell({
   const search = <WorkspaceSearch key={account?.currentId ?? "no-business"} dialogRef={searchRef} canSearchFacts={Boolean(account?.currentId) && !account?.setupNeeded} />;
   const switchLoader = pendingBusiness && <WorkspaceLoader business={pendingBusiness.name} />;
   const setupStep = setup ? setupStepFor(pathname) : null;
-  if (setupStep) return <><SetupShell step={setupStep} progress={progress} searchButton={searchButton(true)}>{children}</SetupShell>{search}{switchLoader}</>;
+  if (setupStep) return <><SetupShell step={setupStep} progress={progress} searchButton={searchButton(true)}><WorkspaceArtwork pathname={pathname} />{children}</SetupShell>{search}{switchLoader}</>;
 
   const workspaceName = account ? account.workspaceName ?? "Your workspace" : "Example workspace";
 
@@ -213,6 +214,7 @@ export function AppShell({
               <span><strong>The database isn&rsquo;t set up yet.</strong> It sets itself up on the next deploy, or run <code>npm run db:migrate</code> on your computer.</span>
             </div>
           ) : null}
+          <WorkspaceArtwork pathname={pathname} />
           {children}
         </main>
         {search}
