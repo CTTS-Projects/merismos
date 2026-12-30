@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { choosePages, citedFacts, MAX_FIX_PAGES, schemaMarkup } from "./ai-fixes-rules.ts";
 import { sampleAiFixes } from "./samples.ts";
+import { pageUpdatePrompt, verifyPageFix } from "./ai-fix-publishing.ts";
 
 const long = "Words about the business. ".repeat(20);
 
@@ -48,4 +49,28 @@ test("ai fixes: the example has unbacked pages flagged and markup that matches i
   assert.ok(sample.pages.some((page) => !page.backed && page.facts.length === 0));
   assert.ok(sample.pages.filter((page) => page.backed).every((page) => page.facts.length > 0));
   for (const item of sample.faq) assert.ok(sample.schema.includes(item.answer));
+});
+
+test("page update prompts use approved openings and attach the FAQ to its target page only", () => {
+  const sample = sampleAiFixes();
+  const [home, pricing] = sample.pages;
+  const prompt = pageUpdatePrompt(sample, home);
+  assert.ok(prompt.includes(home.url));
+  assert.ok(prompt.includes(home.opening));
+  assert.ok(prompt.includes(sample.faq[0].question));
+  assert.ok(prompt.includes(sample.schema));
+  assert.ok(!pageUpdatePrompt(sample, pricing).includes(pricing.opening));
+  assert.ok(!pageUpdatePrompt(sample, pricing).includes(sample.schema));
+});
+
+test("published page checks distinguish visible copy from script text and compare structured data", () => {
+  const sample = sampleAiFixes();
+  const [page] = sample.pages;
+  const hidden = '<script>const payload = ' + JSON.stringify(page.opening) + '</script>';
+  const faq = sample.faq.map((item) => '<h2>' + item.question + '</h2><p>' + item.answer + '</p>').join("");
+  const html = '<head>' + sample.schema + '</head><main>' + hidden + faq + '</main>';
+  assert.deepEqual(verifyPageFix(sample, page, html).map((check) => check.found), [false, true, true, true]);
+  const opening = "<header><p>" + page.opening.replace("automatic reminders", "<strong>automatic reminders</strong>") + "</p></header>";
+  assert.deepEqual(verifyPageFix(sample, page, html + opening).map((check) => check.found), [true, true, true, true]);
+  assert.deepEqual(verifyPageFix(sample, page, html.replace("Works with", "Nothing like").replaceAll("Xero and QuickBooks", "something else")).map((check) => check.found), [false, false, true, false]);
 });

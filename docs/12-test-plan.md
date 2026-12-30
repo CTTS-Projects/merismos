@@ -247,6 +247,7 @@ Live result: Pass, confirmed by the tester. Local checks also verified filter ha
 2. Under **Set up the check**, click **Write questions for me**. Open **See or edit the questions**, change one question, review the cost beside the button, and click **Run the check**.
 3. Open **See every answer and the websites AI used**. Check the mentions, competing brands and sources.
 4. Scroll to **Page fixes for AI search** and click **Write page fixes**. Under **Schema markup**, click **Copy** and paste the result into the [Schema Markup Validator](https://validator.schema.org/). Reload Merismos to confirm the fixes stayed saved.
+5. Open **How to make this update** under a page. Copy or download its update prompt. After publishing the change on your site, click **Check published page** on the same card. The check shows which saved wording and markup it found.
 
 **Me**
 - Run it for a business that AI knows well and one it doesn't. Check the two results differ the way they should.
@@ -259,7 +260,7 @@ Live result: Pass, confirmed by the tester. Local checks also verified filter ha
 - The schema markup copies. Paste it into https://validator.schema.org and it shows no errors.
 - Refresh the page: the fixes are still there.
 
-Result: ☐ Pass ☐ Fix needed
+Live result: Pass, confirmed by the tester before the publishing workflow was added.
 
 ### 9. Website check
 
