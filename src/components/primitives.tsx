@@ -1,4 +1,4 @@
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import type { IconName } from "@/components/icon";
 import { Icon } from "@/components/icon";
 import type { Tone } from "@/lib/types";
@@ -10,7 +10,7 @@ export function PageHeader({ title, description, actions, icon, avatar, artwork 
   actions?: React.ReactNode;
   icon?: IconName;
   avatar?: React.ReactNode;
-  artwork?: StaticImageData;
+  artwork?: { src: string; width: number; height: number };
 }) {
   return (
     <header className={artwork ? "page-header page-header-illustrated" : "page-header"}>
@@ -22,7 +22,7 @@ export function PageHeader({ title, description, actions, icon, avatar, artwork 
         {description ? <p className="page-description">{description}</p> : null}
       </div>
       {actions ? <div className="page-actions">{actions}</div> : null}
-      {artwork ? <Image className="page-header-artwork" src={artwork} alt="" sizes="(max-width: 640px) 100px, 180px" /> : null}
+      {artwork ? <Image className="page-header-artwork" {...artwork} alt="" unoptimized /> : null}
     </header>
   );
 }
