@@ -7,7 +7,6 @@ import { getProgress } from "@/lib/data/progress";
 import { getViewer } from "@/lib/data/viewer";
 import { startHref } from "@/lib/setup";
 import { nextStep, STEPS, type StepState } from "@/lib/steps";
-import workspaceDesk from "./workspace-desk.webp";
 
 export const metadata: Metadata = { title: "Your business" };
 
@@ -45,7 +44,7 @@ export default async function YourBusinessPage() {
           })}
         </ol>
         <div className="your-business-photo">
-          <Image src={workspaceDesk} alt="" fill sizes="(min-width: 1200px) 50vw, 100vw" />
+          <Image src="/workspace/workspace-desk.webp" alt="" fill unoptimized />
         </div>
       </div>
       <WorkspaceLink className="text-link" href="/business">Business settings and people<Icon name="arrowRight" size={14} /></WorkspaceLink>

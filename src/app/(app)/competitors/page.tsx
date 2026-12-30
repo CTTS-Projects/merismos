@@ -9,7 +9,6 @@ import { integrationStatus } from "@/lib/env";
 import type { CompetitorAdsResult } from "@/lib/research/competitor-ads-rules";
 import type { CompetitorResearch } from "@/lib/research/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import comparisonSheets from "./comparison-sheets.webp";
 
 export const metadata: Metadata = { title: "Competitors" };
 
@@ -31,7 +30,7 @@ export default async function CompetitorsPage() {
       <PageHeader
         title="Competitors"
         icon="crosshair"
-        artwork={comparisonSheets}
+        artwork={{ src: "/workspace/comparison-sheets.webp", width: 500, height: 294 }}
       />
       <CompetitorTool initial={run?.result ?? null} saved={saved} live={integrationStatus().ai} />
       <CompetitorAdsTool
