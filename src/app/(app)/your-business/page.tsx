@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/icon";
 import { PageHeader } from "@/components/primitives";
@@ -6,6 +7,7 @@ import { getProgress } from "@/lib/data/progress";
 import { getViewer } from "@/lib/data/viewer";
 import { startHref } from "@/lib/setup";
 import { nextStep, STEPS, type StepState } from "@/lib/steps";
+import workspaceDesk from "./workspace-desk.webp";
 
 export const metadata: Metadata = { title: "Your business" };
 
@@ -20,7 +22,10 @@ export default async function YourBusinessPage() {
 
   return (
     <div className="page your-business-page">
-      <PageHeader title="Your business" icon="building" description="Review or rerun any setup step." />
+      <div className="your-business-intro">
+        <PageHeader title="Your business" icon="building" description="Review or rerun any setup step." />
+        <Image className="your-business-photo" src={workspaceDesk} alt="" sizes="(max-width: 640px) 100vw, 270px" />
+      </div>
       <ol className="business-steps">
         {STEPS.map((step) => {
           const state = progress[step.key];

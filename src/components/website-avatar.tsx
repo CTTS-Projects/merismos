@@ -4,21 +4,26 @@ import { useState, type ReactNode } from "react";
 import { initials } from "@/lib/business";
 import { websiteAvatarUrl } from "@/lib/website-avatar";
 
-export function WebsiteAvatar({ name, domain, fallback, className }: {
+type AvatarProps = {
   name: string;
   domain?: string | null;
   fallback?: ReactNode;
   className?: string;
-}) {
+};
+
+export function WebsiteAvatar({ name, domain, fallback, className }: AvatarProps) {
   const src = websiteAvatarUrl(domain);
-  const [failed, setFailed] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState<string | null>(null);
+  return <AvatarImage key={src} src={src} className={className}>{fallback ?? initials(name)}</AvatarImage>;
+}
+
+function AvatarImage({ src, className, children }: { src: string | null; className?: string; children: ReactNode }) {
+  const [state, setState] = useState<"loading" | "visible" | "failed">("loading");
+  const visible = state === "visible";
   return (
-    <span className={`website-avatar ${className ?? ""}`.trim()} aria-hidden="true">
-      {fallback ?? initials(name)}
-      {src && failed !== src ? (
+    <span className={["website-avatar", className, visible && "has-image"].filter(Boolean).join(" ")} aria-hidden="true">
+      {visible ? null : children}
+      {src && state !== "failed" ? (
         <img
-          key={src}
           alt=""
           src={src}
           width={32}
@@ -26,9 +31,8 @@ export function WebsiteAvatar({ name, domain, fallback, className }: {
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          className={loaded === src ? "is-loaded" : undefined}
-          onLoad={() => setLoaded(src)}
-          onError={() => setFailed(src)}
+          onLoad={() => setState("visible")}
+          onError={() => setState("failed")}
         />
       ) : null}
     </span>

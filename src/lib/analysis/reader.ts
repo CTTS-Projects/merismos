@@ -165,19 +165,21 @@ async function fetchPage(url: URL): Promise<{ url: string; html: string } | null
 }
 
 /** Follows up to four redirects by hand, checking every hop is a public host. */
-export async function safeFetch(start: URL, accept: string): Promise<Response | null> {
+export async function safeFetch(start: URL, accept: string, options?: { signal?: AbortSignal; allowUrl?: (url: URL) => boolean }): Promise<Response | null> {
   let url = start;
   for (let hop = 0; hop < 5; hop += 1) {
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    if (options?.allowUrl && !options.allowUrl(url)) return null;
     await assertPublicHost(url.hostname);
     const response = await fetch(url, {
       redirect: "manual",
       headers: { "User-Agent": USER_AGENT, Accept: accept },
-      signal: AbortSignal.timeout(15_000),
+      signal: options?.signal ?? AbortSignal.timeout(15_000),
       cache: "no-store",
     });
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.get("location");
+      await response.body?.cancel();
       if (!location) return null;
       url = new URL(location, url);
       continue;

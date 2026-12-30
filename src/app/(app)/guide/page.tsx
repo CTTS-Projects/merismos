@@ -24,6 +24,7 @@ const QUESTIONS: { q: string; a: string; link?: { href: string; label: string } 
   { q: "What does “Needs your OK” mean?", a: "Merismos found it, but you haven't confirmed it's true yet. Only things you approve are ever used in your marketing." },
   { q: "What does “Example” mean?", a: "Made-up results, so you can see how a screen works. You'll see your own results once your AI key is added." },
   { q: "Something looks wrong. What do I do?", a: "On Your business, press “Not true” next to anything that's wrong. You can also read your website again after you've updated it." },
+  { q: "How do I put AI search fixes on my website?", a: "Under Page fixes for AI search, open “How to make this update” for the page you want to edit. Copy or download the update prompt to send to whoever edits your site. Once they publish it, return to the same card and press “Check published page” to see which wording and markup Merismos found.", link: { href: "/visibility#page-fixes", label: "Open page fixes" } },
   { q: "Do I have to do the steps in order?", a: "It works best in order, because each step uses what the earlier ones found. But you can open any step at any time." },
   { q: "Is my A/B test big enough?", a: "Before you test two versions of a page or an ad, the test calculator tells you how many visitors you need for a real answer.", link: { href: "/planner", label: "Open the test calculator" } },
 ];

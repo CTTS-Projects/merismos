@@ -500,23 +500,25 @@ dd {
 }
 
 .website-avatar img {
-  background: var(--surface);
   height: 100%;
   inset: 0;
-  object-fit: contain;
-  opacity: 0;
-  padding: 4px;
+  object-fit: cover;
   position: absolute;
+  visibility: hidden;
   width: 100%;
 }
 
-.website-avatar img.is-loaded { opacity: 1; }
+.website-avatar.has-image,
+:is(.sidebar, .mobile-sidebar) .website-avatar.workspace-monogram.has-image {
+  background: transparent;
+  border-width: 0;
+}
+.website-avatar.has-image img { visibility: visible; }
 .competitor-identity { align-items: center; display: flex; gap: 12px; min-width: 0; }
 .competitor-identity > div { min-width: 0; overflow-wrap: anywhere; }
 .suggestion-list .suggestion-profile { display: grid; gap: 10px; grid-template-columns: auto minmax(0, 1fr); }
 .suggestion-list .website-avatar { display: inline-flex; height: 30px; width: 30px; }
 .business-option > .business-option-avatar { display: inline-flex; flex: 0 0 auto; height: 25px; width: 25px; }
-.business-option-avatar img { padding: 2px; }
 .section-title-with-icon { align-items: center; display: flex; gap: 8px; }
 .section-title-with-icon svg { color: var(--ink-3); flex: 0 0 auto; }
 
@@ -6183,6 +6185,18 @@ button[aria-busy="true"]:disabled { cursor: progress; }
 .aifix-section p { margin: 0; }
 .aifix-section .fact-rows { margin: 0 -20px; }
 .aifix-section .code-block { margin: 8px -20px 0; }
+.aifix-instructions { font-size: 14px; }
+.aifix-instructions summary { align-items: center; cursor: pointer; display: flex; font-weight: 600; gap: 6px; list-style: none; width: fit-content; }
+.aifix-instructions summary::-webkit-details-marker { display: none; }
+.aifix-instructions[open] > summary svg { transform: rotate(180deg); }
+.aifix-instructions ol { display: grid; gap: 7px; line-height: 1.5; margin: 10px 0; padding-left: 22px; }
+.aifix-instructions ol ul { padding-left: 20px; }
+.aifix-instructions .aifix-facts summary { display: list-item; font-weight: 500; list-style: revert; }
+.aifix-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.aifix-checks { background: var(--sunken); border: 1px solid var(--line); display: grid; font-size: 14px; gap: 6px; padding: 12px; }
+.aifix-checks ul { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.aifix-checks li { align-items: center; display: grid; gap: 8px; grid-template-columns: auto minmax(0, 1fr) auto; }
+.aifix-item > :is(.form-error, .run-progress) { margin: 0; }
 @media (max-width: 640px) {
   .aifix-item, .aifix-section { padding-left: 16px; padding-right: 16px; }
   .aifix-section .fact-rows, .aifix-section .code-block { margin-left: -16px; margin-right: -16px; }
@@ -6624,7 +6638,9 @@ button.nav-more { background: none; border: 0; cursor: pointer; font: inherit; t
 
 /* Your business: the six steps in one list. */
 .your-business-page { display: grid; gap: 20px; }
-.your-business-page > .page-header { margin-bottom: 4px; }
+.your-business-intro { align-items: center; display: grid; gap: 16px 24px; grid-template-columns: minmax(0, 1fr) minmax(180px, 270px); }
+.your-business-intro .page-header { margin: 0; }
+.your-business-photo { aspect-ratio: 2.35; display: block; height: auto; object-fit: cover; width: 100%; }
 .business-steps { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
 .business-step { align-items: center; display: grid; gap: 20px; grid-template-columns: auto 1fr auto auto; padding: 20px 24px; }
 .business-step h2 { font-size: 17px; font-weight: 650; margin: 0 0 4px; }
@@ -6637,6 +6653,10 @@ button.nav-more { background: none; border: 0; cursor: pointer; font: inherit; t
   .business-step { grid-template-columns: auto 1fr; }
   .business-step-state { grid-column: 2; }
   .business-step .button { grid-column: 1 / -1; justify-content: center; }
+}
+@media (max-width: 640px) {
+  .your-business-intro { grid-template-columns: minmax(0, 1fr); }
+  .your-business-photo { height: clamp(90px, 24vw, 128px); }
 }
 
 /* Show more: one main thing up front, the rest a click away. */
