@@ -1,3 +1,5 @@
+import { addEmailFooter, merismosFooter, type EmailFooter } from "./footer.ts";
+
 /**
  * Sends email through Resend (resend.com). Needs RESEND_API_KEY and
  * EMAIL_FROM (an address on a domain verified in Resend).
@@ -51,6 +53,7 @@ export async function sendEmail(message: {
   text: string;
   fromName?: string;
   replyTo?: string;
+  footer?: EmailFooter;
   headers?: Record<string, string>;
   /** Resend sends once per key, so a retried request doesn't send twice. */
   idempotencyKey?: string;
@@ -58,6 +61,9 @@ export async function sendEmail(message: {
 }): Promise<SendResult> {
   const config = emailConfig();
   if (!config) return { sent: false, error: "Email isn't set up yet: add RESEND_API_KEY and EMAIL_FROM." };
+  const footer = message.footer ?? merismosFooter();
+  const content = addEmailFooter(message, footer);
+  const replyTo = message.replyTo || footer.contactEmail;
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -70,9 +76,8 @@ export async function sendEmail(message: {
         from: message.fromName ? fromWithName(config.from, message.fromName) : config.from,
         to: message.to,
         subject: message.subject,
-        html: message.html,
-        text: message.text,
-        ...(message.replyTo ? { reply_to: message.replyTo } : {}),
+        ...content,
+        ...(replyTo ? { reply_to: replyTo } : {}),
         ...(message.headers ? { headers: message.headers } : {}),
       }),
       signal: AbortSignal.timeout(message.timeoutMs ?? 15_000),

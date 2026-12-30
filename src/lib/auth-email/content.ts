@@ -123,7 +123,7 @@ export function authEmails(payload: HookPayload, settings: EmailSettings = {}): 
   const help = contact ? `If that wasn't you, reset your password now and write to ${contact}.` : "If that wasn't you, reset your password now.";
   const out: AuthEmail[] = [];
   const add = (to: string | null | undefined, block: Block) => {
-    if (to) out.push({ to, ...render(block, origin) });
+    if (to) out.push({ to, ...render(block) });
   };
   const link = (hash: string, linkType: LinkType, fallbackNext: string) => confirmUrl(origin, hash, linkType, next ?? fallbackNext);
 
@@ -234,8 +234,7 @@ function markHtml(): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="27" style="border-collapse:collapse;width:27px"><tr>${cell(16, 8, INK)}${cell(3, 8)}${cell(8, 8, ACCENT)}</tr><tr>${cell(16, 3, INK)}${cell(3, 3)}${cell(8, 3)}</tr><tr>${cell(27, 16, INK, 3)}</tr></table>`;
 }
 
-function render(block: Block, origin: string): { subject: string; html: string; text: string } {
-  const host = new URL(origin).host.replace(/^www\./, "");
+function render(block: Block): { subject: string; html: string; text: string } {
   const p = (text: string, style = "") => `<p style="margin:0 0 16px;font-family:${FONT};font-size:16px;line-height:1.6;color:${INK_2};${style}">${escapeHtml(text)}</p>`;
   const button = block.button
     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px"><tr><td bgcolor="${ACCENT}" style="background:${ACCENT}"><a href="${escapeHtml(block.button.url)}" style="display:inline-block;padding:14px 24px;font-family:${FONT};font-size:16px;font-weight:600;line-height:1;color:#ffffff;text-decoration:none">${escapeHtml(block.button.label)}</a></td></tr></table>`
@@ -260,7 +259,6 @@ ${block.lines.map((line) => p(line)).join("\n")}
 ${button}${code}${fallbackLink}
 <p style="margin:0 0 24px;padding-top:16px;border-top:1px solid ${LINE};font-family:${FONT};font-size:14px;line-height:1.5;color:${INK_3}">${escapeHtml(block.note)}</p>
 </td></tr>
-<tr><td style="padding:20px 4px 0;font-family:${FONT};font-size:13px;line-height:1.5;color:${INK_3}">Merismos · <a href="${escapeHtml(origin)}" style="color:${INK_3}">${escapeHtml(host)}</a></td></tr>
 </table>
 </td></tr></table>
 </body></html>`;
@@ -273,8 +271,6 @@ ${button}${code}${fallbackLink}
     ...(block.code ? ["", `Code: ${block.code}`] : []),
     "",
     block.note,
-    "",
-    `Merismos · ${host}`,
   ].join("\n");
 
   return { subject: block.subject, html, text };

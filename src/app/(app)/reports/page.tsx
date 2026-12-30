@@ -24,7 +24,6 @@ export default async function ReportsPage() {
       <PageHeader
         title="Weekly summary"
         icon="fileText"
-        artwork={{ src: "/workspace/weekly-proof.webp", width: 500, height: 360 }}
       />
       <ReportsTool initial={run?.result ?? null} destinations={channels.length} />
       <ReportChannels channels={channels} setupNeeded={setupNeeded} live={Boolean(workspace)} emailReady={emailReady()} />

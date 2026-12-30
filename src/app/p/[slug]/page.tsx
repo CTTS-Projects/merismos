@@ -18,9 +18,12 @@ const loadPage = cache(async (slug: string): Promise<ShownPage | null> => {
   if (!isSlug(slug)) return null;
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
-  const { data } = await supabase.rpc("landing_public", { p_slug: slug });
+  const [{ data }, { data: followUps }] = await Promise.all([
+    supabase.rpc("landing_public", { p_slug: slug }),
+    supabase.rpc("landing_follow_ups_available", { p_slug: slug }),
+  ]);
   const row = (Array.isArray(data) ? data[0] : null) as { slug: string; name: string; business: string; versions: LandingVersion[]; winner: VersionKey | null; ask_company: boolean; ask_message: boolean; privacy_url: string | null } | null;
-  if (row) return { slug: row.slug, name: row.name, business: row.business, versions: row.versions ?? [], winner: row.winner, askCompany: row.ask_company, askMessage: row.ask_message, privacyUrl: row.privacy_url, live: true };
+  if (row) return { slug: row.slug, name: row.name, business: row.business, versions: row.versions ?? [], winner: row.winner, askCompany: row.ask_company, askMessage: row.ask_message, privacyUrl: row.privacy_url, live: true, followUps: followUps === true };
   // Not live: only people in the business can read it (row-level security decides).
   const { data: own } = await supabase.from("landing_pages").select("slug, name, versions, winner, ask_company, ask_message, privacy_url, workspaces(name)").eq("slug", slug).maybeSingle();
   if (!own) return null;

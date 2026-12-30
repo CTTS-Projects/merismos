@@ -16,7 +16,6 @@ export default async function CustomersPage() {
       <PageHeader
         title="Customers"
         icon="quote"
-        artwork={{ src: "/workspace/customer-notes.webp", width: 500, height: 269 }}
       />
       <CustomerResearchTool initial={run?.result ?? null} live={integrationStatus().ai} />
     </div>

@@ -4760,30 +4760,24 @@ code {
 .research-page > * { min-width: 0; }
 .card-note { color: var(--ink-3); font-size: 14px; line-height: 1.5; margin: 0; padding: 14px 20px 18px; }
 .research-page > .page-header { margin-bottom: 4px; }
-.page-header.page-header-illustrated {
-  align-items: center;
-  border-bottom: 1px solid var(--line-strong);
-  min-height: 116px;
+.workspace-artwork {
+  background: var(--sunken);
+  border-bottom: 1px solid var(--line);
+  height: 64px;
   overflow: hidden;
-  padding: 0 222px 12px 0;
   position: relative;
 }
-.page-header-artwork {
-  bottom: -13px;
-  height: auto;
-  opacity: 0.79;
-  pointer-events: none;
+.workspace-artwork img {
+  height: 104px;
+  inset: -10px clamp(20px, 5vw, 80px) auto auto;
+  object-fit: contain;
   position: absolute;
-  right: 14px;
-  width: 196px;
+  transform: rotate(-7deg);
+  width: 192px;
 }
 @media (max-width: 640px) {
-  .page-header.page-header-illustrated { min-height: 76px; padding-right: 108px; }
-  .page-header-artwork { bottom: -5px; right: 3px; width: 98px; }
-}
-@media (max-width: 380px) {
-  .page-header.page-header-illustrated { padding-right: 75px; }
-  .page-header-artwork { bottom: -6px; width: 68px; }
+  .workspace-artwork { height: 46px; }
+  .workspace-artwork img { height: 82px; right: 16px; width: 145px; }
 }
 
 .guide-facts {
@@ -6357,6 +6351,8 @@ button[aria-busy="true"]:disabled { cursor: progress; }
 .lp-field input, .lp-field textarea { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 2px; color: var(--ink); font: inherit; font-size: 16px; padding: 11px 12px; }
 .lp-field input:focus, .lp-field textarea:focus { border-color: var(--ink); outline: 2px solid var(--accent-line); outline-offset: 0; }
 .lp-field textarea { resize: vertical; }
+.lp-follow-up-consent { align-items: start; color: var(--ink-2); display: flex; font-size: 14px; gap: 8px; }
+.lp-follow-up-consent input { accent-color: var(--accent); flex: 0 0 auto; margin: 4px 0 0; }
 .lp-trap { height: 1px; left: -10000px; overflow: hidden; position: absolute; width: 1px; }
 .lp-button { background: var(--ink); border: 0; border-radius: 2px; color: var(--surface); cursor: pointer; font: inherit; font-size: 17px; font-weight: 600; padding: 14px 18px; }
 .lp-button:hover:not(:disabled) { background: var(--accent); }

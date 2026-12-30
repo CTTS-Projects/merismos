@@ -1,5 +1,6 @@
 import type { DeliveryKind, DeliveryResult } from "@/lib/research/types";
 import { sendEmail, type SendResult } from "./email";
+import { merismosFooter } from "./footer";
 import { CHANNEL_NAMES, emailContent, googleChatPayload, noticePayload, parseTarget, slackPayload, teamsPayload, type ChatNotice, type ReportContent } from "./format";
 
 /** A saved destination with its decrypted link, ready to send to. */
@@ -27,7 +28,13 @@ export async function deliver(channel: DeliverableChannel, report: ReportContent
   const base = { kind: channel.kind, label: channel.label };
   if (channel.kind === "email") {
     if (!channel.recipients?.length) return { ...base, sent: false, error: "No email addresses saved." };
-    return { ...base, ...(await sendEmail({ to: channel.recipients, ...emailContent(report, appUrl) })) };
+    const footer = {
+      ...merismosFooter(),
+      note: "A Merismos workspace selected this address to receive its weekly summary. To stop receiving it, remove the address in Merismos or reply to request removal.",
+      preference: { label: "Manage weekly summary delivery", url: `${appUrl}/reports#report-channels` },
+    };
+    const email = emailContent(report, appUrl);
+    return { ...base, ...(await sendEmail({ to: channel.recipients, ...email, footer })) };
   }
   if (!channel.secret) return { ...base, sent: false, error: "This link couldn't be unlocked. Remove it and add it again." };
   // Check the stored link again before posting, so only real chat services are ever called.

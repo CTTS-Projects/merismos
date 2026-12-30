@@ -289,11 +289,11 @@ Live result: Pass, confirmed by the tester.
 - Write a summary with every source filled in, and with nothing connected. Check neither breaks.
 
 **Pass when**
-- The test arrives from your updates.merismos.io address, and in Slack, Teams or Google Chat if added.
+- The test arrives from your report.merismos.io address, and in Slack, Teams or Google Chat if added.
 - The summary covers AI search, customers, competitors, ads, sales, tracking and one thing to try.
 - Your Monday run arrives at about 08:00 UTC, which you see next Monday.
 
-Result: ☐ Pass ☐ Fix needed
+Live result: Pass, confirmed by the tester.
 
 ### 11. Home and the menu
 

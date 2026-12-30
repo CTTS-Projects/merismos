@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { addEmailFooter } from "../delivery/footer.ts";
 import { cleanSteps, compareGroups, firstName, nextSendAt, renderEmail } from "./rules.ts";
 
 test("follow-ups: steps go out in order, with a subject and a body", () => {
@@ -17,13 +18,20 @@ test("follow-ups: emails greet by first name and always say how to stop", () => 
   assert.equal(firstName("pat lee"), "Pat");
   assert.equal(firstName(""), "there");
   assert.equal(firstName("<script>"), "Script");
-  const email = renderEmail({ day: 1, subject: "Hi {name}\nBcc: x", body: "Hello {NAME},\n\nA <b>line</b>." }, { name: "Pat Lee" }, "Shop & Co", "https://merismos.io/u/abc");
+  const email = renderEmail({ day: 1, subject: "Hi {name}\nBcc: x", body: "Hello {NAME},\n\nA <b>line</b>." }, { name: "Pat Lee" });
+  const rendered = addEmailFooter(email, {
+    company: "Shop & Co",
+    postalAddress: "17 Test Road\nLondon",
+    contactEmail: "owner@example.com",
+    preference: { label: "Unsubscribe", url: "https://merismos.io/u/abc" },
+  });
   assert.equal(email.subject, "Hi Pat Bcc: x");
   assert.match(email.text, /^Hello Pat,/);
-  assert.match(email.text, /Unsubscribe: https:\/\/merismos\.io\/u\/abc$/);
-  assert.match(email.html, /A &lt;b&gt;line&lt;\/b&gt;\./);
-  assert.match(email.html, /Shop &amp; Co/);
-  assert.match(email.html, /href="https:\/\/merismos\.io\/u\/abc"/);
+  assert.match(rendered.text, /Unsubscribe: https:\/\/merismos\.io\/u\/abc$/);
+  assert.match(rendered.text, /17 Test Road\nLondon/);
+  assert.match(rendered.html, /A &lt;b&gt;line&lt;\/b&gt;\./);
+  assert.match(rendered.html, /Shop &amp; Co/);
+  assert.match(rendered.html, /href="https:\/\/merismos\.io\/u\/abc"/);
 });
 
 test("follow-ups: each email is timed from when the lead arrived", () => {

@@ -24,12 +24,12 @@ export default async function FollowUpPage() {
     return query;
   };
   const [flow, emails, emailCustomers, holdout, holdoutCustomers, sentToday] = await Promise.all([
-    supabase.from("follow_up_flows").select("status, steps, from_name, reply_to").eq("workspace_id", workspace.id).maybeSingle(),
+    supabase.from("follow_up_flows").select("status, steps, from_name, reply_to, postal_address").eq("workspace_id", workspace.id).maybeSingle(),
     count("emails", false),
     count("emails", true),
     count("holdout", false),
     count("holdout", true),
-    supabase.from("leads").select("id", { count: "exact", head: true }).eq("workspace_id", workspace.id).eq("flow_group", "emails").is("flow_stopped", null).not("flow_next_at", "is", null),
+    supabase.from("leads").select("id", { count: "exact", head: true }).eq("workspace_id", workspace.id).eq("flow_group", "emails").is("flow_stopped", null).not("flow_next_at", "is", null).not("follow_up_consent_at", "is", null),
   ]);
   const ready = !isMissingSchema(flow.error);
   const stats = { emails: { people: emails.count ?? 0, customers: emailCustomers.count ?? 0 }, holdout: { people: holdout.count ?? 0, customers: holdoutCustomers.count ?? 0 } };
@@ -44,6 +44,7 @@ export default async function FollowUpPage() {
         steps={steps}
         fromName={(flow.data?.from_name as string | null) ?? workspace.name}
         replyTo={(flow.data?.reply_to as string | null) ?? viewer.user.email}
+        postalAddress={flow.data?.postal_address ?? ""}
         stats={stats}
         waiting={sentToday.count ?? 0}
         verdict={compareGroups(stats.emails, stats.holdout)}
