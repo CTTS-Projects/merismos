@@ -5,6 +5,28 @@
 
 export type SendResult = { sent: boolean; error?: string };
 
+/** Reports actionable provider failures without exposing the request or its credentials. */
+export function resendSendError(status: number, body: { name?: string; message?: string }, from: string): string {
+  const code = body.name;
+  const reason = typeof body.message === "string" ? body.message : "";
+  if (code === "suspended_api_key") return "Resend suspended the sending key. Check its status under Resend → API Keys.";
+  if (code === "restricted_api_key" || code === "invalid_permission") {
+    return "Resend refused this key's sending permissions. In Resend → API Keys, check that the key is active and can send from your sender domain.";
+  }
+  if (status === 401 || code === "invalid_api_key" || /api key is invalid/i.test(reason)) {
+    return "Resend rejected the key used by this deployment. Check the active key under Resend → API Keys and the deployed RESEND_API_KEY.";
+  }
+  if (status === 403) {
+    if (/only send testing emails/i.test(reason)) return "Resend is using a test sender. Verify a sending domain and use an address on it for EMAIL_FROM.";
+    if (/domain[^.\n]*not verified|verify (?:your|the) domain/i.test(reason)) {
+      const domain = from.match(/@([a-z0-9.-]+)>?$/i)?.[1];
+      return `Resend hasn’t verified ${domain ?? "your sender domain"} for sending. Open Resend → Domains and check the sending DNS records.`;
+    }
+    return "Resend blocked this send. Open Resend → Logs and check the latest POST /emails request for the reason.";
+  }
+  return `Resend returned ${status}${reason ? `: ${reason.slice(0, 160)}` : ""}.`;
+}
+
 export function emailConfig(): { key: string; from: string } | null {
   const key = process.env.RESEND_API_KEY?.trim();
   const from = process.env.EMAIL_FROM?.trim();
@@ -56,9 +78,8 @@ export async function sendEmail(message: {
       signal: AbortSignal.timeout(message.timeoutMs ?? 15_000),
     });
     if (response.ok) return { sent: true };
-    const body = (await response.json().catch(() => ({}))) as { message?: string };
-    if (response.status === 401 || response.status === 403) return { sent: false, error: "Resend rejected the key or the sending address. Check RESEND_API_KEY and that EMAIL_FROM uses your verified domain." };
-    return { sent: false, error: `Resend returned ${response.status}${body.message ? `: ${body.message.slice(0, 160)}` : ""}.` };
+    const body = (await response.json().catch(() => null)) as { name?: string; message?: string } | null;
+    return { sent: false, error: resendSendError(response.status, body ?? {}, config.from) };
   } catch {
     return { sent: false, error: "Couldn't reach Resend." };
   }

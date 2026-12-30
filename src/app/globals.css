@@ -4763,23 +4763,23 @@ code {
 .page-header.page-header-illustrated {
   align-items: center;
   border-bottom: 1px solid var(--line-strong);
-  min-height: 100px;
+  min-height: 116px;
   overflow: hidden;
-  padding: 0 190px 12px 0;
+  padding: 0 222px 12px 0;
   position: relative;
 }
 .page-header-artwork {
-  bottom: -20px;
+  bottom: -13px;
   height: auto;
   opacity: 0.79;
   pointer-events: none;
   position: absolute;
   right: 14px;
-  width: 165px;
+  width: 196px;
 }
 @media (max-width: 640px) {
-  .page-header.page-header-illustrated { min-height: 68px; padding-right: 108px; }
-  .page-header-artwork { bottom: -10px; right: 3px; width: 98px; }
+  .page-header.page-header-illustrated { min-height: 76px; padding-right: 108px; }
+  .page-header-artwork { bottom: -5px; right: 3px; width: 98px; }
 }
 @media (max-width: 380px) {
   .page-header.page-header-illustrated { padding-right: 75px; }

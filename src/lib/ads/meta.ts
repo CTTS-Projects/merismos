@@ -2,6 +2,7 @@ import { hmacHex } from "@/lib/crypto";
 import { metaEndedReason } from "../connect/health-rules.ts";
 import { fillDays, metaResults, toCampaigns, type MetaCampaignRow, type MetaInsightRow } from "./audit.ts";
 import type { Campaign, DailyPoint } from "./types.ts";
+import { metaLoginFailure, metaSettings, metaSetupMessage } from "./meta-config.ts";
 
 /**
  * Meta Marketing API through Facebook Login for Business. Every call sends
@@ -18,15 +19,13 @@ export class MetaError extends Error {
 }
 
 export function metaApp(): { id: string; secret: string; configId: string } | null {
-  const id = process.env.META_APP_ID?.trim();
-  const secret = process.env.META_APP_SECRET?.trim();
-  const configId = process.env.META_LOGIN_CONFIG_ID?.trim();
-  return id && secret && configId ? { id, secret, configId } : null;
+  const { id, secret, configId, missing } = metaSettings();
+  return missing.length === 0 ? { id, secret, configId } : null;
 }
 
 export function metaLoginUrl(redirectUri: string, state: string): string {
   const app = metaApp();
-  if (!app) throw new MetaError("Add META_APP_ID, META_APP_SECRET and META_LOGIN_CONFIG_ID to .env.local.");
+  if (!app) throw new MetaError(metaSetupMessage());
   const params = new URLSearchParams({
     client_id: app.id,
     redirect_uri: redirectUri,
@@ -42,7 +41,7 @@ type GraphError = { error?: { message?: string; code?: number; error_subcode?: n
 
 async function graph<T>(path: string, token: string | null, init: { method?: "GET" | "POST"; params?: Record<string, string> } = {}): Promise<T> {
   const app = metaApp();
-  if (!app) throw new MetaError("Meta isn't set up in .env.local.");
+  if (!app) throw new MetaError(metaSetupMessage());
   const params = new URLSearchParams(init.params ?? {});
   if (token) {
     params.set("access_token", token);
@@ -64,6 +63,10 @@ async function graph<T>(path: string, token: string | null, init: { method?: "GE
   const data = (await response.json().catch(() => ({}))) as T & GraphError;
   if (!response.ok || data.error) {
     const error = data.error;
+    if (path === "oauth/access_token") {
+      const reason = error?.message ?? (error?.code === 101 ? "invalid app ID" : "");
+      throw new MetaError(metaLoginFailure(reason, init.params?.redirect_uri) ?? "Facebook couldn’t exchange the login code. Start again from Ads and complete sign-in in the tab that opens.");
+    }
     // 190 = the token expired or was revoked (password change, app removed, 60 days passed).
     if (error?.code === 190 || error?.code === 102) throw new MetaError("Your Facebook connection has expired. Reconnect Facebook to continue.", true);
     if (error?.code === 200 || error?.code === 10) throw new MetaError("Facebook says this account hasn't given Merismos permission for that. Reconnect and tick the ad account.");
@@ -76,7 +79,7 @@ async function graph<T>(path: string, token: string | null, init: { method?: "GE
 /** Swaps the login code for a token, then for a long-lived one (about 60 days). */
 export async function exchangeCode(code: string, redirectUri: string): Promise<{ token: string; expiresAt: string | null }> {
   const app = metaApp();
-  if (!app) throw new MetaError("Meta isn't set up in .env.local.");
+  if (!app) throw new MetaError(metaSetupMessage());
   const first = await graph<{ access_token: string; expires_in?: number }>("oauth/access_token", null, {
     params: { client_id: app.id, client_secret: app.secret, redirect_uri: redirectUri, code },
   });
@@ -103,7 +106,7 @@ export type MetaTokenInfo = { valid: boolean; endsAt: string | null; scopes: str
  */
 export async function inspectMetaToken(token: string): Promise<MetaTokenInfo> {
   const app = metaApp();
-  if (!app) throw new MetaError("Meta isn't set up in .env.local.");
+  if (!app) throw new MetaError(metaSetupMessage());
   const { data } = await graph<{ data?: { is_valid?: boolean; expires_at?: number; data_access_expires_at?: number; scopes?: string[]; error?: { subcode?: number } } }>("debug_token", null, {
     params: { input_token: token, access_token: `${app.id}|${app.secret}` },
   });

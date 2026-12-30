@@ -41,7 +41,7 @@ export function integrationStatus() {
 export function adPlatformStatus() {
   return {
     google: Boolean(value("GOOGLE_ADS_CLIENT_ID") && value("GOOGLE_ADS_CLIENT_SECRET")),
-    meta: Boolean(value("META_APP_ID") && value("META_APP_SECRET")),
+    meta: Boolean(value("META_APP_ID") && value("META_APP_SECRET") && value("META_LOGIN_CONFIG_ID")),
     linkedin: Boolean(value("LINKEDIN_CLIENT_ID") && value("LINKEDIN_CLIENT_SECRET")),
     tiktok: Boolean(value("TIKTOK_APP_ID") && value("TIKTOK_APP_SECRET")),
     x: Boolean(value("X_ADS_CONSUMER_KEY") && value("X_ADS_CONSUMER_SECRET")),

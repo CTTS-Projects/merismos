@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/primitives";
 import { adsState, LIVE_PLATFORMS, moneyFormatter, PLATFORM_NAMES, platformReady, type AdsState, type LiveAdPlatform } from "@/lib/ads/check";
 import { decideCampaigns, VERDICT_LABELS, type Decision } from "@/lib/ads/decisions";
 import { dashed } from "@/lib/ads/google";
+import { metaSetupMessage } from "@/lib/ads/meta-config";
 import { dayMonth, endingSoon } from "@/lib/connect/health-rules";
 import { sampleAdsCheck } from "@/lib/ads/samples";
 import type { AdDrafts, AdsCheck, Campaign } from "@/lib/ads/types";
@@ -27,8 +28,7 @@ import { ShowMore } from "@/components/show-more";
 
 export const metadata: Metadata = { title: "Ads" };
 
-const SETUP_KEYS: Record<LiveAdPlatform, string> = {
-  meta: "META_APP_ID, META_APP_SECRET and META_LOGIN_CONFIG_ID",
+const SETUP_KEYS: Record<Exclude<LiveAdPlatform, "meta">, string> = {
   google: "GOOGLE_ADS_CLIENT_ID and GOOGLE_ADS_CLIENT_SECRET",
   tiktok: "TIKTOK_APP_ID and TIKTOK_APP_SECRET",
   x: "X_ADS_CONSUMER_KEY and X_ADS_CONSUMER_SECRET",
@@ -82,6 +82,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
         title="Ads"
         icon="megaphone"
         description="Review campaign costs, results, and suggested changes."
+        artwork={{ src: "/workspace/ad-proofs.webp", width: 500, height: 337 }}
       />
 
       {state.state !== "no-workspace" ? <PlatformStrip items={strip} current={platform} live={viewer.mode === "live"} /> : null}
@@ -97,7 +98,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Params }
       ) : null}
 
       {state.state === "not-set-up" ? (
-        <ConnectCard platform={platform} title={`Connect ${name.full} ads`} body={`${name.short} isn't set up yet. Add ${SETUP_KEYS[platform]} (docs/07), then restart.`} disabled />
+        <ConnectCard platform={platform} title={`Connect ${name.full} ads`} body={platform === "meta" ? metaSetupMessage() : `${name.short} isn't set up yet. Add ${SETUP_KEYS[platform]} (docs/07), then restart.`} disabled />
       ) : null}
 
       {state.state === "needs-migration" ? (
