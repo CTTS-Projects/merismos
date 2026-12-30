@@ -1,5 +1,6 @@
 import { exchangeCode, listAdAccounts, MetaError } from "@/lib/ads/meta";
-import { backToAds, hopToLoopback, takePending } from "@/lib/connect/oauth";
+import { metaLoginFailure } from "@/lib/ads/meta-config";
+import { backToAds, hopToLoopback, redirectUriFor, takePending } from "@/lib/connect/oauth";
 import { CryptoKeyError } from "@/lib/crypto";
 import { audit, ConnectionError, saveConnection } from "@/lib/data/connections";
 import { routeContext } from "@/lib/research/route-context";
@@ -10,7 +11,13 @@ export async function GET(request: Request) {
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   if (url.searchParams.get("error")) {
-    return backToAds(request, { connect: "cancelled", message: url.searchParams.get("error_description") ?? "Facebook sign-in was cancelled." });
+    const reason = url.searchParams.get("error_description") ?? "";
+    const cancelled = url.searchParams.get("error") === "access_denied" && ["", "user_denied"].includes(url.searchParams.get("error_reason") ?? "");
+    const configurationError = metaLoginFailure(reason, redirectUriFor(request, "meta"));
+    return backToAds(request, {
+      connect: cancelled && !configurationError ? "cancelled" : "error",
+      message: configurationError ?? (cancelled ? "Facebook sign-in was cancelled." : reason || "Facebook couldn’t finish signing in. Try again."),
+    });
   }
 
   const pending = await takePending("meta");
