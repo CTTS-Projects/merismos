@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
-import { useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
-import { addBusiness, switchBusiness, type AddBusinessState } from "@/app/actions/business";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { addBusiness, type AddBusinessState } from "@/app/actions/business";
 import { Icon } from "@/components/icon";
 import { WebsiteAvatar } from "@/components/website-avatar";
+import { WorkspaceLink } from "@/components/workspace-link";
+import { LoadingMark } from "@/components/workspace-loader";
 import { MAX_BUSINESSES } from "@/lib/business";
 
 export type SwitcherBusiness = { id: string; name: string; domain: string | null };
@@ -13,12 +14,16 @@ export type SwitcherBusiness = { id: string; name: string; domain: string | null
  * The business name at the top of the menu. Pressing it lists every business
  * in the account, to switch to, and "Add a business".
  */
-export function BusinessSwitcher({ businesses, currentId, onDone }: { businesses: SwitcherBusiness[]; currentId: string | null; onDone: () => void }) {
+export function BusinessSwitcher({ businesses, currentId, pendingId, onPick, onDone }: {
+  businesses: SwitcherBusiness[];
+  currentId: string | null;
+  pendingId: string | null;
+  onPick: (business: SwitcherBusiness, onResult: (error?: string) => void) => void;
+  onDone: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pendingId, setPendingId] = useState<string | null>(null);
-  const [switching, startSwitch] = useTransition();
   const [added, add, addPending] = useActionState<AddBusinessState, FormData>(addBusiness, {});
   const listId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
@@ -48,16 +53,12 @@ export function BusinessSwitcher({ businesses, currentId, onDone }: { businesses
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  function pick(id: string) {
-    if (id === current?.id) return close();
+  function pick(business: SwitcherBusiness) {
+    if (business.id === current?.id) return close();
     setError(null);
-    setPendingId(id);
-    startSwitch(async () => {
-      const result = await switchBusiness(id);
-      setPendingId(null);
-      if (!result.ok) return setError(result.error);
+    onPick(business, (failure) => {
+      if (failure) return setError(failure);
       close();
-      onDone();
     });
   }
 
@@ -68,6 +69,7 @@ export function BusinessSwitcher({ businesses, currentId, onDone }: { businesses
         className="business-current"
         aria-expanded={open}
         aria-controls={listId}
+        disabled={Boolean(pendingId)}
         onClick={() => (open ? close() : setOpen(true))}
       >
         <WebsiteAvatar name={name} domain={current?.domain} className="workspace-monogram" />
@@ -89,22 +91,23 @@ export function BusinessSwitcher({ businesses, currentId, onDone }: { businesses
                     type="button"
                     className="business-option"
                     aria-current={isCurrent ? "true" : undefined}
-                    disabled={switching}
-                    onClick={() => pick(business.id)}
+                    disabled={Boolean(pendingId) || addPending}
+                    aria-busy={pendingId === business.id || undefined}
+                    onClick={() => pick(business)}
                   >
                     <WebsiteAvatar name={business.name} domain={business.domain} className="business-option-avatar" />
                     <span>{business.name}</span>
-                    {isCurrent ? <Icon name="check" size={15} strokeWidth={2.4} /> : pendingId === business.id ? <small>Opening…</small> : null}
+                    {isCurrent ? <Icon name="check" size={15} strokeWidth={2.4} /> : pendingId === business.id ? <LoadingMark /> : null}
                   </button>
                 </li>
               );
             })}
           </ul>
 
-          <Link href="/business" className="business-option business-settings-link" onClick={() => { close(); onDone(); }}>
+          <WorkspaceLink href="/business" className="business-option business-settings-link" onNavigate={() => { close(); if (location.pathname === "/business") onDone(); }}>
             <Icon name="settings" size={15} />
             <span>Business settings and people</span>
-          </Link>
+          </WorkspaceLink>
 
           {adding ? (
             <form className="business-add" action={add}>

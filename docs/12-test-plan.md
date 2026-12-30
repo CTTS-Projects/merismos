@@ -275,7 +275,7 @@ Live result: Pass, confirmed by the tester before the publishing workflow was ad
 - What's in place, what's missing and what's duplicated, most serious first.
 - It matches what you know is on your site.
 
-Result: ☐ Pass ☐ Fix needed
+Live result: Pass, confirmed by the tester.
 
 ### 10. Weekly summary
 

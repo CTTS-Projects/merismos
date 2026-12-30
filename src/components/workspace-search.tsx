@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { Icon } from "@/components/icon";
+import { WorkspaceLink } from "@/components/workspace-link";
 import { SEARCH_PAGES, searchWorkspace, type SearchResult } from "@/lib/workspace-search";
 
 export function WorkspaceSearch({ dialogRef, canSearchFacts }: { dialogRef: RefObject<HTMLDialogElement | null>; canSearchFacts: boolean }) {
@@ -55,10 +55,10 @@ export function WorkspaceSearch({ dialogRef, canSearchFacts }: { dialogRef: RefO
       <section className="workspace-search-group" aria-label={label}>
         <h3>{label}</h3>
         {results.map((result) => (
-          <Link className="workspace-search-result" key={result.href} href={result.href} prefetch={false} onClick={() => dialogRef.current?.close()}>
+          <WorkspaceLink className="workspace-search-result" key={result.href} href={result.href} prefetch={false} onClick={() => dialogRef.current?.close()}>
             <span><strong>{result.title}</strong><small>{result.description}</small></span>
             <Icon name="arrowRight" size={16} />
-          </Link>
+          </WorkspaceLink>
         ))}
       </section>
     );

@@ -1,17 +1,19 @@
+import Image, { type StaticImageData } from "next/image";
 import type { IconName } from "@/components/icon";
 import { Icon } from "@/components/icon";
 import type { Tone } from "@/lib/types";
 
 /** A page's title and one plain sentence under it. */
-export function PageHeader({ title, description, actions, icon, avatar }: {
+export function PageHeader({ title, description, actions, icon, avatar, artwork }: {
   title: string;
   description?: string;
   actions?: React.ReactNode;
   icon?: IconName;
   avatar?: React.ReactNode;
+  artwork?: StaticImageData;
 }) {
   return (
-    <header className="page-header">
+    <header className={artwork ? "page-header page-header-illustrated" : "page-header"}>
       <div>
         <h1 className={icon || avatar ? "page-title-with-icon" : undefined}>
           {avatar ?? (icon ? <span className="page-title-icon"><Icon name={icon} size={21} /></span> : null)}
@@ -20,6 +22,7 @@ export function PageHeader({ title, description, actions, icon, avatar }: {
         {description ? <p className="page-description">{description}</p> : null}
       </div>
       {actions ? <div className="page-actions">{actions}</div> : null}
+      {artwork ? <Image className="page-header-artwork" src={artwork} alt="" sizes="(max-width: 640px) 100px, 180px" /> : null}
     </header>
   );
 }

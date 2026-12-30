@@ -5,6 +5,7 @@ import { latestRun } from "@/lib/data/research-store";
 import { getViewer } from "@/lib/data/viewer";
 import { integrationStatus } from "@/lib/env";
 import type { CustomerResearch } from "@/lib/research/types";
+import customerNotes from "./customer-notes.webp";
 
 export const metadata: Metadata = { title: "Customers" };
 
@@ -16,6 +17,7 @@ export default async function CustomersPage() {
       <PageHeader
         title="Customers"
         icon="quote"
+        artwork={customerNotes}
       />
       <CustomerResearchTool initial={run?.result ?? null} live={integrationStatus().ai} />
     </div>
