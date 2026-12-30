@@ -1,8 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
 import { signOut } from "@/app/actions/auth";
 import { switchBusiness } from "@/app/actions/business";
 import { BusinessSwitcher, type SwitcherBusiness } from "@/components/business-switcher";
@@ -12,6 +11,7 @@ import { PendingButton } from "@/components/pending-button";
 import { SetupShell } from "@/components/setup-shell";
 import { WorkspaceLink } from "@/components/workspace-link";
 import { WorkspaceArtwork } from "@/components/workspace-artwork";
+import { WorkspaceDrawer } from "@/components/workspace-drawer";
 import { WorkspaceLoader } from "@/components/workspace-loader";
 import { WorkspaceSearch } from "@/components/workspace-search";
 import { initials } from "@/lib/business";
@@ -59,12 +59,26 @@ export function AppShell({
   const [pendingBusiness, setPendingBusiness] = useState<SwitcherBusiness | null>(null);
   const [, startSwitch] = useTransition();
   const inMore = MORE.some((item) => within(pathname, item.href));
-  const [moreOpen, setMoreOpen] = useState(inMore);
+  const [morePreference, setMorePreference] = useState<{ section: boolean; open: boolean } | null>(null);
+  const moreOpen = morePreference?.section === inMore ? morePreference.open : inMore;
+  const moreId = useId();
+  const drawerRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLDialogElement>(null);
-  const reduceMotion = useReducedMotion();
   const close = () => setMobileMenuPath(null);
 
   useEffect(() => setMobileMenuPath(null), [pathname]);
+  useEffect(() => {
+    const desktop = window.matchMedia("(width > 860px)");
+    const closeOnDesktop = () => { if (desktop.matches) setMobileMenuPath(null); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  const showSearch = useCallback(() => {
+    drawerRef.current?.close();
+    setMobileMenuPath(null);
+    openSearch(searchRef.current);
+  }, []);
 
   function pickBusiness(business: SwitcherBusiness, onResult: (error?: string) => void) {
     if (pendingBusiness) return;
@@ -89,15 +103,15 @@ export function AppShell({
     function shortcut(event: globalThis.KeyboardEvent) {
       if (!pendingBusiness && (event.metaKey || event.ctrlKey) && !event.altKey && !event.isComposing && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        openSearch(searchRef.current);
+        showSearch();
       }
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, [pendingBusiness]);
+  }, [pendingBusiness, showSearch]);
 
   const searchButton = (compact: boolean) => (
-    <button type="button" className={compact ? "icon-button" : "workspace-search-trigger"} aria-label="Search Merismos" aria-haspopup="dialog" aria-controls="workspace-search" aria-keyshortcuts="Control+K Meta+K" onClick={() => openSearch(searchRef.current)}>
+    <button type="button" className={compact ? "icon-button" : "workspace-search-trigger"} aria-label="Search Merismos" aria-haspopup="dialog" aria-controls="workspace-search" aria-keyshortcuts="Control+K Meta+K" onClick={showSearch}>
       <Icon name="search" size={17} />
       {compact ? null : <span>Search</span>}
     </button>
@@ -108,17 +122,16 @@ export function AppShell({
   if (setupStep) return <><SetupShell step={setupStep} progress={progress} searchButton={searchButton(true)}><WorkspaceArtwork pathname={pathname} />{children}</SetupShell>{search}{switchLoader}</>;
 
   const workspaceName = account ? account.workspaceName ?? "Your workspace" : "Example workspace";
+  const sidebarNotice = account?.setupNeeded ? (
+    <p className="sidebar-alert"><Icon name="alert" size={15} /><span>The database isn&rsquo;t set up yet.</span></p>
+  ) : !aiReady ? (
+    <p className="sidebar-alert"><Icon name="alert" size={15} /><span>Showing examples. Add your AI key to see real results.</span></p>
+  ) : null;
 
-  const nav = (
+  const navigation = (mobile = false) => (
     <>
-      <div className="sidebar-head">
-        <Logo />
-        <button className="icon-button mobile-close" onClick={close} aria-label="Close menu">
-          <Icon name="x" />
-        </button>
-      </div>
       {account && !account.setupNeeded && account.businesses.length > 0 ? (
-        <BusinessSwitcher businesses={account.businesses} currentId={account.currentId} pendingId={pendingBusiness?.id ?? null} onPick={pickBusiness} onDone={close} />
+        <BusinessSwitcher key={mobile ? String(mobileOpen) : "desktop"} businesses={account.businesses} currentId={account.currentId} pendingId={pendingBusiness?.id ?? null} onPick={pickBusiness} onDone={close} />
       ) : (
         <div className="workspace-name">
           <span className="workspace-monogram">{initials(workspaceName)}</span>
@@ -134,36 +147,40 @@ export function AppShell({
         <NavLink href="/outreach" label="Outreach" icon="send" active={pathname === "/outreach"} close={close} />
         <NavLink href="/agent" label="Agent" icon="bot" active={pathname === "/agent"} close={close} />
         <NavLink href="/your-business" label="Your business" icon="book" active={BUSINESS_PATHS.includes(pathname)} close={close} />
-        <button type="button" className={`nav-item nav-more${inMore && !moreOpen ? " active" : ""}`} aria-expanded={moreOpen} aria-controls="nav-more-list" onClick={() => setMoreOpen((open) => !open)}>
+        <button type="button" className={`nav-item nav-more${inMore && !moreOpen ? " active" : ""}`} aria-expanded={moreOpen} aria-controls={moreId + (mobile ? "-mobile" : "-desktop")} onClick={() => setMorePreference({ section: inMore, open: !moreOpen })}>
           <Icon name="grid" size={18} />
           <span>More</span>
           <span className="nav-more-chevron" aria-hidden="true"><Icon name={moreOpen ? "chevronDown" : "chevronRight"} size={15} /></span>
         </button>
-        {moreOpen ? (
-          <div className="nav-more-list" id="nav-more-list">
-            {MORE.map((item) => (
-              <NavLink key={item.href} href={item.href} label={item.label} icon={item.icon} active={within(pathname, item.href)} close={close} />
-            ))}
-          </div>
-        ) : null}
+        <div className="nav-more-list" id={moreId + (mobile ? "-mobile" : "-desktop")} hidden={!moreOpen}>
+          {MORE.map((item) => (
+            <NavLink key={item.href} href={item.href} label={item.label} icon={item.icon} active={within(pathname, item.href)} close={close} />
+          ))}
+        </div>
         <span className="nav-divider" aria-hidden="true" />
         <NavLink href="/guide" label="Help" icon="help" active={pathname === "/guide" || pathname === "/planner"} close={close} />
       </nav>
+      {mobile ? sidebarNotice : null}
+    </>
+  );
+
+  const accountFooter = (mobile = false) => (
       <div className="sidebar-foot">
-        {account?.setupNeeded ? (
-          <p className="sidebar-alert"><Icon name="alert" size={15} /><span>The database isn&rsquo;t set up yet.</span></p>
-        ) : !aiReady ? (
-          <p className="sidebar-alert"><Icon name="alert" size={15} /><span>Showing examples. Add your AI key to see real results.</span></p>
-        ) : null}
+        {mobile ? null : sidebarNotice}
         {account ? (
           <>
             <div className="sidebar-user">
               <span className="avatar">{initials(account.email)}</span>
               <span><strong title={account.email}>{account.email}</strong><small>Signed in</small></span>
+              {mobile ? (
+                <form action={signOut}>
+                  <PendingButton className="icon-button drawer-signout" aria-label="Sign out" title="Sign out" pendingLabel={<span className="sr-only">Signing out…</span>}><Icon name="logOut" size={19} /></PendingButton>
+                </form>
+              ) : null}
             </div>
-            <form action={signOut}>
+            {mobile ? null : <form action={signOut}>
               <PendingButton className="sidebar-signout" pendingLabel="Signing out…"><Icon name="logOut" size={16} />Sign out</PendingButton>
-            </form>
+            </form>}
           </>
         ) : (
           <div className="sidebar-user">
@@ -172,39 +189,22 @@ export function AppShell({
           </div>
         )}
       </div>
-    </>
   );
 
   return (
     <>
       <div className="app-shell" inert={Boolean(pendingBusiness)}>
-        <aside className="sidebar">{nav}</aside>
-        <AnimatePresence>
-          {mobileOpen ? (
-            <>
-              <motion.button
-                className="mobile-backdrop"
-                initial={reduceMotion ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={close}
-                aria-label="Close menu"
-              />
-              <motion.aside
-                className="mobile-sidebar"
-                initial={reduceMotion ? false : { x: "-100%" }}
-                animate={{ x: 0 }}
-                exit={{ x: "-100%" }}
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {nav}
-              </motion.aside>
-            </>
-          ) : null}
-        </AnimatePresence>
+        <aside className="sidebar">
+          <div className="sidebar-head"><Logo /></div>
+          {navigation()}
+          {accountFooter()}
+        </aside>
+        <WorkspaceDrawer dialogRef={drawerRef} open={mobileOpen} busy={Boolean(pendingBusiness)} onClose={close} footer={accountFooter(true)} status={mobileOpen ? switchLoader : null}>
+          {navigation(true)}
+        </WorkspaceDrawer>
         <main className="app-main">
           <div className="mobile-topbar">
-            <button className="icon-button" onClick={() => setMobileMenuPath(pathname)} aria-label="Open menu"><Icon name="menu" /></button>
+            <button type="button" className="icon-button drawer-trigger" onClick={() => setMobileMenuPath(pathname)} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={mobileOpen} aria-controls="workspace-menu"><Icon name="menu" size={20} /><span>Menu</span></button>
             <Logo />
             {searchButton(true)}
           </div>
@@ -219,15 +219,16 @@ export function AppShell({
         </main>
         {search}
       </div>
-      {switchLoader}
+      {mobileOpen ? null : switchLoader}
     </>
   );
 }
 
 function NavLink({ href, label, icon, active, close }: { href: string; label: string; icon: IconName; active: boolean; close: () => void }) {
   const pathname = usePathname();
+  const current = pathname === href;
   return (
-    <WorkspaceLink href={href} className={active ? "nav-item active" : "nav-item"} onNavigate={pathname === href ? close : undefined} aria-current={active ? "page" : undefined}>
+    <WorkspaceLink href={href} className={active ? "nav-item active" : "nav-item"} onNavigate={current ? close : undefined} aria-current={active ? (current ? "page" : "location") : undefined}>
       <Icon name={icon} size={18} />
       <span>{label}</span>
     </WorkspaceLink>
