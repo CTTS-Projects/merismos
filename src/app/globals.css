@@ -412,6 +412,69 @@ dd {
   min-width: 0;
 }
 
+.workspace-loader {
+  background: var(--canvas);
+  display: grid;
+  min-height: min(55svh, 460px);
+  place-items: center;
+}
+.workspace-loader.is-initial { min-height: 100svh; }
+.workspace-loader.is-switching {
+  background: color-mix(in srgb, var(--canvas) 87%, transparent);
+  inset: 0;
+  position: fixed;
+  z-index: 100;
+}
+.workspace-loader-content {
+  align-items: center;
+  color: var(--ink);
+  display: grid;
+  font-size: 16px;
+  font-weight: 600;
+  gap: 10px;
+  justify-items: center;
+  max-width: min(100% - 32px, 350px);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.is-switching .workspace-loader-content {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  min-width: min(100% - 32px, 240px);
+  padding: 22px 24px;
+}
+.workspace-loader .loading-mark { height: 40px; width: 40px; }
+.loading-mark .mark-share {
+  animation: allocate-share 900ms cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+@keyframes allocate-share {
+  0%, 100% { transform: translate(0, 0); }
+  55% { transform: translate(-2px, 5px); }
+}
+.workspace-nav-progress {
+  align-items: center;
+  animation: workspace-status-in 160ms ease-out 140ms both;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-top: 2px solid var(--accent);
+  display: flex;
+  inset: 14px 16px auto auto;
+  justify-content: center;
+  pointer-events: none;
+  position: fixed;
+  z-index: 95;
+  width: 38px;
+  height: 38px;
+}
+.workspace-nav-progress .loading-mark { height: 21px; width: 21px; }
+@keyframes workspace-status-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 900px) {
+  .workspace-nav-progress { inset: 64px 12px auto auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-mark .mark-share, .workspace-nav-progress { animation: none; }
+}
+
 .route-frame {
   animation: route-in 280ms var(--ease) both;
   min-height: 100vh;
@@ -4697,6 +4760,31 @@ code {
 .research-page > * { min-width: 0; }
 .card-note { color: var(--ink-3); font-size: 14px; line-height: 1.5; margin: 0; padding: 14px 20px 18px; }
 .research-page > .page-header { margin-bottom: 4px; }
+.page-header.page-header-illustrated {
+  align-items: center;
+  border-bottom: 1px solid var(--line-strong);
+  min-height: 100px;
+  overflow: hidden;
+  padding: 0 190px 12px 0;
+  position: relative;
+}
+.page-header-artwork {
+  bottom: -20px;
+  height: auto;
+  opacity: 0.79;
+  pointer-events: none;
+  position: absolute;
+  right: 14px;
+  width: 165px;
+}
+@media (max-width: 640px) {
+  .page-header.page-header-illustrated { min-height: 68px; padding-right: 108px; }
+  .page-header-artwork { bottom: -10px; right: 3px; width: 98px; }
+}
+@media (max-width: 380px) {
+  .page-header.page-header-illustrated { padding-right: 75px; }
+  .page-header-artwork { bottom: -6px; width: 68px; }
+}
 
 .guide-facts {
   align-items: center;
@@ -6638,9 +6726,14 @@ button.nav-more { background: none; border: 0; cursor: pointer; font: inherit; t
 
 /* Your business: the six steps in one list. */
 .your-business-page { display: grid; gap: 20px; }
-.your-business-intro { align-items: center; display: grid; gap: 16px 24px; grid-template-columns: minmax(0, 1fr) minmax(180px, 270px); }
-.your-business-intro .page-header { margin: 0; }
-.your-business-photo { aspect-ratio: 2.35; display: block; height: auto; object-fit: cover; width: 100%; }
+.your-business-page > .page-header { margin: 0; }
+.your-business-grid { align-items: start; display: grid; gap: 18px; }
+.your-business-photo { grid-row: 1; height: clamp(96px, 24vw, 144px); overflow: hidden; position: relative; }
+.your-business-photo img { object-fit: cover; object-position: 55% 48%; }
+@media (min-width: 1200px) {
+  .your-business-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .your-business-photo { aspect-ratio: 4 / 5; grid-column: 2; height: auto; max-height: 470px; }
+}
 .business-steps { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
 .business-step { align-items: center; display: grid; gap: 20px; grid-template-columns: auto 1fr auto auto; padding: 20px 24px; }
 .business-step h2 { font-size: 17px; font-weight: 650; margin: 0 0 4px; }
@@ -6653,10 +6746,6 @@ button.nav-more { background: none; border: 0; cursor: pointer; font: inherit; t
   .business-step { grid-template-columns: auto 1fr; }
   .business-step-state { grid-column: 2; }
   .business-step .button { grid-column: 1 / -1; justify-content: center; }
-}
-@media (max-width: 640px) {
-  .your-business-intro { grid-template-columns: minmax(0, 1fr); }
-  .your-business-photo { height: clamp(90px, 24vw, 128px); }
 }
 
 /* Show more: one main thing up front, the rest a click away. */

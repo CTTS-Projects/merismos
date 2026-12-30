@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { finishSetupLater } from "@/app/actions/setup";
 import { Icon } from "@/components/icon";
 import { Logo } from "@/components/logo";
 import { PendingButton } from "@/components/pending-button";
+import { WorkspaceLink } from "@/components/workspace-link";
 import { startHref, stepAfter, stepBefore } from "@/lib/setup";
 import { STEPS, type Progress, type Step } from "@/lib/steps";
 
@@ -58,15 +58,15 @@ export function SetupShell({ step, progress, searchButton, children }: { step: S
       <footer className="setup-foot">
         <div className="setup-foot-inner">
           {before ? (
-            <Link className="button" href={startHref(before, progress)}><Icon name="arrowLeft" size={16} />Back</Link>
+            <WorkspaceLink className="button" href={startHref(before, progress)}><Icon name="arrowLeft" size={16} />Back</WorkspaceLink>
           ) : <span />}
           {after ? (
             done ? (
-              <Link className="button button-primary" href={startHref(after, progress)}>Next: {after.label}<Icon name="arrowRight" size={16} /></Link>
+              <WorkspaceLink className="button button-primary" href={startHref(after, progress)}>Next: {after.label}<Icon name="arrowRight" size={16} /></WorkspaceLink>
             ) : step.key === "business" ? (
               <span className="setup-hint">Finish this step to go on.</span>
             ) : (
-              <Link className="button" href={after.href}>Skip this step<Icon name="arrowRight" size={16} /></Link>
+              <WorkspaceLink className="button" href={after.href}>Skip this step<Icon name="arrowRight" size={16} /></WorkspaceLink>
             )
           ) : (
             <form action={finishSetupLater}>

@@ -1,13 +1,18 @@
-import { Fragment } from "react";
+import { Fragment, Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
+import { WorkspaceLoader } from "@/components/workspace-loader";
 import { getProgress } from "@/lib/data/progress";
 import { getViewer } from "@/lib/data/viewer";
 import { integrationStatus } from "@/lib/env";
 import { laterList, SETUP_LATER_COOKIE, setupActive } from "@/lib/setup";
 
-export default async function AppLayout({ children }: { children: React.ReactNode }) {
+export default function AppLayout({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<WorkspaceLoader initial />}><WorkspaceLayout>{children}</WorkspaceLayout></Suspense>;
+}
+
+async function WorkspaceLayout({ children }: { children: ReactNode }) {
   const viewer = await getViewer();
   if (viewer.mode === "signed-out") redirect("/login");
 
