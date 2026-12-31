@@ -19,9 +19,12 @@
     "lucide-react": "latest",
     "motion": "latest",
     "next": "latest",
+    "parse5": "8.1.1",
+    "postcss": "8.5.35",
     "react": "latest",
     "react-dom": "latest",
     "sharp": "0.35.5",
+    "tldts": "7.6.10",
     "zod": "latest"
   },
   "devDependencies": {

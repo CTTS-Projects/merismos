@@ -6490,6 +6490,7 @@ button[aria-busy="true"]:disabled { cursor: progress; }
 .brand-colour span { display: grid; gap: 2px; min-width: 0; }
 .brand-colour code { color: var(--ink-2); font-size: 13px; margin-left: 6px; }
 .brand-colour em { color: var(--ink-3); font-size: 13px; font-style: normal; }
+.brand-source-link { color: var(--ink-2); font-size: 13px; justify-self: start; text-underline-offset: 3px; text-decoration: underline; }
 .brand-sample { align-items: center; border-radius: var(--radius); display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 18px 20px; position: relative; }
 .brand-sample strong { font-size: 18px; }
 .brand-sample-dot { border-radius: 50%; height: 14px; margin-left: auto; width: 14px; }
