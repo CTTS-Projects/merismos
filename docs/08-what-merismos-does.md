@@ -417,7 +417,7 @@ Every decision lists 2–4 reasons with the numbers behind them, for example: "$
 **Story 6b.1: Keep my brand in one place**
 *As an owner, I want my colours, fonts, logo and tone of voice saved once, so everything Merismos makes looks and sounds like my business.*
 
-- **Brand kit** (in the menu, and linked from Business settings). **Read from my website** finds the colours, fonts and logo on the business's website. Nothing is saved until **Save brand kit**.
+- Open **More → Brand kit** for the selected business. **Read from my website** checks public brand guidelines first. If you know the exact address, paste it into **Brand page URL**. Use **View source** beside an imported colour, font or logo to check where it came from. Review the values and select **Save brand kit**.
 - **No website?** Pick one of eight ready-made palettes (each checked for readable text), upload a logo (PNG, JPG, WebP or SVG, up to 300 KB), or **make a simple text logo** from the name, colours and heading font in one of three styles. Logos can be downloaded, SVGs also as PNG.
 - **Tone of voice**: a sentence, tone words, words it uses, what it never does, and example lines. **Write it for me** drafts it from the website and customers' words (about 15 seconds, under 1 cent); the owner edits it.
 - **Where it's used**: video ads start in the brand colours; landing pages and the media kit show the logo and main colour; content, "make one like this", ads, video scripts, landing pages, outreach emails and press releases are written in the tone of voice.

@@ -6,6 +6,11 @@
 
 export type BrandColours = { primary: string; accent: string; dark: string; light: string };
 export type BrandFonts = { heading: string; body: string };
+export type BrandEvidence = {
+  colours: Partial<Record<keyof BrandColours, string>>;
+  fonts: Partial<Record<keyof BrandFonts, string>>;
+  logo: string | null;
+};
 export type BrandVoice = { summary: string; traits: string[]; use: string[]; avoid: string[]; examples: string[] };
 export type LogoSource = "website" | "upload" | "made";
 
@@ -16,6 +21,7 @@ export type BrandKit = {
   logoSource: LogoSource | null;
   voice: BrandVoice;
   sourceUrl: string | null;
+  evidence?: BrandEvidence;
   updatedAt: string | null;
 };
 
@@ -23,6 +29,28 @@ export const BRAND_LIMITS = { logoBytes: 300_000, logoChars: 420_000, fontName: 
 
 export const DEFAULT_COLOURS: BrandColours = { primary: "#1f2937", accent: "#2563eb", dark: "#111111", light: "#ffffff" };
 export const EMPTY_VOICE: BrandVoice = { summary: "", traits: [], use: [], avoid: [], examples: [] };
+export const EMPTY_EVIDENCE: BrandEvidence = { colours: {}, fonts: {}, logo: null };
+
+export function cleanBrandSource(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 2048) return null;
+  const url = URL.parse(value);
+  return url && ["https:", "http:"].includes(url.protocol) && !url.username && !url.password ? url.href : null;
+}
+
+export function cleanBrandEvidence(value: unknown): BrandEvidence {
+  const input = value as Partial<BrandEvidence> | null | undefined;
+  const colours: BrandEvidence["colours"] = {};
+  const fonts: BrandEvidence["fonts"] = {};
+  for (const key of Object.keys(DEFAULT_COLOURS) as (keyof BrandColours)[]) {
+    const url = cleanBrandSource(input?.colours?.[key]);
+    if (url) colours[key] = url;
+  }
+  for (const key of ["heading", "body"] as const) {
+    const url = cleanBrandSource(input?.fonts?.[key]);
+    if (url) fonts[key] = url;
+  }
+  return { colours, fonts, logo: cleanBrandSource(input?.logo) };
+}
 
 export function emptyKit(): BrandKit {
   return { colours: { ...DEFAULT_COLOURS }, fonts: { heading: "", body: "" }, logo: null, logoSource: null, voice: { ...EMPTY_VOICE }, sourceUrl: null, updatedAt: null };
@@ -149,6 +177,10 @@ function firstFamily(value: string): string | null {
   return null;
 }
 
+function savedFamily(value: string): string {
+  return firstFamily(value) ?? (GENERIC_FONTS.has(value.toLowerCase()) ? value : "");
+}
+
 /** The heading and body fonts: from h1–h3 and body rules first, then Google Fonts links, then the most used. */
 export function pickFonts(html: string, css: string): BrandFonts {
   const all = `${css}\n${[...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join("\n")}`;
@@ -157,7 +189,9 @@ export function pickFonts(html: string, css: string): BrandFonts {
     if (name) counts.set(name, (counts.get(name) ?? 0) + weight);
   };
   for (const link of html.matchAll(/fonts\.googleapis\.com\/css2?\?([^"'\s>]+)/gi)) {
-    for (const family of link[1].replace(/&amp;/g, "&").matchAll(/family=([^&:]+)/g)) add(decodeURIComponent(family[1].replace(/\+/g, " ")), 3);
+    for (const family of new URLSearchParams(link[1].replace(/&amp;/g, "&")).getAll("family")) {
+      add(firstFamily(family.split(":")[0]), 3);
+    }
   }
   for (const face of all.matchAll(/@font-face\s*\{[^}]*font-family\s*:\s*([^;}]+)/gi)) add(firstFamily(face[1]), 2);
   for (const decl of all.matchAll(/font-family\s*:\s*([^;}]+)/gi)) add(firstFamily(decl[1]), 1);
@@ -327,7 +361,7 @@ const cleanList = (value: unknown) =>
 /** Tidies what the editor sends. Colours that aren't colours fall back to the defaults. */
 export function cleanKit(input: { colours?: Partial<Record<keyof BrandColours, unknown>>; fonts?: Partial<Record<keyof BrandFonts, unknown>>; voice?: Partial<Record<keyof BrandVoice, unknown>> }): Pick<BrandKit, "colours" | "fonts" | "voice"> {
   const colour = (key: keyof BrandColours) => normaliseHex(String(input.colours?.[key] ?? "")) ?? DEFAULT_COLOURS[key];
-  const font = (key: keyof BrandFonts) => (firstFamily(String(input.fonts?.[key] ?? "")) ?? "");
+  const font = (key: keyof BrandFonts) => savedFamily(String(input.fonts?.[key] ?? "").trim());
   return {
     colours: { primary: colour("primary"), accent: colour("accent"), dark: colour("dark"), light: colour("light") },
     fonts: { heading: font("heading"), body: font("body") },

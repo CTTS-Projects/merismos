@@ -1,4 +1,4 @@
-import { firecrawlKey } from "@/lib/env";
+import { firecrawlKey } from "../env.ts";
 import { selectPages } from "./page-select.ts";
 import { cleanMarkdown, extractLinks, extractTitle, htmlToText, isPathAllowed, parseRobots, type RobotsRules } from "./text.ts";
 import { assertPublicHost } from "./url-safety.ts";

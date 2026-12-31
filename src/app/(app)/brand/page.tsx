@@ -32,7 +32,7 @@ export default async function BrandPage() {
       {!workspace ? (
         <div className="inline-notice" role="status"><Icon name="layers" size={15} /><span><strong>This is an example.</strong> Sign in to set up your own brand.</span></div>
       ) : null}
-      <BrandKitEditor initial={kit} live={Boolean(workspace)} aiReady={integrationStatus().ai} domain={workspace?.domain ?? null} company={workspace?.name ?? "Acme Studio"} />
+      <BrandKitEditor initial={kit} workspaceId={workspace?.id} aiReady={integrationStatus().ai} domain={workspace?.domain ?? null} company={workspace?.name ?? "Acme Studio"} />
     </div>
   );
 }

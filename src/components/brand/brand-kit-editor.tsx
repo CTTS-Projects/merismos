@@ -4,7 +4,7 @@ import { ActionButton } from "@/components/action-button";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { saveBrandKit } from "@/app/actions/brand";
 import { Icon } from "@/components/icon";
-import { contrast, FONT_CHOICES, PALETTES, readableOn, safeSvg, svgDataUrl, wordmarkSvg, WORDMARK_STYLES, type BrandColours, type BrandFonts, type BrandKit, type BrandVoice, type LogoSource } from "@/lib/brand/rules";
+import { contrast, EMPTY_EVIDENCE, FONT_CHOICES, PALETTES, readableOn, safeSvg, svgDataUrl, wordmarkSvg, WORDMARK_STYLES, type BrandColours, type BrandEvidence, type BrandFonts, type BrandKit, type BrandVoice, type LogoSource } from "@/lib/brand/rules";
 
 /**
  * The brand kit: read from the website, or set by hand. Colours, fonts, the
@@ -19,18 +19,25 @@ const COLOUR_LABELS: { key: keyof BrandColours; label: string; hint: string }[] 
   { key: "light", label: "Light", hint: "Backgrounds and text on dark" },
 ];
 
-type Found = { colours: BrandColours; coloursFound: boolean; fonts: BrandFonts; logo: string | null; logoWhy: string | null; sourceUrl: string };
+type Found = { colours: BrandColours; fonts: BrandFonts; logo: string | null; sourceUrl: string; evidence: BrandEvidence };
 
 const lines = (items: string[]) => items.join("\n");
 const fromLines = (text: string) => text.split("\n").map((line) => line.trim()).filter(Boolean);
 const fileExt = (logo: string) => (/^data:image\/svg/.test(logo) ? "svg" : /^data:image\/jpeg/.test(logo) ? "jpg" : /^data:image\/webp/.test(logo) ? "webp" : "png");
 
-export function BrandKitEditor({ initial, live, aiReady, domain, company }: { initial: BrandKit; live: boolean; aiReady: boolean; domain: string | null; company: string }) {
+function SourceLink({ href, label }: { href?: string | null; label: string }) {
+  return href ? <a className="brand-source-link" href={href} target="_blank" rel="noreferrer" aria-label={`View source for ${label}`}>View source</a> : null;
+}
+
+export function BrandKitEditor({ initial, workspaceId, aiReady, domain, company }: { initial: BrandKit; workspaceId?: string; aiReady: boolean; domain: string | null; company: string }) {
+  const live = Boolean(workspaceId);
   const [colours, setColours] = useState<BrandColours>(initial.colours);
   const [fonts, setFonts] = useState<BrandFonts>(initial.fonts);
   const [logo, setLogo] = useState<string | null>(initial.logo);
   const [logoSource, setLogoSource] = useState<LogoSource | null>(initial.logoSource);
   const [sourceUrl, setSourceUrl] = useState<string | null>(initial.sourceUrl);
+  const [evidence, setEvidence] = useState(initial.evidence ?? EMPTY_EVIDENCE);
+  const [brandPage, setBrandPage] = useState("");
   const [summary, setSummary] = useState(initial.voice.summary);
   const [traits, setTraits] = useState(initial.voice.traits.join(", "));
   const [use, setUse] = useState(lines(initial.voice.use));
@@ -38,8 +45,9 @@ export function BrandKitEditor({ initial, live, aiReady, domain, company }: { in
   const [examples, setExamples] = useState(lines(initial.voice.examples));
   const [dirty, setDirty] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(initial.updatedAt);
-  const [found, setFound] = useState<Found | null>(null);
+  const [found, setFound] = useState<{ count: number; url: string } | null>(null);
   const [reading, setReading] = useState(false);
+  const [readError, setReadError] = useState<string | null>(null);
   const [writingVoice, setWritingVoice] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [logoError, setLogoError] = useState<string | null>(null);
@@ -53,23 +61,38 @@ export function BrandKitEditor({ initial, live, aiReady, domain, company }: { in
   const textContrast = contrast(colours.light, colours.dark);
 
   async function readWebsite() {
-    setError(null);
+    setReadError(null);
+    setFound(null);
     setReading(true);
     try {
-      const response = await fetch("/api/brand/read", { method: "POST" });
+      const response = await fetch("/api/brand/read", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brandPage, workspaceId }),
+      });
       const data = (await response.json()) as Found & { error?: string };
       if (!response.ok || data.error) throw new Error(data.error ?? "Couldn't read your website.");
-      setFound(data);
-      setColours(data.colours);
-      setFonts({ heading: data.fonts.heading || fonts.heading, body: data.fonts.body || fonts.body });
-      if (data.logo) {
+      const colourKeys = Object.keys(data.evidence.colours) as (keyof BrandColours)[];
+      const fontKeys = Object.keys(data.evidence.fonts) as (keyof BrandFonts)[];
+      const useLogo = Boolean(data.logo && data.evidence.logo && (!logoSource || logoSource === "website"));
+      const count = colourKeys.length + fontKeys.length + Number(useLogo);
+      setFound({ count, url: data.sourceUrl });
+      if (!count) return;
+      setColours((current) => ({ ...current, ...Object.fromEntries(colourKeys.map((key) => [key, data.colours[key]])) }));
+      setFonts((current) => ({ ...current, ...Object.fromEntries(fontKeys.map((key) => [key, data.fonts[key]])) }));
+      if (useLogo) {
         setLogo(data.logo);
         setLogoSource("website");
       }
+      setEvidence((current) => ({
+        colours: { ...current.colours, ...data.evidence.colours },
+        fonts: { ...current.fonts, ...data.evidence.fonts },
+        logo: useLogo ? data.evidence.logo : current.logo,
+      }));
       setSourceUrl(data.sourceUrl);
       touch();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Couldn't read your website.");
+      setReadError(caught instanceof Error ? caught.message : "Couldn't read your website.");
     } finally {
       setReading(false);
     }
@@ -105,6 +128,7 @@ export function BrandKitEditor({ initial, live, aiReady, domain, company }: { in
     reader.onload = () => {
       setLogo(String(reader.result));
       setLogoSource("upload");
+      setEvidence((current) => ({ ...current, logo: null }));
       touch();
     };
     reader.readAsDataURL(file);
@@ -134,11 +158,13 @@ export function BrandKitEditor({ initial, live, aiReady, domain, company }: { in
     setError(null);
     startSaving(async () => {
       const result = await saveBrandKit({
+        workspaceId,
         colours,
         fonts,
         logo,
         logoSource,
         sourceUrl,
+        evidence,
         voice: { summary, traits: traits.split(",").map((item) => item.trim()).filter(Boolean), use: fromLines(use), avoid: fromLines(avoid), examples: fromLines(examples) },
       });
       if (!result.ok) return setError(result.error);
@@ -153,24 +179,32 @@ export function BrandKitEditor({ initial, live, aiReady, domain, company }: { in
         <div className="card-header">
           <div>
             <h2>Read it from your website</h2>
-            <p>{domain ? `Finds the colours, fonts and logo on ${domain}. Check them below, then save.` : "No website yet? Set your brand up by hand below: pick a palette, upload or make a logo, and write your tone of voice."}</p>
+            <p>{domain ? `Find colours, fonts and logos for ${domain}. If your website has brand guidelines, Merismos checks those first.` : "Add a website in Business profile to import your brand details, or fill them in below."}</p>
           </div>
         </div>
         <div className="tool-body">
+          {live && domain ? (
+            <label className="field">
+              <span>Brand page URL <em>(optional)</em></span>
+              <input type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={2048} placeholder="https://example.com/brand" value={brandPage} onChange={(event) => setBrandPage(event.target.value)} disabled={reading} />
+            </label>
+          ) : null}
           <div className="tool-actions">
-            <ActionButton className="button button-primary" onClick={() => void readWebsite()} busy={reading} busyLabel="Reading website…" disabled={!live || !domain}>
+            <ActionButton className="button button-primary" onClick={() => void readWebsite()} busy={reading} busyLabel="Checking brand sources…" disabled={!live || !domain || saving}>
               Read from my website <Icon name="arrowRight" size={16} />
             </ActionButton>
-            <span className="muted">{!live ? "Sign in to read your own website." : !domain ? "Add your website on step 1 to use this." : "Takes about 10 seconds. Free."}</span>
           </div>
           {found ? (
-            <p className="inline-notice done" role="status">
-              <Icon name="check" size={15} />
+            <p className={`inline-notice${found.count ? " done" : ""}`} role="status">
+              <Icon name={found.count ? "check" : "layers"} size={15} />
               <span>
-                <strong>Found on your website:</strong> {found.coloursFound ? "your colours" : "no clear brand colour (pick one below)"}; {found.fonts.heading ? `fonts ${found.fonts.heading}${found.fonts.body && found.fonts.body !== found.fonts.heading ? ` and ${found.fonts.body}` : ""}` : "no named fonts"}; {found.logo ? `the logo (${found.logoWhy})` : "no logo (upload one or make one below)"}. Nothing is saved until you press Save.
+                {found.count ? `Filled ${found.count} brand ${found.count === 1 ? "field" : "fields"}. Review below and save.` : "No additional brand details were found. You can fill in the kit below."}{" "}
+                <SourceLink href={found.url} label="the page checked first" />
               </span>
             </p>
           ) : null}
+          {readError ? <p className="form-error" role="alert">{readError}</p> : null}
+          {!found && !reading && sourceUrl ? <p className="muted">Last import <SourceLink href={sourceUrl} label="the last brand import" /></p> : null}
         </div>
       </section>
 
@@ -185,12 +219,13 @@ export function BrandKitEditor({ initial, live, aiReady, domain, company }: { in
           ) : (
             <p className="muted">No logo yet.</p>
           )}
+          <SourceLink href={evidence.logo} label="the logo" />
           <div className="tool-actions">
             <input ref={fileRef} className="sr-only" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(event) => { void upload(event.target.files?.[0]); event.target.value = ""; }} />
-            <button className="button" type="button" onClick={() => fileRef.current?.click()} disabled={!live}><Icon name="upload" size={15} />Upload a logo</button>
+            <button className="button" type="button" onClick={() => fileRef.current?.click()} disabled={!live || reading}><Icon name="upload" size={15} />Upload a logo</button>
             {logo ? <a className="button" href={logo} download={`${company.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "logo"}-logo.${fileExt(logo)}`}>Download</a> : null}
             {logo && fileExt(logo) === "svg" ? <button className="button" type="button" onClick={() => void downloadPng()}>Download as PNG</button> : null}
-            {logo ? <button className="button" type="button" onClick={() => { setLogo(null); setLogoSource(null); touch(); }} disabled={!live}>Remove</button> : null}
+            {logo ? <button className="button" type="button" onClick={() => { setLogo(null); setLogoSource(null); setEvidence((current) => ({ ...current, logo: null })); touch(); }} disabled={!live || reading}>Remove</button> : null}
           </div>
           {logoError ? <p className="form-error" role="alert">{logoError}</p> : null}
           <fieldset className="filter-group">
@@ -199,7 +234,7 @@ export function BrandKitEditor({ initial, live, aiReady, domain, company }: { in
               {madeLogos.map((made) => (
                 <li key={made.key}>
                   <div className="brand-logo-tile" style={{ background: colours.light }}><img src={made.url} alt={`${made.label} logo`} /></div>
-                  <button className="button button-small" type="button" onClick={() => { setLogo(made.url); setLogoSource("made"); touch(); }} disabled={!live}>Use this</button>
+                  <button className="button button-small" type="button" onClick={() => { setLogo(made.url); setLogoSource("made"); setEvidence((current) => ({ ...current, logo: null })); touch(); }} disabled={!live || reading}>Use this</button>
                 </li>
               ))}
             </ul>
@@ -212,10 +247,14 @@ export function BrandKitEditor({ initial, live, aiReady, domain, company }: { in
         <div className="tool-body">
           <div className="brand-colours">
             {COLOUR_LABELS.map((item) => (
-              <label key={item.key} className="brand-colour">
-                <input type="color" value={colours[item.key]} onChange={(event) => { setColours({ ...colours, [item.key]: event.target.value }); touch(); }} disabled={!live} />
-                <span><strong>{item.label}</strong> <code>{colours[item.key]}</code><em>{item.hint}</em></span>
-              </label>
+              <div key={item.key} className="brand-colour">
+                <input aria-label={`${item.label} colour`} type="color" value={colours[item.key]} onChange={(event) => {
+                  setColours({ ...colours, [item.key]: event.target.value });
+                  setEvidence((current) => ({ ...current, colours: { ...current.colours, [item.key]: undefined } }));
+                  touch();
+                }} disabled={!live || reading} />
+                <span><strong>{item.label}</strong> <code>{colours[item.key]}</code><em>{item.hint}</em><SourceLink href={evidence.colours[item.key]} label={`the ${item.label.toLowerCase()} colour`} /></span>
+              </div>
             ))}
           </div>
           <div className="brand-sample" style={{ background: colours.primary, color: onMain }}>
@@ -229,7 +268,7 @@ export function BrandKitEditor({ initial, live, aiReady, domain, company }: { in
             <legend>Ready-made palettes</legend>
             <div className="toggle-chips">
               {PALETTES.map((palette) => (
-                <button key={palette.name} type="button" className="toggle-chip brand-palette" onClick={() => { setColours(palette.colours); touch(); }} disabled={!live}>
+                <button key={palette.name} type="button" className="toggle-chip brand-palette" onClick={() => { setColours(palette.colours); setEvidence((current) => ({ ...current, colours: {} })); touch(); }} disabled={!live || reading}>
                   <span className="brand-swatches" aria-hidden="true">{(["primary", "accent", "dark"] as const).map((key) => <span key={key} style={{ background: palette.colours[key] }} />)}</span>
                   {palette.name}
                 </button>
@@ -244,10 +283,15 @@ export function BrandKitEditor({ initial, live, aiReady, domain, company }: { in
         <div className="tool-body">
           <div className="filter-row">
             {(["heading", "body"] as const).map((key) => (
-              <label key={key} className="field field-grow">
-                <span>{key === "heading" ? "Headings" : "Body text"}</span>
-                <input list="brand-fonts" value={fonts[key]} maxLength={40} placeholder="e.g. Inter" onChange={(event) => { setFonts({ ...fonts, [key]: event.target.value }); touch(); }} disabled={!live} />
-              </label>
+              <div key={key} className="field field-grow">
+                <label htmlFor={`brand-font-${key}`}>{key === "heading" ? "Headings" : "Body text"}</label>
+                <input id={`brand-font-${key}`} list="brand-fonts" value={fonts[key]} maxLength={40} placeholder="e.g. Inter" onChange={(event) => {
+                  setFonts({ ...fonts, [key]: event.target.value });
+                  setEvidence((current) => ({ ...current, fonts: { ...current.fonts, [key]: undefined } }));
+                  touch();
+                }} disabled={!live || reading} />
+                <SourceLink href={evidence.fonts[key]} label={`the ${key} font`} />
+              </div>
             ))}
             <datalist id="brand-fonts">{FONT_CHOICES.map((font) => <option key={font} value={font} />)}</datalist>
           </div>
@@ -277,7 +321,7 @@ export function BrandKitEditor({ initial, live, aiReady, domain, company }: { in
       </section>
 
       <div className="brand-save card">
-        <ActionButton className="button button-primary" onClick={save} busy={saving} busyLabel="Saving…" disabled={!live || !dirty}>Save brand kit</ActionButton>
+        <ActionButton className="button button-primary" onClick={save} busy={saving} busyLabel="Saving…" disabled={!live || !dirty || reading}>Save brand kit</ActionButton>
         <span className="muted" role="status">{!live ? "This is an example. Sign in to set up your own." : dirty ? "Unsaved changes." : savedAt ? "Saved." : "Nothing saved yet."}</span>
         {error ? <p className="form-error" role="alert">{error}</p> : null}
       </div>

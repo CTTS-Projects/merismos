@@ -961,7 +961,7 @@ Result: ☐ Pass ☐ Fix needed
 ### 46. Brand kit
 
 **You**
-1. Open **Brand kit** (menu → **More**). Press **Read from my website**. Check the colours, fonts and logo it found, change anything that's wrong, and press **Save brand kit**.
+1. Select your business, then open **More → Brand kit**. Press **Read from my website**. If your site has a dedicated guide, also try pasting its address into **Brand page URL** and reading again. Use **View source** beside the imported colours, fonts and logo to compare them against the published values. Press **Save brand kit**, then reload and check that the values and links are still there.
 2. Press **Write it for me** under Tone of voice, edit it, and save.
 3. Try a text logo: **Use this** on one, save, then **Download as PNG**.
 4. Open **Ads → Video ads**: the colours start as your brand's. Open one of your live landing pages: your logo is at the top and the button is in your main colour.
