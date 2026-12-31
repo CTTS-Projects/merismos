@@ -129,7 +129,7 @@ export function AppShell({
   ) : null;
 
   const navigation = (mobile = false) => (
-    <>
+    <div className="workspace-menu-scroll">
       {account && !account.setupNeeded && account.businesses.length > 0 ? (
         <BusinessSwitcher key={mobile ? String(mobileOpen) : "desktop"} businesses={account.businesses} currentId={account.currentId} pendingId={pendingBusiness?.id ?? null} onPick={pickBusiness} onDone={close} />
       ) : (
@@ -160,46 +160,38 @@ export function AppShell({
         <span className="nav-divider" aria-hidden="true" />
         <NavLink href="/guide" label="Help" icon="help" active={pathname === "/guide" || pathname === "/planner"} close={close} />
       </nav>
-      {mobile ? sidebarNotice : null}
-    </>
+      {sidebarNotice}
+    </div>
   );
 
-  const accountFooter = (mobile = false) => (
-      <div className="sidebar-foot">
-        {mobile ? null : sidebarNotice}
+  const accountFooter = (
+      <footer className="sidebar-foot">
         {account ? (
-          <>
-            <div className="sidebar-user">
-              <span className="avatar">{initials(account.email)}</span>
-              <span><strong title={account.email}>{account.email}</strong><small>Signed in</small></span>
-              {mobile ? (
-                <form action={signOut}>
-                  <PendingButton className="icon-button drawer-signout" aria-label="Sign out" title="Sign out" pendingLabel={<span className="sr-only">Signing out…</span>}><Icon name="logOut" size={19} /></PendingButton>
-                </form>
-              ) : null}
-            </div>
-            {mobile ? null : <form action={signOut}>
-              <PendingButton className="sidebar-signout" pendingLabel="Signing out…"><Icon name="logOut" size={16} />Sign out</PendingButton>
-            </form>}
-          </>
+          <div className="sidebar-user">
+            <span className="avatar">{initials(account.email)}</span>
+            <span><strong title={account.email}>{account.email}</strong><small>Signed in</small></span>
+            <form action={signOut}>
+              <PendingButton className="icon-button menu-signout" aria-label="Sign out" title="Sign out" pendingLabel={<span className="sr-only">Signing out…</span>}><Icon name="logOut" size={19} /></PendingButton>
+            </form>
+          </div>
         ) : (
           <div className="sidebar-user">
             <span className="avatar">EX</span>
             <span><strong>Example account</strong><small>Not signed in</small></span>
           </div>
         )}
-      </div>
+      </footer>
   );
 
   return (
     <>
       <div className="app-shell" inert={Boolean(pendingBusiness)}>
-        <aside className="sidebar">
+        <aside className="sidebar workspace-menu-panel">
           <div className="sidebar-head"><Logo /></div>
           {navigation()}
-          {accountFooter()}
+          {accountFooter}
         </aside>
-        <WorkspaceDrawer dialogRef={drawerRef} open={mobileOpen} busy={Boolean(pendingBusiness)} onClose={close} footer={accountFooter(true)} status={mobileOpen ? switchLoader : null}>
+        <WorkspaceDrawer dialogRef={drawerRef} open={mobileOpen} busy={Boolean(pendingBusiness)} onClose={close} footer={accountFooter} status={mobileOpen ? switchLoader : null}>
           {navigation(true)}
         </WorkspaceDrawer>
         <main className="app-main">
