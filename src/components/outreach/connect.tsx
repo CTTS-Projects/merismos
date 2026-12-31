@@ -15,14 +15,16 @@ import type { Mailbox } from "@/lib/outreach/types";
 const TOOLS = {
   instantly: {
     title: "Send with Instantly",
-    pitch: "Emails go out from your own mailboxes in Instantly, which warms them up and handles bounces and unsubscribes.",
-    where: "In Instantly: Settings → Integrations → API keys → Create API key. Choose the \"all:all\" scope.",
+    pitch: "Required to send campaigns. Instantly sends from your connected mailboxes and handles bounces and unsubscribes.",
+    where: "In Instantly, go to Settings → Integrations → API Keys → Create API Key. Create a V2 key with the \"all:all\" scope.",
+    setupUrl: "https://help.instantly.ai/en/articles/10432807-api-v2",
     connect: connectInstantly,
   },
   apollo: {
     title: "Find people with Apollo",
-    pitch: "Optional. Search Apollo's database by job, place and company size. Or paste your own list instead.",
-    where: "In Apollo: Settings → Integrations → API Keys → Create new key. Turn on People API Search and Bulk People Enrichment.",
+    pitch: "Optional. Connect Apollo to find people and look up work emails. If you already have a contact list, use Paste a list.",
+    where: "In Apollo, go to Settings → Integrations → API Keys → Create new key. Enable People Search and Bulk People Enrichment.",
+    setupUrl: "https://docs.apollo.io/docs/create-api-key",
     connect: connectApollo,
   },
   calcom: {
@@ -30,6 +32,7 @@ const TOOLS = {
     pitch: "Optional. See which people you emailed booked a meeting, per campaign. The agent stops chasing anyone who has booked.",
     where: "In Cal.com: Settings → Security → API keys → New. Read-only use: Merismos never changes your bookings.",
     connect: connectCalcom,
+    setupUrl: null,
   },
 } as const;
 
@@ -116,7 +119,8 @@ export function ToolCard({ tool, state, live, mailboxes = [], error }: { tool: k
               {pending ? "Checking…" : "Connect"}
             </button>
           </div>
-          <p className="form-help">{info.where} Your key is stored encrypted and only used for this workspace.</p>
+          <p className="form-help">{info.where} {info.setupUrl ? <a className="text-link" href={info.setupUrl} target="_blank" rel="noreferrer">{NAMES[tool]} key guide<Icon name="external" size={12} /></a> : null}</p>
+          <p className="form-help">Merismos encrypts the key and uses it for this business.</p>
         </>
       )}
       {message ? <p className={message.ok ? "form-success" : "form-error"} role={message.ok ? "status" : "alert"}>{message.ok ? <Icon name="check" size={14} /> : null}{message.text}</p> : null}

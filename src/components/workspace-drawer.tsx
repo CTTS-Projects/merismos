@@ -35,16 +35,14 @@ export function WorkspaceDrawer({ dialogRef, open, busy, onClose, children, foot
       onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}
       onClick={(event) => { if (!busy && event.target === event.currentTarget) onClose(); }}
     >
-      <div className="mobile-sidebar" inert={busy}>
+      <div className="mobile-sidebar workspace-menu-panel" inert={busy}>
         <header className="sidebar-head">
           <Logo onNavigate={onClose} />
           <button ref={closeRef} type="button" className="icon-button mobile-close" onClick={onClose} aria-label="Close menu">
             <Icon name="x" size={20} />
           </button>
         </header>
-        <div className="drawer-scroll">
-          {children}
-        </div>
+        {children}
         {footer}
       </div>
       {status}
